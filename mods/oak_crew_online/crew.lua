@@ -19,6 +19,8 @@ local accepted = {}
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
 local proximityModActive='mods.available.steam-3812301496.active'
+local voicePhase, voiceChangedAt
+local nextVoiceCheck=0
 local chatKey, controlsPaused
 local confirm=false
 local originalTools={}
@@ -321,6 +323,7 @@ function server.destroy()
 end
 function client.init()
     menu='rules'; selected=1; fleetPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
+    voicePhase,voiceChangedAt,nextVoiceCheck=nil,nil,0
     local configuredKey=GetString('savegame.mod.steam-3620875552.open_chat')
     chatKey=configuredKey~='' and configuredKey or 't'
 end
@@ -335,8 +338,27 @@ local function chatHasFocus(player,openingChat)
     if GetBool(proximityModActive) and GetBool('proxchat.typing.'..player) then return true end
     return localChat and (openingChat or GetBool('game.cursor.enabled'))
 end
+local function checkVoiceReady()
+    local now=GetTime()
+    if now<nextVoiceCheck then return end
+    nextVoiceCheck=now+.4
+    if not GetBool(proximityModActive) or GetBool(chatModActive) then
+        voicePhase,voiceChangedAt=nil,nil
+        return
+    end
+    local first=HasFile('MOD/../pcvx_tb-ready-0')
+    local second=HasFile('MOD/../pcvx_tb-ready-1')
+    if first and second then return end
+    if not first and not second then
+        voicePhase,voiceChangedAt=nil,nil
+        return
+    end
+    if voicePhase~=nil and voicePhase~=first then voiceChangedAt=now end
+    voicePhase=first
+end
 function client.tick(dt)
     noticeTime=math.max(0,noticeTime-dt)
+    checkVoiceReady()
     local player=GetLocalPlayer()
     local chatEnabled=GetBool(chatModActive)
     local openingChat=chatEnabled and InputPressed(chatKey,player)
@@ -539,6 +561,22 @@ local function voicePanel(w,h)
 end
 
 local function proximityPanel(w,h)
+    local ready=voiceChangedAt and GetTime()-voiceChangedAt<3
+    if ready then
+        local x,y=(w-670)/2,(h-286)/2
+        rect(0,0,w,h,{0,0,0},.70)
+        rounded(x,y,670,286,10,charcoal)
+        rect(x+28,y+24,614,2,signal)
+        studioLogo(x+28,y+42,48)
+        text(x+88,y+45,'THUNDER BUDDIES STUDIOS',13,signal,true)
+        text(x+88,y+64,'Proximity voice',30,white,true)
+        rounded(x+28,y+117,614,91,7,{.07,.23,.19})
+        text(x+48,y+131,'Proximity voice is connected',25,{.55,.92,.73},true)
+        text(x+48,y+169,"You're ready. No further setup is needed.",18,white)
+        if action(x+28,y+228,152,38,'Back to game',steel,white,16) then setMenu('') end
+        if action(x+450,y+228,192,38,'Discord invite',discord,white,16) then setMenu('voice') end
+        return
+    end
     local x,y=(w-1040)/2,(h-668)/2
     local enabled=GetBool(proximityModActive)
     local chatStatus='Ask the host to enable Proximity Comms in Global mods.'

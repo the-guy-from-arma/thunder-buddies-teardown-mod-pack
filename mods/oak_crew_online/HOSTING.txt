@@ -4,6 +4,7 @@ Crew mode: https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870
 Machinery MP: https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022
 Admin Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543
 Optional Oak Street [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029
+Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254
 
 1. Subscribe to Crew, Machinery MP, and Admin Tools. Use downloaded Workshop copies unchanged.
 2. Multiplayer > Create > Custom Game. For a vanilla town choose Built-In > Frustrum.
@@ -36,6 +37,7 @@ PROXIMITY COMMS
    With Open mic, speak normally. For push to talk, select it under Enter > Voice in Teardown
    and hold B or your chosen key. The companion can play a short local radio tone on press.
 6. Players can open the illustrated setup from arrival rules or K > Proximity voice.
+   With Thunder Buddies Comms 0.5.23 or later, the page confirms when voice is ready.
    K > Discord invite shows the Discord QR. Dismiss QR closes it. Discord does not require a companion.
    Use the Open Discord button in Thunder Buddies Comms, or visit https://discord.gg/9Nq8yCPYhr.
 

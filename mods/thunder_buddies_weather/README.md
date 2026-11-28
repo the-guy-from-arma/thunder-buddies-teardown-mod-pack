@@ -2,8 +2,8 @@
 
 Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Teardown 2.2.0. The mod starts with the map's original weather.
 
-1. For local sandbox, copy this folder to `Documents/Teardown/mods/` and enable **Thunder Buddies - Dynamic Weather** in Mod Manager.
-2. Load Oak Street, Frustrum, or another sandbox map. In multiplayer, the host must enable a Workshop build in **Global mods** when creating the lobby.
+1. For multiplayer, subscribe to the separate Unlisted **Thunder Buddies - Dynamic Weather** item. For local sandbox, copy this folder to `Documents/Teardown/mods/` and enable it in Mod Manager. [Steam Workshop download](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254)
+2. Load Oak Street [MP], Frustrum, or another sandbox map. In multiplayer, enable the subscribed Weather item in **Global mods** when creating the lobby. The Crew game mode is optional.
 3. Press **F10** as host to open **Weather Control**. It is also available in the pause menu. Choose a weather event, intensity, and duration, then select **Start selected event**.
 4. Use **Auto cycle** to rotate storms. After an initial 12-second delay, events are separated by 35 seconds of the map's original weather. Select **Clear weather** to cancel the event and stop the cycle.
 

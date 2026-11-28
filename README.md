@@ -18,11 +18,11 @@ See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools
 
 ## Dynamic Weather
 
-Enable the separate weather mod and press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. The menu has intensity, duration, auto cycle and a **Clear weather** button. [Installation and event details](mods/thunder_buddies_weather/README.md)
+Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. The menu has intensity, duration, auto cycle and a **Clear weather** button. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
 
 ## Voice and text
 
-Enable [Proximity Comms](https://steamcommunity.com/sharedfiles/filedetails/?id=3812301496) as the only chat mod in the lobby. **Enter** opens in-game text chat. For proximity voice, each player who wants to speak or listen runs the Windows companion. Its setup guide is also available at **K → Proximity voice**. [Thunder Buddies Comms download and setup](https://github.com/the-guy-from-arma/thunder-buddies-comms)
+Enable Proximity Comms as the only chat mod in the lobby. **Enter** opens in-game text chat. For proximity voice, each player who wants to speak or listen runs the Windows companion. **K → Proximity voice** shows the setup guide until the voice room and microphone are ready, then confirms that no further setup is needed. This connection status requires Comms 0.5.23 or later. [Proximity Comms Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3812301496) · [Thunder Buddies Comms download and setup](https://github.com/the-guy-from-arma/thunder-buddies-comms)
 
 ## Included source and dependencies
 
@@ -31,6 +31,7 @@ Enable [Proximity Comms](https://steamcommunity.com/sharedfiles/filedetails/?id=
 | Demolition Crew, Equipment Dispatch, blade controls, and vehicle XML | [mods/oak_crew_online](mods/oak_crew_online) |
 | Admin Tools, Game Master camera, player roster, help pings and government orders | [mods/oak_admin_tools](mods/oak_admin_tools) |
 | Dynamic Weather and host controls | [mods/thunder_buddies_weather](mods/thunder_buddies_weather) |
+| Thunder Buddies Studios logo and Excavators MP covers | [branding](branding) |
 | Excavators MP | [Workshop dependency and original author credits](DEPENDENCIES.md) |
 | Garage and single-player construction prototypes | [Original contract scripts and integration notes](prototypes) |
 | Proximity voice companion | [Separate GitHub repository](https://github.com/the-guy-from-arma/thunder-buddies-comms) |
@@ -39,4 +40,4 @@ For local source editing, copy the packaged folders from `mods/` to `Documents/T
 
 Original Thunder Buddies material in this release uses the [Thunder Buddies Attribution License 1.0](LICENSE.txt). The required credit is **Includes work by Thunder Buddies Studios.** See [dependency credits and license scope](DEPENDENCIES.md).
 
-See the [changelog](CHANGELOG.md) for updates by version.
+See updates by version and the Oak Street verification results. [Changelog](CHANGELOG.md) · [Oak Street test record](docs/oak-street-verification.md)

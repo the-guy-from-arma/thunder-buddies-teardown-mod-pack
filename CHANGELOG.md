@@ -1,5 +1,12 @@
 # Thunder Buddies Teardown release history
 
+## v22
+
+- Published Thunder Buddies - Dynamic Weather as an independent Unlisted Workshop item and enabled its multiplayer package metadata.
+- Applied the supplied Thunder Buddies Studios logo to the Steam and Teardown previews for Dynamic Weather, Demolition Crew, Admin Tools, and Excavators MP. Weather uses a screenshot captured in Frustrum.
+- Added a confirmed connection screen under **K → Proximity voice** when Thunder Buddies Comms 0.5.23 reports a live voice room and microphone. The setup guide returns when the connection expires.
+- Recorded the private Oak Street host checks and the remaining two-player checks. [Test record](docs/oak-street-verification.md)
+
 ## v21
 
 - Added real, credited photographs to the Municipal Plow and Pickup Plow profiles and thumbnails in Equipment Dispatch.
