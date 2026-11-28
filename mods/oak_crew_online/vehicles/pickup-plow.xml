@@ -8,20 +8,18 @@
             <location pos="0 1.12 -1.25" tags="vital" />
             <location pos="-0.4 1.67 -0.24" tags="camera" />
             <voxbox pos="-0.6 0.37 -2.75" size="12 4 6" material="heavymetal" color="0.21 0.23 0.26" />
-            <body pos="0 0.57 -2.45" dynamic="true">
-                <voxbox pos="-0.35 -0.15 -0.63" size="7 3 8" material="heavymetal" color="0.21 0.23 0.26">
-                    <joint tags="tb_blade_lift" type="hinge" rot="0 270 0" limits="-36 21" collide="false" size="0.25" rotstrength="0" rotspring="0" pos="0.35 0.15 0.63" />
-                </voxbox>
-                <body pos="0 -0.03 -0.60" dynamic="true">
-                    <voxbox pos="-0.3 -0.2 -0.35" size="6 4 7" material="heavymetal" color="0.26 0.29 0.31">
-                        <joint tags="tb_blade_angle" type="hinge" limits="-31 31" collide="false" rot="-90 0 0" size="0.25" rotstrength="0" rotspring="0" pos="0.3 0.2 0.35" />
-                    </voxbox>
-                    <voxbox pos="-1.25 -0.1559 -0.1834" rot="-16 0 0" size="25 6 2" material="heavymetal" color="0.97 0.55 0.08" />
-                    <voxbox pos="-1.25 -0.25 -0.37" size="25 2 2" material="hardmetal" color="0.2 0.21 0.23" />
-                    <voxbox pos="-1.27 0.01 -0.2" size="2 6 2" material="metal" color="0.95 0.75 0.35" />
-                    <voxbox pos="1.07 0.01 -0.2" size="2 6 2" material="metal" color="0.95 0.75 0.35" />
-                </body>
-            </body>
+            <group pos="0 0.57 -2.45">
+                <location tags="tb_blade_lift_pivot" />
+                <voxbox tags="tb_blade_arm" pos="-0.35 -0.15 -0.63" size="7 3 8" material="heavymetal" color="0.21 0.23 0.26" />
+                <group pos="0 -0.03 -0.60">
+                    <location tags="tb_blade_angle_pivot" />
+                    <voxbox tags="tb_blade_edge" pos="-0.3 -0.2 -0.35" size="6 4 7" material="heavymetal" color="0.26 0.29 0.31" />
+                    <voxbox tags="tb_blade_edge" pos="-1.25 -0.1559 -0.1834" rot="-16 0 0" size="25 6 2" material="heavymetal" color="0.97 0.55 0.08" />
+                    <voxbox tags="tb_blade_edge" pos="-1.25 -0.25 -0.37" size="25 2 2" material="hardmetal" color="0.2 0.21 0.23" />
+                    <voxbox tags="tb_blade_edge" pos="-1.27 0.01 -0.2" size="2 6 2" material="metal" color="0.95 0.75 0.35" />
+                    <voxbox tags="tb_blade_edge" pos="1.07 0.01 -0.2" size="2 6 2" material="metal" color="0.95 0.75 0.35" />
+                </group>
+            </group>
             <wheel pos="-0.77 0.45 -1.62" drive="1" steer="1" travel="-0.2 0.1">
                 <vox pos="-0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fl" />
             </wheel>

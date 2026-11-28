@@ -7,9 +7,9 @@ local machines={
  {name='PC-350',role='STANDARD EXCAVATOR',file='excavator.xml',desc='General demolition with a bucket.',radius=5},
  {name='PC-375',role='DEMOLITION BUCKET',file='excavatorbucket.xml',desc='Break down structures and shift rubble.',radius=5},
  {name='PC-25-C',role='MINI CLAW',file='excavatorsmallclaw.xml',desc='Compact machine for tight work areas.',radius=3},
- {name='Crawler Dozer',role='TRACKED BULLDOZER',prefab='MOD/vehicles/crawler-dozer.xml',desc='Raise the heavy blade for travel and lower it to push debris.',radius=4,blade=true,workAngle=7},
- {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Clear wide roads with a full-width, tilting and angling blade.',radius=5,blade=true,angle=true,workAngle=13},
- {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Clear smaller roads and driveways with a steerable blade.',radius=4,blade=true,angle=true,workAngle=14},
+ {name='Crawler Dozer',role='TRACKED BULLDOZER',prefab='MOD/vehicles/crawler-dozer.xml',desc='Raise the heavy blade for travel and lower it to push debris.',radius=4,blade=true,workAngle=5},
+ {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,workAngle=11},
+ {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,workAngle=11},
  {name='D155A Dozer',role='TRAINMAN BULLDOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Trainman’s Komatsu-style dozer with hydraulic blade lift.',radius=5,blade=true,dependency='steam-3691177619'}
 }
 local excavators='steam-3847424022'
@@ -48,12 +48,13 @@ local function refresh()
     shared.fleet={}; shared.count=fleetCount(); shared.limit=#GetAllPlayers()
     for p,f in pairs(fleet) do if valid(f.vehicle) then
         shared.fleet[tostring(p)]={vehicle=f.vehicle,name=machines[f.kind].name,kind=f.kind,
-            lift=f.groups and f.groups.lift[1],angle=f.groups and f.groups.bladeAngle[1],
-            liftPosition=f.liftPosition,anglePosition=f.anglePosition}
+            lift=f.groups and f.groups.lift[1],bladeLift=f.bladeLift,bladeAngle=f.bladeAngle,
+            liftPosition=f.liftPosition,anglePosition=f.anglePosition,
+            bladeDamaged=f.bladeDamaged}
     end end
 end
 local function machineGroups(entities,machine)
-    local groups={arm={},cab={},bucket={},claw={},rotate={},angle={},lift={},bladeAngle={}}
+    local groups={arm={},cab={},bucket={},claw={},rotate={},angle={},lift={}}
     for _,j in ipairs(entities) do if IsHandleValid(j) and GetEntityType(j)=='joint' then
         for i=1,6 do if HasTag(j,'arm'..i) then groups.arm[#groups.arm+1]=j end end
         if HasTag(j,'shovel1') or HasTag(j,'shovel2') then groups.cab[#groups.cab+1]=j end
@@ -61,8 +62,6 @@ local function machineGroups(entities,machine)
         if HasTag(j,'claw1') or HasTag(j,'claw2') then groups.claw[#groups.claw+1]=j end
         if HasTag(j,'clawjoint') then groups.rotate[#groups.rotate+1]=j end
         if HasTag(j,'clawangle') then groups.angle[#groups.angle+1]=j end
-        if HasTag(j,'tb_blade_lift') then groups.lift[#groups.lift+1]=j end
-        if HasTag(j,'tb_blade_angle') then groups.bladeAngle[#groups.bladeAngle+1]=j end
         if machine and machine.dependency and GetJointType(j)=='prismatic' then
             local lo,hi=GetJointLimits(j)
             -- The D155A has guidance joints as well as one 1.5 m hydraulic joint per cylinder.
@@ -77,11 +76,39 @@ end
 local function motor(list,v)
     for _,j in ipairs(list) do if valid(j) then SetJointMotor(j,v) end end
 end
-local function positionBlade(f,machine,driver)
+local function configureBlade(f,entities,machine)
+    local body=GetVehicleBody(f.vehicle)
+    f.bladeBody=body
+    f.bladeShapes={}
+    for _,entity in ipairs(entities) do
+        local kind=GetEntityType(entity)
+        if kind=='shape' and GetShapeBody(entity)==body then
+            local edge=HasTag(entity,'tb_blade_edge')
+            if edge or HasTag(entity,'tb_blade_arm') then
+                f.bladeShapes[#f.bladeShapes+1]={handle=entity,base=GetShapeLocalTransform(entity),edge=edge}
+            end
+        elseif kind=='location' then
+            if HasTag(entity,'tb_blade_lift_pivot') then
+                f.liftPivot=TransformToLocalPoint(GetBodyTransform(body),GetLocationTransform(entity).pos)
+            elseif HasTag(entity,'tb_blade_angle_pivot') then
+                f.anglePivot=TransformToLocalPoint(GetBodyTransform(body),GetLocationTransform(entity).pos)
+            end
+        end
+    end
+    f.bladeLift,f.bladeAngle=0,0
+    return #f.bladeShapes>0 and f.liftPivot and (not machine.angle or f.anglePivot)
+end
+local function turnAt(pivot,rot)
+    return Transform(VecSub(pivot,QuatRotateVec(rot,pivot)),rot)
+end
+local function stepToward(current,target,step)
+    return current+math.max(-step,math.min(step,target-current))
+end
+local function positionBlade(f,machine,driver,dt)
     if f.bladeDriving and not driver then
-        local lift,angle=f.groups.lift[1],f.groups.bladeAngle[1]
-        if valid(lift) then f.liftPosition=GetJointMovement(lift) end
-        if valid(angle) then f.anglePosition=GetJointMovement(angle) end
+        local lift=f.groups.lift[1]
+        f.liftPosition=f.bladeLift or (valid(lift) and GetJointMovement(lift))
+        f.anglePosition=f.bladeAngle
     end
     f.bladeDriving=not not driver
     if driver then
@@ -90,17 +117,34 @@ local function positionBlade(f,machine,driver)
         end
         if pressed('lmb','vehicleraise') then f.liftPosition=machine.dependency and .75 or -21
         elseif pressed('rmb','vehiclelower') then f.liftPosition=machine.dependency and .14 or machine.workAngle end
-        if pressed('z','extra4') then f.anglePosition=-26
-        elseif pressed('x','extra5') then f.anglePosition=26 end
+        if machine.angle then
+            if pressed('z','extra4') then f.anglePosition=-26
+            elseif pressed('x','extra5') then f.anglePosition=26 end
+        end
     end
-    for _,j in ipairs(f.groups.lift) do
-        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.65) end
+    if machine.dependency then
+        for _,j in ipairs(f.groups.lift) do
+            if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.35,2500) end
+        end
+        return
     end
-    for _,j in ipairs(f.groups.bladeAngle) do
-        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.anglePosition or 0,.75) end
+    dt=math.min(dt,.05)
+    local lift=stepToward(f.bladeLift,f.liftPosition or 0,30*dt)
+    local angle=stepToward(f.bladeAngle,f.anglePosition or 0,38*dt)
+    if lift==f.bladeLift and angle==f.bladeAngle then return end
+    -- Keep the collision shapes on the vehicle body so the blade cannot fight the chassis.
+    local lifted=turnAt(f.liftPivot,QuatEuler(-lift,0,0))
+    local angled=f.anglePivot and TransformToParentTransform(lifted,turnAt(f.anglePivot,QuatEuler(0,angle,0))) or lifted
+    for _,part in ipairs(f.bladeShapes) do
+        if valid(part.handle) and GetShapeBody(part.handle)==f.bladeBody then
+            SetShapeLocalTransform(part.handle,TransformToParentTransform(part.edge and angled or lifted,part.base))
+        elseif part.edge then
+            f.bladeDamaged=true
+        end
     end
+    f.bladeLift,f.bladeAngle=lift,angle
 end
-local function driveMachine(f)
+local function driveMachine(f,dt)
     local vehicle=f.vehicle; local groups=f.groups
     local driver=nil
     if valid(vehicle) then
@@ -111,7 +155,7 @@ local function driveMachine(f)
     local active=driver and not GetBool('level.oak.modal.'..driver)
     local machine=machines[f.kind]
     if machine.blade then
-        positionBlade(f,machine,active and driver)
+        positionBlade(f,machine,active and driver,dt)
         return
     end
     local a,c,b,z,r=0,0,0,0,0
@@ -211,12 +255,15 @@ function server.request(p,kind)
         end
     end
     local groups=machineGroups(entities,machine)
-    if machine.blade and (#groups.lift==0 or (machine.angle and #groups.bladeAngle==0)) then
-        deleteMachine({entities=entities})
-        tell(p,'Delivery cancelled because the blade joints did not load.')
+    local equipment={vehicle=v,entities=entities,kind=kind,groups=groups}
+    local hasBlade=not machine.blade or (machine.dependency and #groups.lift>0)
+        or (builtHere and configureBlade(equipment,entities,machine))
+    if not hasBlade then
+        deleteMachine(equipment)
+        tell(p,'Delivery cancelled because the blade assembly did not load.')
         return
     end
-    fleet[p]={vehicle=v,entities=entities,kind=kind,groups=groups}
+    fleet[p]=equipment
     refresh(); tell(p,machine.name..' delivered nearby. Select Enter cab, or walk to it and press E.')
 end
 function server.returnMachine(p)
@@ -253,11 +300,11 @@ function server.tick(dt)
             fleet[p]=nil
         end
     end
-    for _,f in pairs(fleet) do driveMachine(f) end
+    for _,f in pairs(fleet) do driveMachine(f,dt) end
     for vehicle,f in pairs(unassigned) do
         local occupied=false
         for _,id in ipairs(players) do if GetPlayerVehicle(id)==vehicle then occupied=true; break end end
-        if occupied and valid(vehicle) then driveMachine(f)
+        if occupied and valid(vehicle) then driveMachine(f,dt)
         else
             deleteMachine(f)
             unassigned[vehicle]=nil
@@ -552,19 +599,19 @@ local function worksiteHud(h,own,vehicle)
             text(38,h-114,machine.name,19,white,true)
             text(38,h-89,'LMB / RMB  Raise / lower blade',16,white)
             if machine.angle then text(38,h-68,'Z / X  Angle blade left / right',16,white) end
-            if valid(own.lift) then
-                local slope=GetJointMovement(own.lift)
+            if own.bladeLift or valid(own.lift) then
+                local slope=own.bladeLift or GetJointMovement(own.lift)
                 local status=machine.dependency and string.format('Blade lift %.2f m',slope)
                     or string.format('Blade lift %.0f deg',slope)
                 if own.liftPosition then
                     status=status..(machine.dependency and string.format(' → %.2f m',own.liftPosition)
                         or string.format(' → %.0f',own.liftPosition))
                 end
-                if valid(own.angle) then
-                    status=status..string.format('  /  Angle %.0f°',GetJointMovement(own.angle))
+                if machine.angle then
+                    status=status..string.format('  /  Angle %.0f°',own.bladeAngle or 0)
                     if own.anglePosition then status=status..string.format(' → %.0f°',own.anglePosition) end
                 end
-                if IsJointBroken(own.lift) or (valid(own.angle) and IsJointBroken(own.angle)) then
+                if own.bladeDamaged or (valid(own.lift) and IsJointBroken(own.lift)) then
                     status='Blade damaged. Return and request a replacement.'
                 end
                 text(38,h-47,status,15,signal,true)

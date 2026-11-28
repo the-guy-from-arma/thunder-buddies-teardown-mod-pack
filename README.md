@@ -12,6 +12,8 @@ Multiplayer demolition roleplay for Oak Street and Frustrum, with Equipment Disp
 4. Accept the site rules. Press **K → Dozers & snowplows**, choose a machine, and click **Request**. Choose **Enter cab** to drive it. The fleet allows one assigned machine per connected player.
 5. **LMB / RMB** raise and lower the blade. **Z / X** angle either plow. On controller, use the vehicle raise/lower bindings and Vehicle Extra 4/5. The cab HUD shows blade position.
 
+For winter roleplay, turn **Winter** on in Oak Street's map options before pressing **START**. The pack supplies the equipment and controls. Oak Street supplies the weather and ground snow.
+
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
 ## Voice and text
