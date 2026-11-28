@@ -1,5 +1,5 @@
 <prefab version="2.0.0">
-    <vehicle tags="reversebeep" sound="excavator" driven="false" spring="1.2" damping="2" strength="5" topspeed="8" acceleration="0.35" steerassist="1" difflock="1">
+    <vehicle tags="reversebeep" sound="excavator" driven="false" spring="1.2" damping="2" strength="5" topspeed="8" acceleration="0.35" steerassist="1" antiroll="0.65" difflock="1">
         <body dynamic="true">
             <voxbox pos="-1.15 0.55 -2.2" size="23 6 44" material="heavymetal" color="0.75 0.49 0.13" density="3" />
             <voxbox pos="-0.9 1 -2.02" size="18 7 25" material="metal" color="0.95 0.64 0.17" />
@@ -8,8 +8,8 @@
             <voxbox pos="-0.85 1.9 -0.01" size="17 6 14" material="glass" color="0.23 0.34 0.38" />
             <voxbox pos="-1.05 2.48 -0.29" size="21 2 19" material="metal" color="0.92 0.58 0.15" />
             <voxbox pos="-0.63 1.65 -1.48" size="2 7 2" material="metal" color="0.18 0.20 0.20" />
-            <voxbox pos="-1.4 0.38 -2.11" size="6 4 43" material="hardmetal" color="0.18 0.19 0.2" />
-            <voxbox pos="0.8 0.38 -2.11" size="6 4 43" material="hardmetal" color="0.18 0.19 0.2" />
+            <voxbox pos="-1.4 0.38 -2.11" size="6 4 43" collide="false" density="0.3" material="hardmetal" color="0.18 0.19 0.2" />
+            <voxbox pos="0.8 0.38 -2.11" size="6 4 43" collide="false" density="0.3" material="hardmetal" color="0.18 0.19 0.2" />
             <location pos="0 1.25 -1.5" tags="vital" />
             <location pos="-0.53 2.35 -1.38" tags="exhaust" />
             <location pos="0 2.32 0.58" tags="camera" />
@@ -24,28 +24,16 @@
                     <joint tags="tb_blade_lift" type="hinge" rot="0 270 0" limits="-26 12" collide="false" size="0.25" rotstrength="0" rotspring="0" pos="1.05 0.2 0.35" />
                 </voxbox>
             </body>
-            <wheel pos="-1.1 0.45 -1.6" drive="1" steer="1" travel="-0.11 0.12">
+            <wheel name="fl" pos="-1.1 0.45 -1.6" drive="1" steer="1" travel="-0.11 0.12">
                 <vox pos="-0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fl" />
             </wheel>
-            <wheel pos="1.1 0.45 -1.6" drive="1" steer="1" travel="-0.11 0.12">
+            <wheel name="fr" pos="1.1 0.45 -1.6" drive="1" steer="1" travel="-0.11 0.12">
                 <vox pos="0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fr" />
             </wheel>
-            <wheel pos="-1.1 0.45 -0.5" drive="1" steer="0.4" travel="-0.11 0.12">
+            <wheel name="bl" pos="-1.1 0.45 1.65" drive="1" steer="-0.4" travel="-0.11 0.12">
                 <vox pos="-0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fl" />
             </wheel>
-            <wheel pos="1.1 0.45 -0.5" drive="1" steer="0.4" travel="-0.11 0.12">
-                <vox pos="0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fr" />
-            </wheel>
-            <wheel pos="-1.1 0.45 0.6" drive="1" steer="-0.4" travel="-0.11 0.12">
-                <vox pos="-0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fl" />
-            </wheel>
-            <wheel pos="1.1 0.45 0.6" drive="1" steer="-0.4" travel="-0.11 0.12">
-                <vox pos="0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fr" />
-            </wheel>
-            <wheel pos="-1.1 0.45 1.65" drive="1" steer="-1" travel="-0.11 0.12">
-                <vox pos="-0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fl" />
-            </wheel>
-            <wheel pos="1.1 0.45 1.65" drive="1" steer="-1" travel="-0.11 0.12">
+            <wheel name="br" pos="1.1 0.45 1.65" drive="1" steer="-0.4" travel="-0.11 0.12">
                 <vox pos="0.1 -0.45 -0.05" rot="0 180 0" file="BUILT-IN/vox/vehicle/land/pickup_red.vox" object="wheel_fr" />
             </wheel>
         </body>

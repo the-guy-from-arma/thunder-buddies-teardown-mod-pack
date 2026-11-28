@@ -7,9 +7,9 @@ local machines={
  {name='PC-350',role='STANDARD EXCAVATOR',file='excavator.xml',desc='General demolition with a bucket.',radius=5},
  {name='PC-375',role='DEMOLITION BUCKET',file='excavatorbucket.xml',desc='Break down structures and shift rubble.',radius=5},
  {name='PC-25-C',role='MINI CLAW',file='excavatorsmallclaw.xml',desc='Compact machine for tight work areas.',radius=3},
- {name='Crawler Dozer',role='TRACKED BULLDOZER',prefab='MOD/vehicles/crawler-dozer.xml',desc='Raise the heavy blade for travel and lower it to push debris.',radius=4,blade=true},
- {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Clear wide roads with a full-width, tilting and angling blade.',radius=5,blade=true,angle=true},
- {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Clear smaller roads and driveways with a steerable blade.',radius=4,blade=true,angle=true},
+ {name='Crawler Dozer',role='TRACKED BULLDOZER',prefab='MOD/vehicles/crawler-dozer.xml',desc='Raise the heavy blade for travel and lower it to push debris.',radius=4,blade=true,workAngle=7},
+ {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Clear wide roads with a full-width, tilting and angling blade.',radius=5,blade=true,angle=true,workAngle=13},
+ {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Clear smaller roads and driveways with a steerable blade.',radius=4,blade=true,angle=true,workAngle=14},
  {name='D155A Dozer',role='TRAINMAN BULLDOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Trainman’s Komatsu-style dozer with hydraulic blade lift.',radius=5,blade=true,dependency='steam-3691177619'}
 }
 local excavators='steam-3847424022'
@@ -76,6 +76,29 @@ end
 local function motor(list,v)
     for _,j in ipairs(list) do if valid(j) then SetJointMotor(j,v) end end
 end
+local function positionBlade(f,machine,driver)
+    if f.bladeDriving and not driver then
+        local lift,angle=f.groups.lift[1],f.groups.bladeAngle[1]
+        if valid(lift) then f.liftPosition=GetJointMovement(lift) end
+        if valid(angle) then f.anglePosition=GetJointMovement(angle) end
+    end
+    f.bladeDriving=not not driver
+    if driver then
+        local function pressed(a,b)
+            return InputPressed(a,driver) or InputPressed(b,driver) or InputDown(a,driver) or InputDown(b,driver)
+        end
+        if pressed('lmb','vehicleraise') then f.liftPosition=machine.dependency and .75 or -21
+        elseif pressed('rmb','vehiclelower') then f.liftPosition=machine.dependency and .14 or machine.workAngle end
+        if pressed('z','extra4') then f.anglePosition=-26
+        elseif pressed('x','extra5') then f.anglePosition=26 end
+    end
+    for _,j in ipairs(f.groups.lift) do
+        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.55,2500) end
+    end
+    for _,j in ipairs(f.groups.bladeAngle) do
+        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.anglePosition or 0,.65,1800) end
+    end
+end
 local function driveMachine(f)
     local vehicle=f.vehicle; local groups=f.groups
     local driver=nil
@@ -87,15 +110,7 @@ local function driveMachine(f)
     local active=driver and not GetBool('level.oak.modal.'..driver)
     local machine=machines[f.kind]
     if machine.blade then
-        local lift,angle=0,0
-        if active then
-            if InputDown('lmb',driver) or InputDown('vehicleraise',driver) then lift=-.55
-            elseif InputDown('rmb',driver) or InputDown('vehiclelower',driver) then lift=.55 end
-            if InputDown('z',driver) or InputDown('extra4',driver) then angle=-.65
-            elseif InputDown('x',driver) or InputDown('extra5',driver) then angle=.65 end
-        end
-        motor(groups.lift,machine.dependency and -lift or lift)
-        motor(groups.bladeAngle,angle)
+        positionBlade(f,machine,active and driver)
         return
     end
     local a,c,b,z,r=0,0,0,0,0
@@ -179,15 +194,19 @@ function server.request(p,kind)
         if pos then break end
     end
     if not pos then tell(p,'No clear delivery space within 22 m. Move to a wider road or choose a smaller machine.'); return end
-    local entities=Spawn(machine.prefab or excavators..':realistic/Spawnable/'..machine.file,Transform(pos,tr.rot),true,false) or {}
+    local builtHere=machine.prefab and not machine.dependency
+    local delivery=builtHere and VecAdd(pos,Vec(0,.4,0)) or pos
+    local entities=Spawn(machine.prefab or excavators..':realistic/Spawnable/'..machine.file,Transform(delivery,tr.rot),true,false) or {}
     local v=0
     for _,e in ipairs(entities) do if GetEntityType(e)=='vehicle' then v=e end end
     if v==0 then for _,e in ipairs(entities) do if valid(e) then Delete(e) end end; tell(p,'Equipment delivery failed.'); return end
     -- Normalize the actual cab position, including any author prefab offsets.
-    local shift=VecSub(pos,GetVehicleTransform(v).pos)
-    for _,e in ipairs(entities) do
-        if valid(e) and GetEntityType(e)=='body' then
-            local bt=GetBodyTransform(e); bt.pos=VecAdd(bt.pos,shift); SetBodyTransform(e,bt)
+    if not builtHere then
+        local shift=VecSub(pos,GetVehicleTransform(v).pos)
+        for _,e in ipairs(entities) do
+            if valid(e) and GetEntityType(e)=='body' then
+                local bt=GetBodyTransform(e); bt.pos=VecAdd(bt.pos,shift); SetBodyTransform(e,bt)
+            end
         end
     end
     local groups=machineGroups(entities,machine)
