@@ -16,6 +16,10 @@ For winter roleplay, turn **Winter** on in Oak Street's map options before press
 
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
+## Dynamic Weather
+
+Enable the separate weather mod and press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. The menu has intensity, duration, auto cycle and a **Clear weather** button. [Installation and event details](mods/thunder_buddies_weather/README.md)
+
 ## Voice and text
 
 Enable [Proximity Comms](https://steamcommunity.com/sharedfiles/filedetails/?id=3812301496) as the only chat mod in the lobby. **Enter** opens in-game text chat. For proximity voice, each player who wants to speak or listen runs the Windows companion. Its setup guide is also available at **K → Proximity voice**. [Thunder Buddies Comms download and setup](https://github.com/the-guy-from-arma/thunder-buddies-comms)
@@ -26,10 +30,13 @@ Enable [Proximity Comms](https://steamcommunity.com/sharedfiles/filedetails/?id=
 | --- | --- |
 | Demolition Crew, Equipment Dispatch, blade controls, and vehicle XML | [mods/oak_crew_online](mods/oak_crew_online) |
 | Admin Tools, Game Master camera, player roster, help pings and government orders | [mods/oak_admin_tools](mods/oak_admin_tools) |
+| Dynamic Weather and host controls | [mods/thunder_buddies_weather](mods/thunder_buddies_weather) |
 | Excavators MP | [Workshop dependency and original author credits](DEPENDENCIES.md) |
 | Garage and single-player construction prototypes | [Original contract scripts and integration notes](prototypes) |
 | Proximity voice companion | [Separate GitHub repository](https://github.com/the-guy-from-arma/thunder-buddies-comms) |
 
-For local source editing, copy the two packaged folders from `mods/` to `Documents/Teardown/mods/`. Use the subscribed copies for the published multiplayer lobby. The prototypes are source references for developers. They depend on their original scenario maps and prefabs.
+For local source editing, copy the packaged folders from `mods/` to `Documents/Teardown/mods/`. Use the subscribed Workshop builds for multiplayer lobbies. The prototypes are source references for developers. They depend on their original scenario maps and prefabs.
 
 Original Thunder Buddies material in this release uses the [Thunder Buddies Attribution License 1.0](LICENSE.txt). The required credit is **Includes work by Thunder Buddies Studios.** See [dependency credits and license scope](DEPENDENCIES.md).
+
+See the [changelog](CHANGELOG.md) for updates by version.

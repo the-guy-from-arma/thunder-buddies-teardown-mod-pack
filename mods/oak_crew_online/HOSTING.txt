@@ -31,9 +31,10 @@ PROXIMITY COMMS
    Under Assets, download the Windows portable ZIP. Choose Extract All and open Thunder Buddies Comms.exe.
 3. Open Koetama or Thunder Buddies Comms. Select Proximity Comms for Teardown.
    Pick your microphone and headphones. Click Test microphone, then speak and check that the meter moves.
-4. Turn Voice chat on. Stay in gameplay until the app says In the room (Koetama) or Ready to talk (Thunder Buddies).
+4. Choose Open mic or Push to talk in Thunder Buddies Comms. Turn voice on and wait for Ready to talk.
 5. Minimize the app and switch back to Teardown. Stand near a player with voice on.
-   Hold B while speaking, then release. Use Enter > Voice in-game to check the current talk key.
+   With Open mic, speak normally. For push to talk, select it under Enter > Voice in Teardown
+   and hold B or your chosen key. The companion can play a short local radio tone on press.
 6. Players can open the illustrated setup from arrival rules or K > Proximity voice.
    K > Discord invite shows the Discord QR. Dismiss QR closes it. Discord does not require a companion.
    Use the Open Discord button in Thunder Buddies Comms, or visit https://discord.gg/9Nq8yCPYhr.

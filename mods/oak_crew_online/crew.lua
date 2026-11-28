@@ -8,8 +8,8 @@ local machines={
  {name='PC-375',role='DEMOLITION BUCKET',file='excavatorbucket.xml',desc='Break down structures and shift rubble.',radius=5},
  {name='PC-25-C',role='MINI CLAW',file='excavatorsmallclaw.xml',desc='Compact machine for tight work areas.',radius=3},
  {name='Crawler Dozer',role='TRACKED BULLDOZER',prefab='MOD/vehicles/crawler-dozer.xml',desc='Raise the heavy blade for travel and lower it to push debris.',radius=4,blade=true,workAngle=5},
- {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,workAngle=11},
- {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,workAngle=11},
+ {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,workAngle=11,photo='MOD/gfx/municipal-plow-photo.jpg',credit='Madelyn S. Yepez / U.S. Space Force',photoFocus=.73},
+ {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,workAngle=11,photo='MOD/gfx/pickup-plow-photo.jpg',credit='Sadenäyttely / CC BY-SA 4.0',photoFocus=.54},
  {name='D155A Dozer',role='TRAINMAN BULLDOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Trainman’s Komatsu-style dozer with hydraulic blade lift.',radius=5,blade=true,dependency='steam-3691177619'}
 }
 local excavators='steam-3847424022'
@@ -490,6 +490,17 @@ local photoRows = {0,341,682,1024}
 local fleetSheet = 'MOD/gfx/fleet-photographs.png'
 
 local function equipmentPhoto(x,y,w,h,index)
+    local machine = machines[index]
+    if machine.photo then
+        local pw,ph = UiGetImageSize(machine.photo)
+        if pw>0 and ph>0 then
+            local scale = math.max(w/pw,h/ph)
+            UiPush(); UiTranslate(x,y); UiAlign('left top'); UiWindow(w,h,true)
+            UiTranslate((w-pw*scale)/2,(h-ph*scale)*machine.photoFocus)
+            UiScale(scale); UiColor(1,1,1); UiImage(machine.photo); UiPop()
+        end
+        return
+    end
     local row = math.floor((index-1)/2)
     local left = ((index-1)%2)*768
     local top, bottom = photoRows[row+1], photoRows[row+2]
@@ -563,10 +574,10 @@ local function proximityPanel(w,h)
         'Download the Windows ZIP. Extract all and open Thunder Buddies Comms.exe.')
     step(2,'Open the app and choose your audio','Open Koetama or Thunder Buddies Comms. Select Proximity Comms.',
         'Pick your microphone and headphones. Use the microphone test.')
-    step(3,'Turn voice on and wait for the connection','In the companion, turn Voice chat on. Stay in this Teardown lobby.',
-        'Wait until the app says Ready to talk or In the room.')
-    step(4,'Switch back to Teardown and hold B','Leave the companion open or minimize it. Stand near another player.',
-        'Hold B to speak, then release it. See Chat > Voice to change the key.')
+    step(3,'Choose a talk mode and turn voice on','Pick Open mic for hands-free, or Push to talk if you prefer a key.',
+        'Turn Voice chat on and wait for Ready to talk.')
+    step(4,'Switch back to Teardown and speak','With Open mic, speak normally. Stand near another player.',
+        'For push to talk, use Enter > Voice and hold B while speaking.')
 
     rounded(x+676,y+179,336,383,7,steel)
     text(x+695,y+196,'Thunder Buddies Comms',19,white,true)
@@ -656,7 +667,15 @@ local function fleetPanel(w,h,own)
     if action(x+1047,y+20,97,42,'Close',steel,white,17) then setMenu('') end
 
     local machine=machines[selected]
-    if machine.blade then
+    if machine.photo then
+        equipmentPhoto(x+24,y+80,1120,465,selected)
+        photoShade(x+24,y+306,1120,239)
+        rounded(x+752,y+103,364,108,6,charcoal,.92)
+        text(x+766,y+116,'BLADE CONTROLS',14,safety,true)
+        text(x+766,y+140,'LMB / RMB   Raise / lower',17,white)
+        text(x+766,y+163,'Z / X   Angle left / right',17,white)
+        text(x+766,y+187,machine.credit,13,muted)
+    elseif machine.blade then
         rounded(x+24,y+80,1120,465,6,steel)
         rect(x+48,y+108,44,3,safety)
         text(x+48,y+129,'Blade controls',23,white,true)
@@ -712,7 +731,7 @@ local function fleetPanel(w,h,own)
         local cardY=y+590
         local isSelected=selected==i
         rect(cardX,cardY,180,95,isSelected and safety or divider)
-        if item.blade then
+        if item.blade and not item.photo then
             rect(cardX+2,cardY+2,176,63,steel)
             local role=item.dependency and not HasKey('mods.available.'..item.dependency) and 'WORKSHOP PACK NEEDED' or item.role
             text(cardX+12,cardY+24,role,12,muted,true)
