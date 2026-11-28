@@ -48,7 +48,8 @@ local function refresh()
     shared.fleet={}; shared.count=fleetCount(); shared.limit=#GetAllPlayers()
     for p,f in pairs(fleet) do if valid(f.vehicle) then
         shared.fleet[tostring(p)]={vehicle=f.vehicle,name=machines[f.kind].name,kind=f.kind,
-            lift=f.groups and f.groups.lift[1],angle=f.groups and f.groups.bladeAngle[1]}
+            lift=f.groups and f.groups.lift[1],angle=f.groups and f.groups.bladeAngle[1],
+            liftPosition=f.liftPosition,anglePosition=f.anglePosition}
     end end
 end
 local function machineGroups(entities,machine)
@@ -93,10 +94,10 @@ local function positionBlade(f,machine,driver)
         elseif pressed('x','extra5') then f.anglePosition=26 end
     end
     for _,j in ipairs(f.groups.lift) do
-        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.55,2500) end
+        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.65) end
     end
     for _,j in ipairs(f.groups.bladeAngle) do
-        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.anglePosition or 0,.65,1800) end
+        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.anglePosition or 0,.75) end
     end
 end
 local function driveMachine(f)
@@ -555,7 +556,17 @@ local function worksiteHud(h,own,vehicle)
                 local slope=GetJointMovement(own.lift)
                 local status=machine.dependency and string.format('Blade lift %.2f m',slope)
                     or string.format('Blade lift %.0f deg',slope)
-                if valid(own.angle) then status=status..string.format('  /  Angle %.0f deg',GetJointMovement(own.angle)) end
+                if own.liftPosition then
+                    status=status..(machine.dependency and string.format(' → %.2f m',own.liftPosition)
+                        or string.format(' → %.0f',own.liftPosition))
+                end
+                if valid(own.angle) then
+                    status=status..string.format('  /  Angle %.0f°',GetJointMovement(own.angle))
+                    if own.anglePosition then status=status..string.format(' → %.0f°',own.anglePosition) end
+                end
+                if IsJointBroken(own.lift) or (valid(own.angle) and IsJointBroken(own.angle)) then
+                    status='Blade damaged. Return and request a replacement.'
+                end
                 text(38,h-47,status,15,signal,true)
             end
             return
