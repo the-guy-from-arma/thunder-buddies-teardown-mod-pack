@@ -1,0 +1,6 @@
+name = Thunder Buddies Plows
+author = Thunder Buddies Studios
+description = Municipal Plow and Pickup Plow with lift and left/right angle controls. In Demolition Crew, open K > Plows. You can also use the Sandbox Spawn menu. Blade lift: LMB/RMB or RB/LB. Angle: Z/X or D-pad Left/Right.
+version = 2
+tags = Vehicle
+preview = preview.png

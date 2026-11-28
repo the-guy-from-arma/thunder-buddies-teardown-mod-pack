@@ -1,0 +1,2 @@
+vehicles/compact-dozer.xml : Thunder Buddies Bulldozers/Compact Dozer
+vehicles/armored-dozer.xml : Thunder Buddies Bulldozers/Armored Dozer

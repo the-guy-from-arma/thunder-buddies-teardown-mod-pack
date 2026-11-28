@@ -2,22 +2,24 @@ THUNDER BUDDIES STUDIOS | ONLINE HOST SETUP
 Published Unlisted items:
 Crew mode: https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870
 Machinery MP: https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022
+Bulldozers: https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166
+Plows: https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477
 Admin Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543
 Optional Oak Street [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029
 Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254
 
-1. Subscribe to Crew, Machinery MP, and Admin Tools. Use downloaded Workshop copies unchanged.
+1. Subscribe to Crew, Excavators MP, Bulldozers, Plows, and optionally Admin Tools. Use downloaded Workshop copies unchanged.
 2. Multiplayer > Create > Custom Game. For a vanilla town choose Built-In > Frustrum.
    Oak Street [MP] remains an optional Workshop map.
-3. Enable Thunder Buddies - Demolition Crew, Thunder Buddies - Excavators MP, and Thunder Buddies - Admin Tools.
+3. Enable Demolition Crew and the subscribed equipment packs under Global mods. Enable Admin Tools for host commands.
 4. Disable weapon/tool mods. For proximity chat, enable Proximity Comms (3812301496) in Global mods.
    Turn off In-Game Chat [Multiplayer], Easy Chat and any other text chat mod in that lobby.
    Keep your subscriptions if you want to switch back. In-Game Chat [Multiplayer] uses T.
 5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
 6. Accept the crew rules, then choose your machine. On Oak Street only, also use
    its map menu picture and START. Frustrum loads directly.
-7. J opens the order; K opens your machinery menu. Nearby clear level ground is
-   searched within 22 m. Arm: LMB / RMB; cab: Shift + LMB / RMB; bucket: Ctrl + LMB / RMB.
+7. J opens the order. K or R3 + D-pad Down opens Equipment Dispatch. Nearby clear level ground is
+   searched within 22 m. The Keybinds button shows the keyboard, mouse, and default controller controls.
    Crew controls pause while either supported chat mod owns the player's input.
    Rules acceptance and an assigned machine are required before hand tools are enabled.
    Other workers have overhead name tags when visible within 65 m.
@@ -37,17 +39,17 @@ PROXIMITY COMMS
    With Open mic, speak normally. For push to talk, select it under Enter > Voice in Teardown
    and hold B or your chosen key. The companion can play a short local radio tone on press.
 6. Players can open the illustrated setup from arrival rules or K > Proximity voice.
-   With Thunder Buddies Comms 0.5.23 or later, the page confirms when voice is ready.
+   The verification line checks the lobby, companion link, and voice room and microphone. Install
+   Thunder Buddies Comms 0.5.24 or later so the checks stay live when the app is minimized.
    K > Discord invite shows the Discord QR. Dismiss QR closes it. Discord does not require a companion.
    Use the Open Discord button in Thunder Buddies Comms, or visit https://discord.gg/9Nq8yCPYhr.
 
 DOZERS AND SNOWPLOWS
-Open K > Dozers & snowplows. Request the Crawler Dozer, Municipal Plow or Pickup Plow.
-The crawler blade raises/lowers. Both plow blades also angle left/right.
-LMB/RMB raises/lowers. Z/X angles. On controller use vehicle raise/lower and
-Vehicle Extra 4/5. The cab HUD displays the live blade position.
-The Trainman D155A entry requires the original Workshop prefab to be mounted
-in the session. The bundled crawler is available on Oak Street without that pack.
+Open K > Bulldozers for the Compact Dozer and Armored Dozer. Open K > Plows for the
+Municipal Plow and Pickup Plow. Both packs also work from the Sandbox Spawn menu.
+LMB/RMB or RB/LB raises/lowers the blade. Z/X or D-pad Left/Right angles either plow.
+The cab HUD displays the blade position. The Trainman D155A entry requires its original
+Workshop prefab to be mounted in the session.
 
 Original vehicle models: Realistic Excavators (3332495015), TurtleBravo85.
 The original V1 item is excluded online; Machinery MP supplies the converted assets and the crew server supplies controls.

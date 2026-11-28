@@ -7,14 +7,24 @@ local machines={
  {name='PC-350',role='STANDARD EXCAVATOR',file='excavator.xml',desc='General demolition with a bucket.',radius=5},
  {name='PC-375',role='DEMOLITION BUCKET',file='excavatorbucket.xml',desc='Break down structures and shift rubble.',radius=5},
  {name='PC-25-C',role='MINI CLAW',file='excavatorsmallclaw.xml',desc='Compact machine for tight work areas.',radius=3},
- {name='Crawler Dozer',role='TRACKED BULLDOZER',prefab='MOD/vehicles/crawler-dozer.xml',desc='Raise the heavy blade for travel and lower it to push debris.',radius=4,blade=true,workAngle=5},
- {name='Municipal Plow',role='HEAVY SNOWPLOW',prefab='MOD/vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,workAngle=11,photo='MOD/gfx/municipal-plow-photo.jpg',credit='Madelyn S. Yepez / U.S. Space Force',photoFocus=.73},
- {name='Pickup Plow',role='COMPACT SNOWPLOW',prefab='MOD/vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,workAngle=11,photo='MOD/gfx/pickup-plow-photo.jpg',credit='Sadenäyttely / CC BY-SA 4.0',photoFocus=.54},
+ {name='Compact Dozer',role='COMPACT CRAWLER',pack='dozers',file='vehicles/compact-dozer.xml',desc='A compact crawler for tight sites and cleanup.',radius=4,blade=true,photo='MOD/gfx/compact-dozer-photo.jpg',credit='Spielvogel / CC BY-SA 3.0',photoFocus=.65},
+ {name='Armored Dozer',role='HEAVY CRAWLER',pack='dozers',file='vehicles/armored-dozer.xml',desc='A heavy crawler with an enclosed cab and wide blade.',radius=6,blade=true,photo='MOD/gfx/armored-dozer-photo.jpg',credit='Jose Ferrufino / U.S. Army',photoFocus=.44},
+ {name='Municipal Plow',role='HEAVY SNOWPLOW',pack='plows',file='vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,photo='MOD/gfx/municipal-plow-photo.jpg',credit='Madelyn S. Yepez / U.S. Space Force',photoFocus=.73},
+ {name='Pickup Plow',role='COMPACT SNOWPLOW',pack='plows',file='vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,photo='MOD/gfx/pickup-plow-photo.jpg',credit='Sadenäyttely / CC BY-SA 4.0',photoFocus=.54},
  {name='D155A Dozer',role='TRAINMAN BULLDOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Trainman’s Komatsu-style dozer with hydraulic blade lift.',radius=5,blade=true,dependency='steam-3691177619'}
 }
-local excavators='steam-3847424022'
+local packs={
+    excavators={name='Thunder Buddies - Excavators MP', workshop='steam-3847424022'},
+    dozers={name='Thunder Buddies Bulldozers', workshop='steam-3847671166', localId='local-thunder-buddies-bulldozers'},
+    plows={name='Thunder Buddies Plows', workshop='steam-3847670477', localId='local-thunder-buddies-plows'},
+}
+local pages={
+    {name='Excavators', items={1,2,3,4,5,6}},
+    {name='Bulldozers', items={7,8}},
+    {name='Plows', items={9,10}},
+}
 local fleet={}; local unassigned={}; local cooldown={}; local tickTime=0; local publishTimer=0
-local menu='rules'; local selected=1; local fleetPage=1; local notice=''; local noticeTime=0
+local menu='rules'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
 local accepted = {}
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
@@ -39,6 +49,21 @@ end
 local function valid(h) return h and h~=0 and IsHandleValid(h) end
 local function playerExists(p) for _,id in ipairs(GetAllPlayers()) do if id==p then return true end end return false end
 local function tell(p,s) ClientCall(p,'client.message',s) end
+local function resolvePacks()
+    local found={}
+    for key,pack in pairs(packs) do
+        if HasKey('mods.available.'..pack.workshop) then
+            found[key]=pack.workshop
+        elseif pack.localId and HasKey('mods.available.'..pack.localId) then
+            found[key]=pack.localId
+        end
+    end
+    found.trainman=HasKey('mods.available.steam-3691177619')
+    return found
+end
+local function machinePack(machine)
+    return machine.pack or (not machine.dependency and 'excavators') or 'trainman'
+end
 local function fleetCount()
     local count=0
     for _,f in pairs(fleet) do
@@ -49,10 +74,18 @@ end
 local function refresh()
     shared.fleet={}; shared.count=fleetCount(); shared.limit=#GetAllPlayers()
     for p,f in pairs(fleet) do if valid(f.vehicle) then
-        shared.fleet[tostring(p)]={vehicle=f.vehicle,name=machines[f.kind].name,kind=f.kind,
-            lift=f.groups and f.groups.lift[1],bladeLift=f.bladeLift,bladeAngle=f.bladeAngle,
-            liftPosition=f.liftPosition,anglePosition=f.anglePosition,
-            bladeDamaged=f.bladeDamaged}
+        local machine=machines[f.kind]
+        local item={vehicle=f.vehicle,name=machine.name,kind=f.kind,
+            lift=f.groups and f.groups.lift[1],liftPosition=f.liftPosition}
+        if machine.pack and machine.blade then
+            local key='level.tb.blade.'..f.vehicle
+            item.bladeLift=GetFloat(key..'.lift')
+            item.bladeAngle=GetFloat(key..'.angle')
+            item.liftPosition=GetFloat(key..'.targetLift')
+            item.anglePosition=GetFloat(key..'.targetAngle')
+            item.bladeDamaged=GetBool(key..'.damaged')
+        end
+        shared.fleet[tostring(p)]=item
     end end
 end
 local function machineGroups(entities,machine)
@@ -74,79 +107,30 @@ local function machineGroups(entities,machine)
 end
 local function deleteMachine(f)
     for _,e in ipairs(f.entities) do if valid(e) then Delete(e) end end
+    if machines[f.kind].pack then ClearKey('level.tb.blade.'..f.vehicle) end
 end
 local function motor(list,v)
     for _,j in ipairs(list) do if valid(j) then SetJointMotor(j,v) end end
 end
-local function configureBlade(f,entities,machine)
-    local body=GetVehicleBody(f.vehicle)
-    f.bladeBody=body
-    f.bladeShapes={}
-    for _,entity in ipairs(entities) do
-        local kind=GetEntityType(entity)
-        if kind=='shape' and GetShapeBody(entity)==body then
-            local edge=HasTag(entity,'tb_blade_edge')
-            if edge or HasTag(entity,'tb_blade_arm') then
-                f.bladeShapes[#f.bladeShapes+1]={handle=entity,base=GetShapeLocalTransform(entity),edge=edge}
-            end
-        elseif kind=='location' then
-            if HasTag(entity,'tb_blade_lift_pivot') then
-                f.liftPivot=TransformToLocalPoint(GetBodyTransform(body),GetLocationTransform(entity).pos)
-            elseif HasTag(entity,'tb_blade_angle_pivot') then
-                f.anglePivot=TransformToLocalPoint(GetBodyTransform(body),GetLocationTransform(entity).pos)
-            end
-        end
+local function positionTrainmanBlade(f,driver)
+    if f.bladeDriving and not driver and valid(f.groups.lift[1]) then
+        f.liftPosition=GetJointMovement(f.groups.lift[1])
     end
-    f.bladeLift,f.bladeAngle=0,0
-    return #f.bladeShapes>0 and f.liftPivot and (not machine.angle or f.anglePivot)
-end
-local function turnAt(pivot,rot)
-    return Transform(VecSub(pivot,QuatRotateVec(rot,pivot)),rot)
-end
-local function stepToward(current,target,step)
-    return current+math.max(-step,math.min(step,target-current))
-end
-local function positionBlade(f,machine,driver,dt)
-    if f.bladeDriving and not driver then
-        local lift=f.groups.lift[1]
-        f.liftPosition=f.bladeLift or (valid(lift) and GetJointMovement(lift))
-        f.anglePosition=f.bladeAngle
-    end
-    f.bladeDriving=not not driver
+    f.bladeDriving=driver~=nil and driver~=false
     if driver then
         local function pressed(a,b)
             return InputPressed(a,driver) or InputPressed(b,driver) or InputDown(a,driver) or InputDown(b,driver)
         end
-        if pressed('lmb','vehicleraise') then f.liftPosition=machine.dependency and .75 or -21
-        elseif pressed('rmb','vehiclelower') then f.liftPosition=machine.dependency and .14 or machine.workAngle end
-        if machine.angle then
-            if pressed('z','extra4') then f.anglePosition=-26
-            elseif pressed('x','extra5') then f.anglePosition=26 end
-        end
+        if pressed('lmb','vehicleraise') then f.liftPosition=.75
+        elseif pressed('rmb','vehiclelower') then f.liftPosition=.14 end
     end
-    if machine.dependency then
-        for _,j in ipairs(f.groups.lift) do
-            if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.35,2500) end
-        end
-        return
+    for _,j in ipairs(f.groups.lift) do
+        if valid(j) and not IsJointBroken(j) then SetJointMotorTarget(j,f.liftPosition or 0,.35,2500) end
     end
-    dt=math.min(dt,.05)
-    local lift=stepToward(f.bladeLift,f.liftPosition or 0,30*dt)
-    local angle=stepToward(f.bladeAngle,f.anglePosition or 0,38*dt)
-    if lift==f.bladeLift and angle==f.bladeAngle then return end
-    -- Keep the collision shapes on the vehicle body so the blade cannot fight the chassis.
-    local lifted=turnAt(f.liftPivot,QuatEuler(-lift,0,0))
-    local angled=f.anglePivot and TransformToParentTransform(lifted,turnAt(f.anglePivot,QuatEuler(0,angle,0))) or lifted
-    for _,part in ipairs(f.bladeShapes) do
-        if valid(part.handle) and GetShapeBody(part.handle)==f.bladeBody then
-            SetShapeLocalTransform(part.handle,TransformToParentTransform(part.edge and angled or lifted,part.base))
-        elseif part.edge then
-            f.bladeDamaged=true
-        end
-    end
-    f.bladeLift,f.bladeAngle=lift,angle
 end
-local function driveMachine(f,dt)
+local function driveMachine(f)
+    local machine=machines[f.kind]
+    if machine.pack then return end -- The vehicle prefab owns its blade movement.
     local vehicle=f.vehicle; local groups=f.groups
     local driver=nil
     if valid(vehicle) then
@@ -154,24 +138,25 @@ local function driveMachine(f,dt)
             if GetPlayerVehicle(p)==vehicle and IsPlayerVehicleDriver(vehicle,p) then driver=p; break end
         end
     end
-    local active=driver and not GetBool('level.oak.modal.'..driver)
-    local machine=machines[f.kind]
-    if machine.blade then
-        positionBlade(f,machine,active and driver,dt)
+    local active=driver and not GetBool('level.oak.modal.'..driver) and not GetBool('proxchat.typing.'..driver)
+    if machine.dependency then
+        positionTrainmanBlade(f,active and driver)
         return
     end
     local a,c,b,z,r=0,0,0,0,0
     if active then
         local function down(k) return InputDown(k,driver) end
-        local up=down('vehicleraise'); local dn=down('vehiclelower')
+        local lmb,rmb=down('lmb'),down('rmb')
+        local up=down('vehicleraise') and not lmb
+        local dn=down('vehiclelower') and not rmb
         -- T can reach the server before the client's chat pause does.
         local raiseKey=down('t') and not GetBool(chatModActive)
-        if raiseKey or (up and not down('handbrake') and not down('extra6')) or (down('lmb') and not down('shift') and not down('ctrl')) then a=-.2 end
-        if down('g') or (dn and not down('handbrake') and not down('extra6')) or (down('rmb') and not down('shift') and not down('ctrl')) then a=.2 end
-        if down('f') or (up and down('handbrake')) or (down('shift') and down('lmb')) then c=-.25 end
-        if down('h') or (dn and down('handbrake')) or (down('shift') and down('rmb')) then c=.25 end
-        if down('r') or (up and down('extra6')) or (down('ctrl') and down('lmb')) then b=-.8 end
-        if down('y') or (dn and down('extra6')) or (down('ctrl') and down('rmb')) then b=.8 end
+        if raiseKey or (up and not down('handbrake') and not down('extra6')) or (lmb and not down('shift') and not down('ctrl')) then a=-.2 end
+        if down('g') or (dn and not down('handbrake') and not down('extra6')) or (rmb and not down('shift') and not down('ctrl')) then a=.2 end
+        if down('f') or (up and down('handbrake')) or (lmb and down('shift') and not down('ctrl')) then c=-.25 end
+        if down('h') or (dn and down('handbrake')) or (rmb and down('shift') and not down('ctrl')) then c=.25 end
+        if down('r') or (up and down('extra6') and not down('handbrake')) or (lmb and down('ctrl')) then b=-.8 end
+        if down('y') or (dn and down('extra6') and not down('handbrake')) or (rmb and down('ctrl')) then b=.8 end
         if down('z') or down('extra4') then z=-.75 end
         if down('x') or down('extra5') then z=.75 end
         if down('c') then r=.9 end
@@ -186,6 +171,7 @@ end
 function server.init()
     local level=string.lower(GetString('game.levelid'))
     shared.title=string.find(level,'frustrum',1,true) and 'FRUSTRUM' or 'DEMOLITION DISTRICT'
+    shared.packs=resolvePacks()
     refresh()
     for _,s in ipairs(FindShapes('',true)) do RemoveTag(s,'unbreakable') end
     for _,b in ipairs(FindBodies('',true)) do RemoveTag(b,'unbreakable') end
@@ -211,10 +197,10 @@ function server.request(p,kind)
     if VecLength(forward)<.05 then tell(p,'Look toward a clear road, rather than straight up or down.'); return end
     forward=VecNormalize(forward); tr.rot=QuatLookAt(Vec(),forward)
     local machine=machines[kind]
-    local dependency=machine.dependency or (not machine.prefab and excavators)
-    if dependency and not HasKey('mods.available.'..dependency) then
-        tell(p,machine.dependency and 'Trainman’s Bulldozer Pack is not loaded here. Choose Crawler Dozer.'
-            or 'Enable Thunder Buddies - Excavators MP (3847424022) in the lobby, then reload the map.')
+    local pack=machinePack(machine)
+    local package=shared.packs[pack]
+    if not package then
+        tell(p,'Enable '..(packs[pack] and packs[pack].name or 'Trainman’s Bulldozer Pack')..' in the lobby, then reload the map.')
         return
     end
     local radius=machine.radius
@@ -241,14 +227,15 @@ function server.request(p,kind)
         if pos then break end
     end
     if not pos then tell(p,'No clear delivery space within 22 m. Move to a wider road or choose a smaller machine.'); return end
-    local builtHere=machine.prefab and not machine.dependency
-    local delivery=builtHere and VecAdd(pos,Vec(0,.4,0)) or pos
-    local entities=Spawn(machine.prefab or excavators..':realistic/Spawnable/'..machine.file,Transform(delivery,tr.rot),true,false) or {}
+    local authoredHere=machine.pack~=nil
+    local delivery=authoredHere and VecAdd(pos,Vec(0,.4,0)) or pos
+    local prefab=machine.prefab or package..':'..(authoredHere and machine.file or 'realistic/Spawnable/'..machine.file)
+    local entities=Spawn(prefab,Transform(delivery,tr.rot),true,false) or {}
     local v=0
     for _,e in ipairs(entities) do if GetEntityType(e)=='vehicle' then v=e end end
     if v==0 then for _,e in ipairs(entities) do if valid(e) then Delete(e) end end; tell(p,'Equipment delivery failed.'); return end
     -- Normalize the actual cab position, including any author prefab offsets.
-    if not builtHere then
+    if not authoredHere then
         local shift=VecSub(pos,GetVehicleTransform(v).pos)
         for _,e in ipairs(entities) do
             if valid(e) and GetEntityType(e)=='body' then
@@ -258,8 +245,8 @@ function server.request(p,kind)
     end
     local groups=machineGroups(entities,machine)
     local equipment={vehicle=v,entities=entities,kind=kind,groups=groups}
-    local hasBlade=not machine.blade or (machine.dependency and #groups.lift>0)
-        or (builtHere and configureBlade(equipment,entities,machine))
+    local hasBlade=not machine.blade or (authoredHere and HasTag(v,'tb_blade_vehicle'))
+        or (machine.dependency and #groups.lift>0)
     if not hasBlade then
         deleteMachine(equipment)
         tell(p,'Delivery cancelled because the blade assembly did not load.')
@@ -302,11 +289,11 @@ function server.tick(dt)
             fleet[p]=nil
         end
     end
-    for _,f in pairs(fleet) do driveMachine(f,dt) end
+    for _,f in pairs(fleet) do driveMachine(f) end
     for vehicle,f in pairs(unassigned) do
         local occupied=false
         for _,id in ipairs(players) do if GetPlayerVehicle(id)==vehicle then occupied=true; break end end
-        if occupied and valid(vehicle) then driveMachine(f,dt)
+        if occupied and valid(vehicle) then driveMachine(f)
         else
             deleteMachine(f)
             unassigned[vehicle]=nil
@@ -322,7 +309,7 @@ function server.destroy()
     end
 end
 function client.init()
-    menu='rules'; selected=1; fleetPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
+    menu='rules'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
     voicePhase,voiceChangedAt,nextVoiceCheck=nil,nil,0
     local configuredKey=GetString('savegame.mod.steam-3620875552.open_chat')
     chatKey=configuredKey~='' and configuredKey or 't'
@@ -369,7 +356,7 @@ function client.tick(dt)
     -- Chat owns its input on the client. Its close key may never reach the server.
     local chatFocused=chatHasFocus(player,openingChat)
     if not chatFocused then
-        if InputPressed('k',player) then
+        if InputPressed('k',player) or InputPressed('extra3',player) then
             localChat=false
             setMenu(menu=='fleet' and '' or 'fleet')
         end
@@ -523,6 +510,7 @@ local function equipmentPhoto(x,y,w,h,index)
         end
         return
     end
+    if index>6 then return end
     local row = math.floor((index-1)/2)
     local left = ((index-1)%2)*768
     local top, bottom = photoRows[row+1], photoRows[row+2]
@@ -560,25 +548,54 @@ local function voicePanel(w,h)
     text(x+466,y+293,'SCAN THE DISCORD INVITE',13,signal,true)
 end
 
+local function voiceConnectionLine(x,y,w,lobby,bridge,ready)
+    local labels={'Lobby','Companion','Voice room + mic'}
+    local states={lobby,bridge,ready}
+    local width=w/3
+    local green={.46,.86,.69}
+    rect(x+width/2,y+11,width*2,2,divider)
+    for i=2,#labels do
+        if states[i] and states[i-1] then rect(x+(i-1.5)*width,y+11,width,2,green) end
+    end
+    for i,label in ipairs(labels) do
+        local cx=x+(i-.5)*width
+        local good=states[i]
+        local c=good and green or muted
+        rounded(cx-13,y,26,26,8,good and {.10,.33,.25} or steel)
+        if good then
+            for j=0,4 do rect(cx-7+j,y+12+j,3,2,c) end
+            for j=0,8 do rect(cx-3+j,y+16-j,3,2,c) end
+        else
+            rounded(cx-3,y+10,6,6,3,c)
+        end
+        UiPush(); UiTranslate(cx,y+31); UiAlign('center top'); UiFont('bold.ttf',15); color(c); UiText(label); UiPop()
+        local word=good and (i==3 and 'Ready' or 'Connected') or (i==1 and 'Unavailable' or 'Waiting')
+        UiPush(); UiTranslate(cx,y+49); UiAlign('center top'); UiFont('regular.ttf',13); color(muted); UiText(word); UiPop()
+    end
+end
+
 local function proximityPanel(w,h)
-    local ready=voiceChangedAt and GetTime()-voiceChangedAt<3
+    local enabled=GetBool(proximityModActive)
+    local lobby=enabled and not GetBool(chatModActive)
+    local ready=lobby and voiceChangedAt and GetTime()-voiceChangedAt<3
+    local bridge=lobby and (ready or GetString('proxchat.key.talk')~='')
     if ready then
-        local x,y=(w-670)/2,(h-286)/2
+        local x,y=(w-670)/2,(h-364)/2
         rect(0,0,w,h,{0,0,0},.70)
-        rounded(x,y,670,286,10,charcoal)
+        rounded(x,y,670,364,10,charcoal)
         rect(x+28,y+24,614,2,signal)
         studioLogo(x+28,y+42,48)
         text(x+88,y+45,'THUNDER BUDDIES STUDIOS',13,signal,true)
         text(x+88,y+64,'Proximity voice',30,white,true)
-        rounded(x+28,y+117,614,91,7,{.07,.23,.19})
-        text(x+48,y+131,'Proximity voice is connected',25,{.55,.92,.73},true)
-        text(x+48,y+169,"You're ready. No further setup is needed.",18,white)
-        if action(x+28,y+228,152,38,'Back to game',steel,white,16) then setMenu('') end
-        if action(x+450,y+228,192,38,'Discord invite',discord,white,16) then setMenu('voice') end
+        voiceConnectionLine(x+28,y+116,614,lobby,bridge,ready)
+        rounded(x+28,y+194,614,91,7,{.07,.23,.19})
+        text(x+48,y+208,'Proximity voice is connected',25,{.55,.92,.73},true)
+        text(x+48,y+246,"You're ready. No further setup is needed.",18,white)
+        if action(x+28,y+306,152,38,'Back to game',steel,white,16) then setMenu('') end
+        if action(x+450,y+306,192,38,'Discord invite',discord,white,16) then setMenu('voice') end
         return
     end
-    local x,y=(w-1040)/2,(h-668)/2
-    local enabled=GetBool(proximityModActive)
+    local x,y=(w-1040)/2,(h-744)/2
     local chatStatus='Ask the host to enable Proximity Comms in Global mods.'
     local statusColor=safety
     if enabled then
@@ -586,17 +603,18 @@ local function proximityPanel(w,h)
         else chatStatus='Proximity Comms is active in this lobby.'; statusColor={.46,.86,.69} end
     end
     rect(0,0,w,h,{0,0,0},.70)
-    rounded(x,y,1040,668,10,charcoal)
+    rounded(x,y,1040,744,10,charcoal)
     rect(x+28,y+22,984,2,signal)
     studioLogo(x+28,y+37,48)
     text(x+88,y+38,'THUNDER BUDDIES STUDIOS',13,signal,true)
     text(x+88,y+57,'Set up proximity voice',31,white,true)
     if action(x+899,y+43,113,36,'Close',steel,white,16) then setMenu(''); return end
     text(x+28,y+107,chatStatus,18,statusColor,true)
-    text(x+28,y+138,'For text chat, press Enter. To talk to nearby players, follow these four steps.',17,muted)
+    voiceConnectionLine(x+28,y+144,984,lobby,bridge,ready)
+    text(x+28,y+217,'For text chat, press Enter. To talk to nearby players, follow these four steps.',17,muted)
 
     local function step(n,title,line1,line2)
-        local sy=y+179+(n-1)*99
+        local sy=y+255+(n-1)*99
         rounded(x+28,sy,628,86,6,steel)
         rounded(x+42,sy+14,34,34,5,discord)
         text(x+54,sy+18,tostring(n),21,white,true)
@@ -617,20 +635,20 @@ local function proximityPanel(w,h)
     step(4,'Switch back to Teardown and speak','With Open mic, speak normally. Stand near another player.',
         'For push to talk, use Enter > Voice and hold B while speaking.')
 
-    rounded(x+676,y+179,336,383,7,steel)
-    text(x+695,y+196,'Thunder Buddies Comms',19,white,true)
-    text(x+695,y+225,'Scan for the Windows download.',16,muted)
-    UiPush(); UiTranslate(x+726,y+255); UiAlign('left top')
+    rounded(x+676,y+255,336,383,7,steel)
+    text(x+695,y+272,'Thunder Buddies Comms',19,white,true)
+    text(x+695,y+301,'Scan for the Windows download.',16,muted)
+    UiPush(); UiTranslate(x+726,y+331); UiAlign('left top')
     UiScale(236/296); UiColor(1,1,1); UiImage('MOD/gfx/proximity-download-qr.png')
     UiPop()
-    text(x+695,y+512,'Assets  >  Windows portable download',16,signal,true)
-    text(x+695,y+535,'Extract the ZIP on the PC you play on.',15,muted)
-    rect(x+28,y+588,984,1,divider)
-    if action(x+28,y+610,181,38,localAccepted and 'Back to dispatch' or 'Back to site rules',steel,white,16) then
+    text(x+695,y+588,'Assets  >  Windows portable download',16,signal,true)
+    text(x+695,y+611,'Extract the ZIP on the PC you play on.',15,muted)
+    rect(x+28,y+664,984,1,divider)
+    if action(x+28,y+686,181,38,localAccepted and 'Back to dispatch' or 'Back to site rules',steel,white,16) then
         setMenu(localAccepted and 'fleet' or 'rules')
     end
-    text(x+513,y+620,'Want a regular voice channel?',16,muted)
-    if action(x+795,y+610,217,38,'Easier option: Discord',discord,white,16) then setMenu('voice') end
+    text(x+513,y+696,'Want a regular voice channel?',16,muted)
+    if action(x+795,y+686,217,38,'Easier option: Discord',discord,white,16) then setMenu('voice') end
 end
 
 local function keycap(x,y,key,label)
@@ -667,6 +685,7 @@ local function worksiteHud(h,own,vehicle)
             end
             return
         end
+        if not machine then return end
         rounded(22,h-126,441,104,6,charcoal,.94)
         rect(22,h-126,441,2,safety)
         text(38,h-114,'Excavator controls',18,white,true)
@@ -680,7 +699,7 @@ local function worksiteHud(h,own,vehicle)
     text(35,h-96,own and own.name..' assigned' or 'Equipment required',19,white,true)
     pulseDot(44,h-62)
     text(58,h-69,'Voice chat here',15,signal,true)
-    keycap(205,h-73,'K','Dispatch')
+    keycap(177,h-73,'K','Dispatch & keybinds')
 end
 
 local function photoShade(x,y,w,h)
@@ -688,6 +707,78 @@ local function photoShade(x,y,w,h)
         local ratio=band/23
         rect(x,y+band*h/24,w,h/24+1,{.018,.024,.032},.94*ratio^1.4)
     end
+end
+
+local guideTabs={'Worksite','Excavators','Bulldozers','Plows'}
+local drivingRows={
+    {'Enter / exit cab','E','X'},
+    {'Accelerate / brake or reverse','W / S','RT / LT'},
+    {'Steer left / right','A / D','Left stick'},
+    {'Look around','Mouse','Right stick'},
+    {'Handbrake','Space','A'},
+}
+local liftRow={'Raise / lower blade','LMB / RMB','RB / LB'}
+local guideRows={
+    {},
+    {
+        {'Raise / lower arm','LMB / RMB','RB / LB'},
+        {'Swing cab left / right','Shift + LMB / RMB','Hold A + RB / LB'},
+        {'Curl / uncurl bucket or tilt claw','Ctrl + LMB / RMB','Hold B + RB / LB'},
+        {'Open / close claw','Z / X','D-pad Left / Right'},
+        {'Rotate claw (rotating models)','C / V','Keyboard only'},
+    },
+    {liftRow},
+    {liftRow,{'Angle blade left / right','Z / X','D-pad Left / Right'}},
+}
+
+local function keybindPanel(w,h)
+    local x,y=(w-1000)/2,(h-652)/2
+    rounded(x,y,1000,652,9,charcoal)
+    studioLogo(x+26,y+21,42)
+    text(x+82,y+20,'EQUIPMENT DISPATCH',13,safety,true)
+    text(x+82,y+38,'Keybinds',27,white,true)
+    if action(x+798,y+22,176,42,'Back to dispatch',steel,white,16) then setMenu('fleet'); return end
+    for i,name in ipairs(guideTabs) do
+        if action(x+26+(i-1)*153,y+86,142,36,name,keybindPage==i and amber or steel,white,16) then keybindPage=i end
+    end
+    local proximity=GetBool(proximityModActive)
+    local oldChat=GetBool(chatModActive)
+    local talkKey=GetString('savegame.mod.pcvxkey')
+    if talkKey=='' then talkKey='B' else talkKey=string.upper(talkKey) end
+    local siteRows={
+        {'Equipment Dispatch','K','R3 + D-pad Down'},
+        {'Site declaration','J','Open from Dispatch'},
+        {'Close a Crew panel','Esc','Select Close in the panel'},
+        {'Enter / exit machinery','E','X'},
+    }
+    if proximity or oldChat then
+        siteRows[#siteRows+1]={'Text chat',proximity and 'Enter' or string.upper(chatKey or 't'),'Keyboard only'}
+    end
+    if proximity then siteRows[#siteRows+1]={'Proximity push to talk','Hold '..talkKey,'Keyboard only'} end
+
+    local rows={}
+    if keybindPage==1 then rows=siteRows
+    else
+        for _,row in ipairs(guideRows[keybindPage]) do rows[#rows+1]=row end
+        for _,row in ipairs(drivingRows) do rows[#rows+1]=row end
+    end
+    text(x+38,y+137,'ACTION',13,safety,true)
+    text(x+410,y+137,'KEYBOARD / MOUSE',13,safety,true)
+    text(x+701,y+137,'CONTROLLER DEFAULT',13,safety,true)
+    for i,row in ipairs(rows) do
+        local ry=y+160+(i-1)*39
+        rect(x+26,ry,948,37,i%2==1 and steel or charcoal)
+        text(x+38,ry+9,row[1],16,white,true)
+        text(x+410,ry+9,row[2],16,white)
+        text(x+701,ry+9,row[3],16,white)
+    end
+    if keybindPage==1 and proximity then
+        text(x+36,y+577,'Open mic is hands-free. Change the talk key under Enter → Voice.',15,muted)
+    elseif keybindPage==2 then
+        text(x+36,y+566,'Claw rotation and tilt depend on the attachment. Hold A or B before pressing a bumper.',15,muted)
+        text(x+36,y+586,'Alternate keys  '..(oldChat and 'G lowers the arm' or 'T / G arm')..'  ·  F / H cab  ·  R / Y bucket or claw tilt',15,muted)
+    end
+    text(x+36,y+618,'Controller labels use Xbox defaults. Remapped Teardown controls follow your profile.',14,muted)
 end
 
 local function fleetPanel(w,h,own)
@@ -700,6 +791,7 @@ local function fleetPanel(w,h,own)
     studioLogo(x+23,y+21,42)
     text(x+80,y+19,'THUNDER BUDDIES STUDIOS',12,safety,true)
     text(x+80,y+36,'Equipment Dispatch',28,white,true)
+    if action(x+584,y+20,114,42,'Keybinds',steel,white,17) then keybindPage=fleetPage+1; setMenu('keybinds'); return end
     if action(x+710,y+20,158,42,'Proximity voice',steel,white,17) then setMenu('proximity') end
     if discordInviteButton(x+880,y+20) then setMenu('voice') end
     if action(x+1047,y+20,97,42,'Close',steel,white,17) then setMenu('') end
@@ -711,7 +803,7 @@ local function fleetPanel(w,h,own)
         rounded(x+752,y+103,364,108,6,charcoal,.92)
         text(x+766,y+116,'BLADE CONTROLS',14,safety,true)
         text(x+766,y+140,'LMB / RMB   Raise / lower',17,white)
-        text(x+766,y+163,'Z / X   Angle left / right',17,white)
+        text(x+766,y+163,machine.angle and 'Z / X   Angle left / right' or 'RB / LB   Raise / lower',17,white)
         text(x+766,y+187,machine.credit,13,muted)
     elseif machine.blade then
         rounded(x+24,y+80,1120,465,6,steel)
@@ -745,34 +837,34 @@ local function fleetPanel(w,h,own)
         if count>=limit then
             rounded(x+776,y+478,343,45,4,steel)
             text(x+798,y+489,'Fleet is full',20,muted,true)
-        elseif machine.dependency and not HasKey('mods.available.'..machine.dependency) then
+        elseif not (shared.packs and shared.packs[machinePack(machine)]) then
             rounded(x+776,y+478,343,45,4,steel)
-            text(x+793,y+490,'Workshop pack unavailable in this lobby',16,muted,true)
+            local pack=packs[machinePack(machine)]
+            text(x+793,y+490,pack and 'Enable '..pack.name or 'Enable Trainman’s Bulldozer Pack',16,muted,true)
         elseif action(x+776,y+478,343,45,'Request '..machine.name,safety,ink,20) then
             ServerCall('server.request',player,selected)
         end
     end
 
     rect(x+24,y+545,1120,2,safety)
-    if action(x+24,y+554,138,29,'Excavators',fleetPage==1 and amber or steel,white,15) then
-        if fleetPage~=1 then fleetPage=1; selected=1; confirm=false end
-    end
-    if action(x+173,y+554,185,29,'Dozers & snowplows',fleetPage==2 and amber or steel,white,15) then
-        if fleetPage~=2 then fleetPage=2; selected=7; confirm=false end
+    for i,page in ipairs(pages) do
+        if action(x+24+(i-1)*151,y+554,138,29,page.name,fleetPage==i and amber or steel,white,15) and fleetPage~=i then
+            fleetPage=i; selected=page.items[1]; confirm=false
+        end
     end
     text(x+997,y+564,count..' / '..limit..' assigned',14,muted,true)
-    local startIndex,endIndex=1,6
-    if fleetPage==2 then startIndex,endIndex=7,#machines end
-    for i=startIndex,endIndex do
+    local items=pages[fleetPage].items
+    local visibleCount=#items+(fleetPage==2 and shared.packs and shared.packs.trainman and 1 or 0)
+    for slot=1,visibleCount do
+        local i=items[slot] or 11
         local item=machines[i]
-        local cardX=x+24+(i-startIndex)*188
+        local cardX=x+24+(slot-1)*188
         local cardY=y+590
         local isSelected=selected==i
         rect(cardX,cardY,180,95,isSelected and safety or divider)
         if item.blade and not item.photo then
             rect(cardX+2,cardY+2,176,63,steel)
-            local role=item.dependency and not HasKey('mods.available.'..item.dependency) and 'WORKSHOP PACK NEEDED' or item.role
-            text(cardX+12,cardY+24,role,12,muted,true)
+            text(cardX+12,cardY+24,item.role,12,muted,true)
         else
             equipmentPhoto(cardX+2,cardY+2,176,63,i)
         end
@@ -838,6 +930,8 @@ function client.draw()
         UiMakeInteractive(); proximityPanel(w,h)
     elseif menu=='fleet' then
         UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.48); fleetPanel(w,h,own)
+    elseif menu=='keybinds' then
+        UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.58); keybindPanel(w,h)
     else
         UiMakeInteractive()
         rect(0,0,w,h,{0,0,0},.32)

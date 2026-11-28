@@ -1,5 +1,13 @@
 # Thunder Buddies Teardown release history
 
+## v23
+
+- Split the Municipal and Pickup Plows into Thunder Buddies Plows. Added the Compact Dozer and heavy Armored Dozer in Thunder Buddies Bulldozers. Each pack provides its own blade controls and Sandbox Spawn entries.
+- Organized Equipment Dispatch into Excavators, Bulldozers, and Plows tabs. Added credited dozer reference photography and a Keybinds button with keyboard, mouse, and default controller controls.
+- Added live lobby, companion, and voice room and microphone checks to the proximity voice page. The progress line updates when the companion becomes ready or voice is disabled.
+- Fixed an excavator input overlap where a modified mouse click could move the arm and its attachment at the same time.
+- Recorded the private Oak Street checks for all four vehicles and the connection line with Comms minimized. [Test record](docs/oak-street-verification.md)
+
 ## v22
 
 - Published Thunder Buddies - Dynamic Weather as an independent Unlisted Workshop item and enabled its multiplayer package metadata.

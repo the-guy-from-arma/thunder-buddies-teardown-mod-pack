@@ -1,0 +1,2 @@
+vehicles/municipal-plow.xml : Thunder Buddies Plows/Municipal Plow
+vehicles/pickup-plow.xml : Thunder Buddies Plows/Pickup Plow
