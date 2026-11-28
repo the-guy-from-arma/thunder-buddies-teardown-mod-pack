@@ -1,0 +1,1 @@
+-- Local demolition project entry point

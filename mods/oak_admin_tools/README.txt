@@ -1,0 +1,54 @@
+THUNDER BUDDIES - ADMIN TOOLS
+Separate global version 2 mod, compatible with a running crew game mode.
+
+F8 toggles the Game Master free camera; F9 opens the panel.
+Camera starts above/behind the character, angled down at the town.
+WASD moves relative to the camera. Hold RMB to look; Q/E lower/raise.
+Mouse wheel adjusts speed (2-120 m/s); Shift triples speed, Ctrl uses precise speed.
+R resets the camera above the character. F8 exits back to the character.
+The character stays at the entry position while the camera travels independently.
+Camera movement pauses during admin UI, supported chat, and the native pause menu.
+Host is admin automatically and god mode starts enabled. Camera temporarily
+enables god mode and flight, then restores their previous states when exited.
+Grant/revoke admin is host-only and lasts for this level/session. No name-based auto-admins.
+Flight uses normal movement plus jump/crouch on foot. Shift boosts speed.
+The Rise 5 m button provides a discrete ascent and checks ceiling clearance.
+Freeze / release, nearby grab/escort, bring and go-to use the selected player.
+Escort closes the panel so you can move. F7 releases; automatic release after
+30 seconds, panel close, admin death, disconnect or vehicle entry.
+Buttons affecting others require a second click. Host cannot be frozen or moved by another admin.
+Original movement/god/flight settings restore when admin is revoked or mod stops.
+
+PROPERTY SURVEYS
+Aim at a house BEFORE opening F9. Capture a 28 m box around your aim point.
+Up to four surveys. Captures 64 original static shapes per frame across all surveys.
+Shows changed original shapes and original voxel loss after baseline capture.
+Detached fragments are not tracked; this is not a percentage of structural safety,
+repair cost, or proof of which player caused damage. Survey boxes can overlap.
+
+KICK / BAN
+The documented Teardown 2.2 mod API exposes no kick/ban or stable account-ID API.
+The native-menu button opens Pause so the host can use the game's player controls.
+Persistent bans are not implemented. Do not treat freeze as a real ban.
+
+MULTIPLAYER INSTALL
+Local mods are ignored in online sessions. This separate mod must be published
+and subscribed as an unchanged Workshop item before use online.
+Published Unlisted: https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543
+Enable alongside Crew Online and Machinery MP; do not select it as a game mode.
+Use only one copy (local during offline testing, subscribed Workshop online).
+
+References:
+https://www.teardowngame.com/modding/api.html
+https://teardowngame.com/modding-mp/index.html
+
+
+GIMBAL: Hold MMB (or Alt+RMB) to orbit the aimed surface; sky uses a 60 m pivot.
+Wheel adjusts orbit distance (3-300 m) while orbiting. Z/C rolls; R levels/resets.
+Release orbit to resume free flying. The character is never teleported to the camera.
+
+CONTROLLER (default layout): LT+R3 camera; LT+Y admin; left stick move; right stick look; A/B up/down; LT orbit; RT boost; D-pad left/right speed/distance; LT+LB/RB roll; X reset.
+F9 > Controller settings saves enabled, look gain, movement deadzone and invert look locally.
+F9 > Players / Kick: current members and latest 64 departures since level load.
+Previous players cannot be kicked offline. History resets on level reload.
+Host-only direct kick uses native session member IDs where NetSession functions are exposed; otherwise opens native host controls. A second click confirms; success waits for disappearance. No persistent bans.

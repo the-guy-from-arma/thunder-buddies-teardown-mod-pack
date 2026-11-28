@@ -1,0 +1,64 @@
+THUNDER BUDDIES STUDIOS | ONLINE HOST SETUP
+Published Unlisted items:
+Crew mode: https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870
+Machinery MP: https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022
+Admin Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543
+Optional Oak Street [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029
+
+1. Subscribe to Crew, Machinery MP, and Admin Tools. Use downloaded Workshop copies unchanged.
+2. Multiplayer > Create > Custom Game. For a vanilla town choose Built-In > Frustrum.
+   Oak Street [MP] remains an optional Workshop map.
+3. Enable Thunder Buddies - Demolition Crew, Thunder Buddies - Excavators MP, and Thunder Buddies - Admin Tools.
+4. Disable weapon/tool mods. For proximity chat, enable Proximity Comms (3812301496) in Global mods.
+   Turn off In-Game Chat [Multiplayer], Easy Chat and any other text chat mod in that lobby.
+   Keep your subscriptions if you want to switch back. In-Game Chat [Multiplayer] uses T.
+5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
+6. Accept the crew rules, then choose your machine. On Oak Street only, also use
+   its map menu picture and START. Frustrum loads directly.
+7. J opens the order; K opens your machinery menu. Nearby clear level ground is
+   searched within 22 m. Arm: LMB / RMB; cab: Shift + LMB / RMB; bucket: Ctrl + LMB / RMB.
+   Crew controls pause while either supported chat mod owns the player's input.
+   Rules acceptance and an assigned machine are required before hand tools are enabled.
+   Other workers have overhead name tags when visible within 65 m.
+8. The fleet allows one assigned machine per connected player. Return equipment through K.
+   Occupied machines cannot be returned. Disconnected players' vehicles retire when empty.
+9. Share the current lobby invite code with a second Teardown player to verify joining, delivery, and independent controls.
+
+PROXIMITY COMMS
+1. Press Enter for text. Text chat runs in Teardown and requires no companion app.
+2. For live voice, install a companion on every PC that wants to speak or listen.
+   On your PC, open https://github.com/the-guy-from-arma/thunder-buddies-comms/releases/latest .
+   Under Assets, download the Windows portable ZIP. Choose Extract All and open Thunder Buddies Comms.exe.
+3. Open Koetama or Thunder Buddies Comms. Select Proximity Comms for Teardown.
+   Pick your microphone and headphones. Click Test microphone, then speak and check that the meter moves.
+4. Turn Voice chat on. Stay in gameplay until the app says In the room (Koetama) or Ready to talk (Thunder Buddies).
+5. Minimize the app and switch back to Teardown. Stand near a player with voice on.
+   Hold B while speaking, then release. Use Enter > Voice in-game to check the current talk key.
+6. Players can open the illustrated setup from arrival rules or K > Proximity voice.
+   K > Discord invite shows the Discord QR. Dismiss QR closes it. Discord does not require a companion.
+   Use the Open Discord button in Thunder Buddies Comms, or visit https://discord.gg/9Nq8yCPYhr.
+
+DOZERS AND SNOWPLOWS
+Open K > Dozers & snowplows. Request the Crawler Dozer, Municipal Plow or Pickup Plow.
+The crawler blade raises/lowers. Both plow blades also angle left/right.
+LMB/RMB raises/lowers. Z/X angles. On controller use vehicle raise/lower and
+Vehicle Extra 4/5. The cab HUD displays the live blade position.
+The Trainman D155A entry requires the original Workshop prefab to be mounted
+in the session. The bundled crawler is available on Oak Street without that pack.
+
+Original vehicle models: Realistic Excavators (3332495015), TurtleBravo85.
+The original V1 item is excluded online; Machinery MP supplies the converted assets and the crew server supplies controls.
+Only the host must run the session. This does not provide an always-on cloud host.
+
+Admin: F8 overhead (on foot), F9 panel, F7 release escort. Host is admin automatically.
+
+
+Camera update: F8 Game Master; hold RMB look, WASD travel, Q/E lower/raise; wheel speed.
+Hold MMB or Alt+RMB to orbit the aimed point; wheel orbit distance; Z/C roll; R reset.
+Camera keeps the character at entry. F8 returns. Published Admin Tools version 4.
+
+Controller update v5: LT+R3 camera, LT+Y admin; sticks move/look; A/B height; LT orbit; RT boost; D-pad L/R speed/distance; X reset.
+F9 Controller settings: enable, sensitivity, movement deadzone, invert look (saved).
+F9 Players / Kick: current + last 64 departures since level load. Kick opens native host menu in this game build; native member API is not available to mods. Offline users cannot be kicked. No permanent ban.
+
+Arrival briefing: Every level join opens mandatory semi-roleplay rules. Players may choose demolition or preservation, coordinate work areas, and follow fictional government orders issued by the host. Acceptance states that violations may result in a kick. Property allocation and government orders are roleplay, not automated enforcement.
