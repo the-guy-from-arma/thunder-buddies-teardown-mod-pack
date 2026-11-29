@@ -4,6 +4,8 @@
 
 All five revised Ogg Vorbis clips decoded and measured between −14.3 and −13.8 LUFS. True peaks ranged from −1.7 to −1.4 dBTP. Wildfire measured −14.3 LUFS compared with −22.2 LUFS in v30. The Lua test confirmed that each event requests the corresponding clip once at full UI volume. These are file and script checks.
 
+The Unlisted Workshop upload completed, and the downloaded script and all five clips matched the release files. In a fresh private Oak Street lobby, starting a Light Wildfire showed the warning caption. A capture of Teardown's audio output matched the published chime and narration at the same start time. Both played at the mastered level within 0.1 dB. The test event was cleared and the lobby was left open.
+
 ## Dynamic Weather 7 and Admin Tools 10 · Mod pack v30
 
 Tested the subscribed Workshop builds in a private, host-only Oak Street lobby in Teardown 2.2.0.
