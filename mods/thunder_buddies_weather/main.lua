@@ -776,7 +776,7 @@ local function drawBroadcast(state)
     local now = GetTime()
     if lastAlertId~=state.id then
         lastAlertId,alertUntil = state.id,now+15
-        UiSound("MOD/audio/"..alert.file..".ogg",.82)
+        UiSound("MOD/audio/"..alert.file..".ogg",1)
     end
     if open or now>=alertUntil then return end
     local width = math.min(UiWidth()-24,600)

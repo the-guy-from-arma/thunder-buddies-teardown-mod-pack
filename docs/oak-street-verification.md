@@ -1,5 +1,9 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 8 · Mod pack v31
+
+All five revised Ogg Vorbis clips decoded and measured between −14.3 and −13.8 LUFS. True peaks ranged from −1.7 to −1.4 dBTP. Wildfire measured −14.3 LUFS compared with −22.2 LUFS in v30. The Lua test confirmed that each event requests the corresponding clip once at full UI volume. These are file and script checks.
+
 ## Dynamic Weather 7 and Admin Tools 10 · Mod pack v30
 
 Tested the subscribed Workshop builds in a private, host-only Oak Street lobby in Teardown 2.2.0.

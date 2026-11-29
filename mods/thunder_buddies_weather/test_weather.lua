@@ -306,7 +306,10 @@ server.destroy()
 assert(writes.rain[1]==baseline.rain[1])
 
 local played = {}
-function UiSound(path) played[#played+1]=path end
+function UiSound(path,volume)
+    assert(volume==1, "broadcasts play at full UI volume")
+    played[#played+1]=path
+end
 function GetTime() return 0 end
 for _,name in ipairs({"UiPush","UiPop","UiTranslate","UiAlign","UiColor","UiRect","UiFont","UiText","UiWordWrap"}) do
     _G[name] = function() end

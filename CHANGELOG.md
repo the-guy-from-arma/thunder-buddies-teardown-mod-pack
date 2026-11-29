@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v31
+
+- Dynamic Weather 8 replaces all five weather bulletins with newly voiced Thunder Buddies recordings. Voice and chime are mastered together at roughly −14 LUFS, and game playback uses full UI volume.
+
 ## v30
 
 - Dynamic Weather 7 prioritizes combustible building surfaces over foliage when it starts and spreads a Wildfire. The HUD counts confirmed ignitions on structure-shaped fuel separately.
