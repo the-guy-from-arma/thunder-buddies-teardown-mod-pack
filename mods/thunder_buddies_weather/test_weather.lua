@@ -36,12 +36,15 @@ local wires = {
 }
 local severedWires = {}
 local baseline = {
-    rain={.15}, wetness={.12}, wind={1,0,0}, skybox={"day.dds"}, skyboxbrightness={.65},
-    fogColor={.35,.45,.55}, fogParams={4,240,1,1.2}, sunBrightness={2}, ambience={"outdoor/wind.ogg"}
+    rain={.15}, wetness={.12}, wind={1,0,0}, skybox={"sunset.dds"}, skyboxbrightness={.65},
+    skyboxtint={1,.5,.2}, skyboxrot={120}, fogType={"exp2"}, fogHeightOffset={-3}, fogScale={1.5}, sunFogScale={.6},
+    fogColor={.35,.45,.55}, fogParams={4,240,1,1.2}, sunBrightness={2}, sunColorTint={1,.8,.6},
+    sunGlare={.8}, ambient={1.25}, constant={.005,.005,.005}, exposure={1,6},
+    nightlight={false}, ambience={"outdoor/wind.ogg"}
 }
 unpack = unpack or table.unpack
 math.atan2 = math.atan2 or math.atan
-function GetEnvironmentProperty(key) return unpack(baseline[key]) end
+function GetEnvironmentProperty(key) return unpack(writes[key] or baseline[key]) end
 function SetEnvironmentProperty(key,...) writes[key]={...} end
 function IsPlayerValid(p) return p==1 or p==2 end
 function IsPlayerHost(p) return p==1 end
@@ -387,8 +390,45 @@ assert(shared.weather.left==165, "the saved custom duration applies to Auto Wild
 server.tick(.3)
 server.weatherCommand(issuedKey,"wildfireDuration",false)
 assert(not shared.weather.wildfireDuration and not HasKey("savegame.mod.wildfire.durationSeconds"))
+server.tick(.3)
+server.weatherCommand(issuedKey,"clear")
+server.tick(.3)
+server.weatherCommand("guest","ambient",2,720,2)
+assert(shared.weather.sky==1 and shared.weather.minute==-1,"a guest cannot select ambience")
+server.weatherCommand(issuedKey,"ambient",2,1440,2)
+assert(shared.weather.sky==1,"the host must choose a valid 24-hour time")
+server.tick(.3)
+server.weatherCommand(issuedKey,"ambient",2,720,1)
+assert(shared.weather.sky==2 and shared.weather.minute==720 and shared.weather.fog==1)
+assert(writes.fogParams[3]==0 and writes.fogScale[1]==0 and writes.sunFogScale[1]==0)
+assert(writes.skybox[1]=="day.dds" and writes.skyboxtint[2]==1 and writes.nightlight[1]==false)
+server.tick(.3)
+server.weatherCommand(issuedKey,"ambient",5,22*60+17,5)
+assert(writes.skybox[1]=="cloudy.dds" and writes.skyboxbrightness[1]<.1 and writes.nightlight[1]==true)
+assert(writes.fogParams[2]==95 and shared.weather.minute==1337,"custom time coexists with cloudy skies and heavy fog")
+server.tick(.3)
+server.weatherCommand(issuedKey,"ambient",7,720,2)
+assert(writes.rain[1]>.5 and writes.fogScale[1]==0,"independent fog can be disabled in rain")
+server.tick(.3)
+server.weatherCommand(issuedKey,"start",1,2,30)
+server.tick(.3)
+assert(writes.fogScale[1]==1 and shared.weather.kind==1,"storms override ambient visibility")
+server.weatherCommand(issuedKey,"ambient",2,0,2)
+assert(writes.fogScale[1]==1 and shared.weather.minute==0,"new ambience waits for the event to end")
+server.tick(30)
+assert(not shared.weather.kind and writes.skybox[1]=="night_clear.dds" and writes.fogScale[1]==0)
+server.weatherCommand(issuedKey,"ambient",1,-1,2)
+assert(writes.skybox[1]==baseline.skybox[1] and writes.sunBrightness[1]==baseline.sunBrightness[1]
+    and writes.fogScale[1]==0,"fog Off can preserve map sky and lighting")
+server.tick(.3)
+server.weatherCommand(issuedKey,"ambient",1,-1,1)
+for key,values in pairs(baseline) do
+    for i,value in ipairs(values) do assert(writes[key][i]==value,"map reset restores "..key) end
+end
+server.tick(.3)
+server.weatherCommand(issuedKey,"ambient",7,720,1)
 server.destroy()
-assert(writes.rain[1]==baseline.rain[1])
+assert(writes.rain[1]==baseline.rain[1] and writes.skybox[1]==baseline.skybox[1])
 
 local played = {}
 function UiSound(path,volume)
@@ -409,4 +449,4 @@ for kind,file in ipairs({"thunderstorm","windstorm","tornado","wildfire","hurric
     client.draw()
     assert(#played==kind and played[kind]=="MOD/audio/"..file..".ogg", "each warning plays once on guests")
 end
-print("PASS: EF0 and EF5 live adjustment, power-line snaps, tornado damage, wildfire spread, auto rotation, restoration, and guest alerts")
+print("PASS: host ambience, exact map restoration, storm overrides, EF0 and EF5, tornado damage, wildfire spread, auto rotation, and guest alerts")

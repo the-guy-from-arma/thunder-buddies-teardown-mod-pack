@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v37
+
+- Dynamic Weather 11 adds a host-only **Sky & Time** page in F10 with eight weather choices, dawn through night presets, a custom 24-hour time, and independent atmospheric fog controls.
+- **Extra Clear** removes distance fog and sun haze with Auto fog. **Fog Off** works independently of the sky. **Reset to map** restores the original environment.
+- Timed storms and Wildfire take over while active and return to the host's selected conditions when they end. The host can prepare the next conditions while an event is running.
+
 ## v36
 
 - Admin Tools 14 reduces the host's Site Supervisor HUD from 392 × 236 to 324 × 68. The active view and shortcuts fit on two lines. The camera guide and assistance card also take up less space.

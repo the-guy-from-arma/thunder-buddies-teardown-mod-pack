@@ -48,9 +48,37 @@ local wildfireStrength, wildfireDuration = 3, nil
 local wildfirePreset, durationDraft, durationSaved
 local lastAlertId, alertUntil = nil, 0
 local fireMenu, fireSlider, fireSliderValue
+local skyDraft
 local fireMenuReady = "level.thunderbuddies.weather.fire_menu_ready"
 local fireMenuRequest = "level.thunderbuddies.weather.open_fire_menu"
-local environmentFields = {"rain","wetness","wind","skybox","skyboxbrightness","fogColor","fogParams","sunBrightness","ambience"}
+local environmentFields = {"rain","wetness","wind","skybox","skyboxbrightness","skyboxtint","skyboxrot",
+    "fogColor","fogType","fogParams","fogHeightOffset","fogScale","sunFogScale","sunGlare","sunBrightness",
+    "sunColorTint","ambient","constant","exposure","nightlight","ambience"}
+
+local skies = {
+    {name="Map default"},
+    {name="Extra Clear", box="day.dds", clouds=1, fog=2},
+    {name="Clear", box="day.dds", clouds=1, fog=3},
+    {name="Partly Cloudy", box="cool_day.dds", clouds=.84, fog=3},
+    {name="Cloudy", box="cloudy.dds", clouds=.59, fog=3},
+    {name="Overcast", box="overcast_day.dds", clouds=.30, fog=4},
+    {name="Rain", box="cloudy.dds", clouds=.21, fog=4, rain=.55},
+    {name="Foggy", box="overcast_day.dds", clouds=.40, fog=5},
+}
+local fogs = {
+    {name="Auto"},
+    {name="Off", params={10000,20000,0,1},scale=0,sun=0},
+    {name="Light", params={65,380,.38,3},scale=.65,sun=.12},
+    {name="Medium", params={20,185,.68,3},scale=1,sun=.24},
+    {name="Heavy", params={0,95,.94,5},scale=1,sun=.32},
+    {name="Map fog"},
+}
+local times = {
+    {name="Map default", minute=-1}, {name="Dawn", minute=360}, {name="Morning", minute=540},
+    {name="Noon", minute=720}, {name="Afternoon", minute=900}, {name="Dusk", minute=1110},
+    {name="Night", minute=0},
+}
+local ambient = {sky=1, minute=-1, fog=1}
 -- ThiccSmoke & ThiccFire v9, Fire Settings / Fire Spread, in its original order.
 local fireFields = {
     {key="maxNative", label="Teardown Max Fire", min=1, max=10000, default=200,
@@ -148,13 +176,71 @@ local function restoreEnvironment()
     for _,key in ipairs(environmentFields) do
         if saved[key][1] ~= nil then SetEnvironmentProperty(key,unpack(saved[key])) end
     end
-    saved = nil
+end
+
+local function isNight(minute)
+    if minute>=0 then return minute<315 or minute>=1170 end
+    return saved and (saved.nightlight[1]==true or (saved.skyboxbrightness[1] or 1)<=.10)
+end
+
+local function applyAmbient()
+    restoreEnvironment()
+    if ambient.sky==1 and ambient.minute==-1 and not fogs[ambient.fog].params then
+        saved = nil
+        return
+    end
+    if not saved then captureEnvironment() end
+
+    local sky = skies[ambient.sky]
+    local minute = ambient.minute
+    local night = isNight(minute)
+    local twilight = not night and ((minute>=315 and minute<435) or (minute>=1050 and minute<1170))
+    if sky.box or minute>=0 then
+        local clouds = sky.clouds or 1
+        local daylight = minute>=0 and math.max(0,math.sin((minute-360)*math.pi/720)) or 1
+        local box = sky.box or "day.dds"
+        if clouds>=.84 then
+            if night then box="night_clear.dds"
+            elseif twilight then box=minute<720 and "cool_clear_sunrise.dds" or "sunset.dds" end
+        end
+        SetEnvironmentProperty("skybox",box)
+        SetEnvironmentProperty("skyboxtint",1,1,1)
+        SetEnvironmentProperty("skyboxrot",minute>=0 and ((minute-720)*.25)%360 or 0)
+        SetEnvironmentProperty("skyboxbrightness",night and .075 or (twilight and .67 or .72+.10*daylight))
+        SetEnvironmentProperty("sunBrightness",clouds*(night and .08 or (twilight and .85 or .85+2.55*daylight)))
+        if night then SetEnvironmentProperty("sunColorTint",.48,.64,1)
+        elseif twilight then SetEnvironmentProperty("sunColorTint",1,.62,.39)
+        else SetEnvironmentProperty("sunColorTint",1,.94,.85) end
+        SetEnvironmentProperty("sunGlare",night and 0 or .24*clouds)
+        SetEnvironmentProperty("ambient",night and .40 or 1)
+        SetEnvironmentProperty("constant",.002,.002,.002)
+        SetEnvironmentProperty("exposure",night and .35 or 1,5)
+        SetEnvironmentProperty("nightlight",night)
+    end
+    if sky.box then
+        SetEnvironmentProperty("rain",sky.rain or 0)
+        SetEnvironmentProperty("wetness",sky.rain and .57 or 0)
+        SetEnvironmentProperty("wind",0,0,0)
+    end
+    if sky.rain then SetEnvironmentProperty("ambience","outdoor/rain_light.ogg")
+    elseif night then SetEnvironmentProperty("ambience","outdoor/night.ogg") end
+
+    local fog = fogs[ambient.fog==1 and (sky.fog or 6) or ambient.fog]
+    if fog.params then
+        SetEnvironmentProperty("fogType","linear")
+        SetEnvironmentProperty("fogParams",unpack(fog.params))
+        SetEnvironmentProperty("fogHeightOffset",0)
+        SetEnvironmentProperty("fogScale",fog.scale)
+        SetEnvironmentProperty("sunFogScale",fog.sun)
+        if night then SetEnvironmentProperty("fogColor",.022,.031,.048)
+        else SetEnvironmentProperty("fogColor",.64,.70,.77) end
+    end
 end
 
 local function publish()
     local state = {auto=auto,wait=nextFront and math.max(0,math.ceil(nextFront-clock)),
         fireOptions=fireOptions,fireConflict=otherFireController(),showDispatchShortcut=showDispatchShortcut,
-        autoWildfire=autoWildfire,wildfireDuration=wildfireDuration}
+        autoWildfire=autoWildfire,wildfireDuration=wildfireDuration,sky=ambient.sky,minute=ambient.minute,fog=ambient.fog}
     if current then
         state.id = current.id
         state.kind = current.kind
@@ -177,9 +263,9 @@ local function publish()
 end
 
 local function endEvent()
-    restoreEnvironment()
     restoreNativeFireOptions()
     current = nil
+    applyAmbient()
     nextFront = auto and clock + 35 or nil
     publish()
 end
@@ -240,6 +326,7 @@ local function startEvent(kind,level,length,player)
     elseif kind~=4 then origin=groundNear(VecAdd(pos,VecScale(direction,36))) end
     current = {
         id=serial,kind=kind,level=level,power=kind==3 and tornadoProfiles[level].power or strengths[level],finish=clock+length,since=clock,
+        night=isNight(ambient.minute),
         origin=origin,center=origin,direction=direction,heading=math.atan2(direction[3],direction[1]),
         update=clock,lightning=clock+3,flash=0,seeds=0,structureIgnitions=0,fireAt=clock,impulseAt=clock,
         player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},tornadoCuts=0,lineSnaps=0,
@@ -266,6 +353,11 @@ local function readDuration(value)
     if minutes then return customSeconds(tonumber(minutes)*60+tonumber(seconds)) end
 end
 
+local function readClock(value)
+    local hours,minutes = value:match("^(%d%d?):([0-5]%d)$")
+    if hours and tonumber(hours)<24 then return tonumber(hours)*60+tonumber(minutes) end
+end
+
 function server.weatherCommand(key,action,kind,level,length,autoCategory)
     if not host or not IsPlayerHost(host) or key~=hostKey or clock<nextCommand then return end
     nextCommand = clock+.25
@@ -273,6 +365,11 @@ function server.weatherCommand(key,action,kind,level,length,autoCategory)
     if action=="clear" then
         auto = false
         endEvent()
+    elseif action=="ambient" and safeIndex(kind,#skies) and safeIndex(length,#fogs)
+        and (level==-1 or (type(level)=="number" and level%1==0 and level>=0 and level<1440)) then
+        ambient = {sky=kind,minute=level,fog=length}
+        if not current then applyAmbient() end
+        publish()
     elseif action=="auto" and safeIndex(level,#levels) and seconds then
         auto = not auto
         autoStrength,autoDuration = level,seconds
@@ -660,11 +757,16 @@ local function updateFront(event)
     SetEnvironmentProperty("wetness",profile.wet)
     SetEnvironmentProperty("skybox",event.kind==3 and "tornado.dds" or "cloudy.dds")
     local smoke = smoky and math.min(1,event.seeds/8)*power or 0
-    SetEnvironmentProperty("skyboxbrightness",profile.sky*(1-.24*smoke))
-    SetEnvironmentProperty("sunBrightness",profile.sky*(1-.38*smoke))
+    local light = event.night and .20 or 1
+    SetEnvironmentProperty("skyboxbrightness",profile.sky*(1-.24*smoke)*light)
+    SetEnvironmentProperty("sunBrightness",profile.sky*(1-.38*smoke)*light)
     SetEnvironmentProperty("fogColor",smoky and .38+.10*smoke or .21,smoky and .24-.025*smoke or .23,smoky and .13 or .27)
     local visibility = event.eye and 220 or profile.visibility*(1-.53*smoke)
+    SetEnvironmentProperty("fogType","linear")
     SetEnvironmentProperty("fogParams",4,visibility,0.9,1.3)
+    SetEnvironmentProperty("fogHeightOffset",0)
+    SetEnvironmentProperty("fogScale",1)
+    SetEnvironmentProperty("sunFogScale",.24)
     SetEnvironmentProperty("ambience",rain>.52 and "outdoor/rain_heavy.ogg"
         or (rain>.10 and "outdoor/rain_light.ogg" or "outdoor/wind.ogg"))
     if profile.thunder and not event.eye and clock>=event.lightning then
@@ -710,6 +812,7 @@ end
 
 function server.destroy()
     restoreEnvironment()
+    saved = nil
     restoreNativeFireOptions()
 end
 
@@ -807,17 +910,20 @@ function client.tick(dt)
         if GetBool(fireMenuReady)~=shortcutVisible then SetBool(fireMenuReady,shortcutVisible) end
         if GetBool(fireMenuRequest) then
             ClearKey(fireMenuRequest)
-            if shortcutVisible then open,fireMenu,fireSlider,selected = true,true,nil,4 end
+            if shortcutVisible then open,fireMenu,fireSlider,selected,skyDraft = true,true,nil,4,nil end
         elseif InputPressed("f10") and not GetBool("proxchat.typing."..player) then
             open=not open
-            fireMenu,fireSlider = false,nil
+            fireMenu,fireSlider,skyDraft = false,nil,nil
         end
-        if PauseMenuButton("Thunder Buddies Weather","bottom_bar") then open=true; fireMenu=false; SetPaused(false) end
+        if PauseMenuButton("Thunder Buddies Weather","bottom_bar") then
+            open,fireMenu,skyDraft = true,false,nil
+            SetPaused(false)
+        end
         if open and InputPressed("esc") then
-            if fireMenu then fireMenu,fireSlider=false,nil else open=false end
+            if fireMenu or skyDraft then fireMenu,fireSlider,skyDraft=false,nil,nil else open=false end
         end
     else
-        open = false
+        open,skyDraft = false,nil
         if GetBool(fireMenuReady) then ClearKey(fireMenuReady) end
         if GetBool(fireMenuRequest) then ClearKey(fireMenuRequest) end
     end
@@ -868,6 +974,79 @@ local function at(x,y,value,size,muted)
     UiPush(); UiTranslate(x,y); UiFont("regular.ttf",size)
     if muted then UiColor(.64,.73,.81) else UiColor(.95,.97,.99) end
     UiText(value); UiPop()
+end
+
+local function skyButton(x,y,w,h,label,active)
+    UiPush(); UiTranslate(x,y); UiFont("bold.ttf",16); UiColor(1,1,1)
+    local clicked = button(label,w,h,active)
+    UiPop()
+    return clicked
+end
+
+local function clockText(minute)
+    return string.format("%02d:%02d",math.floor(minute/60),minute%60)
+end
+
+local function drawSkyAndTime(state)
+    local draft = skyDraft
+    local w,h = 720,480
+    UiPush(); UiAlign("left top")
+    UiTranslate(UiCenter(),UiMiddle()); UiScale(math.min(1,UiWidth()/780,UiHeight()/535))
+    UiTranslate(-w/2,-h/2)
+    UiColor(.045,.075,.112,.98); UiRect(w,h)
+    UiColor(.26,.62,.90); UiRect(w,3)
+    at(24,17,"THUNDER BUDDIES STUDIOS",13,true)
+    at(24,36,"Sky & Time",32)
+    if skyButton(539,23,96,33,"Events",false) then skyDraft=nil end
+    if skyButton(643,23,53,33,"Close",false) then open,skyDraft=false,nil end
+    at(24,78,(state.kind and "After event" or "Live").."  ·  "..skies[state.sky].name.."  /  "..
+        (state.minute<0 and "Map time" or clockText(state.minute)).."  /  "..
+        (state.fog==6 and "Map fog" or "Fog "..fogs[state.fog].name:lower()),15,true)
+    UiPush(); UiTranslate(24,104); UiColor(.23,.33,.42); UiRect(672,1); UiPop()
+
+    at(24,121,"Sky & weather",19)
+    for i,sky in ipairs(skies) do
+        if skyButton(24+(i-1)%4*170,150+math.floor((i-1)/4)*39,162,33,sky.name,draft.sky==i) then
+            draft.sky=i
+        end
+    end
+
+    at(24,238,"Time of day",19)
+    at(506,240,"24-hour clock",15,true)
+    UiPush(); UiTranslate(608,232); UiColor(.16,.21,.27); UiRect(88,29)
+    UiTranslate(9,4); UiColor(1,1,1); UiFont("regular.ttf",17)
+    local typed = string.sub(UiTextInput(draft.time,70,23) or draft.time,1,5)
+    UiPop()
+    if typed~=draft.time then draft.time,draft.useMap=typed,false end
+    local minute = draft.useMap and -1 or readClock(draft.time)
+    for i,time in ipairs(times) do
+        if skyButton(24+(i-1)*97,270,90,33,time.name,minute==time.minute) then
+            draft.useMap=time.minute<0
+            draft.time=clockText(draft.useMap and 720 or time.minute)
+            minute=time.minute
+        end
+    end
+
+    at(24,320,"Atmospheric fog",19)
+    at(392,323,"Auto follows the selected weather preset.",14,true)
+    for i,fog in ipairs(fogs) do
+        if skyButton(24+(i-1)*113,350,107,33,fog.name,draft.fog==i) then draft.fog=i end
+    end
+
+    UiPush(); UiTranslate(24,398); UiColor(.23,.33,.42); UiRect(672,1); UiPop()
+    local dirty=minute~=state.minute or draft.sky~=state.sky or draft.fog~=state.fog
+    local hint=not minute and "Enter a time from 00:00 to 23:59."
+        or (state.kind and "Conditions apply after the current event ends.")
+        or (dirty and "Apply to update the whole lobby." or "Conditions are applied for this session.")
+    at(24,432,hint,15,true)
+    if skyButton(411,416,122,36,"Reset to map",false) then
+        draft.sky,draft.useMap,draft.time,draft.fog=1,true,"12:00",1
+        ServerCall("server.weatherCommand",clientKey,"ambient",1,-1,1)
+    end
+    if skyButton(545,416,151,36,"Apply conditions",minute~=nil and dirty) and minute and dirty then
+        ServerCall("server.weatherCommand",clientKey,"ambient",draft.sky,minute,draft.fog)
+    end
+    UiPop()
 end
 
 local fireStatusText = {
@@ -1051,6 +1230,7 @@ function client.draw()
     end
     UiMakeInteractive()
     if fireMenu then drawFireOptions(state); return end
+    if skyDraft then drawSkyAndTime(state); return end
     UiPush()
     local scale=math.min(1,UiWidth()/790,UiHeight()/570)
     UiTranslate(UiCenter(),UiMiddle()); UiScale(scale); UiTranslate(-360,-258)
@@ -1059,7 +1239,10 @@ function client.draw()
     at(24,19,"THUNDER BUDDIES STUDIOS",14,true)
     at(24,43,"Weather Control",31)
     at(24,91,state.kind and ("Active · "..eventName(state.kind,state.level).." · "..state.left.."s left") or
-        (state.auto and ("Next front in "..(state.wait or 0).."s") or "Weather follows the map"),17,true)
+        (state.auto and ("Next front in "..(state.wait or 0).."s") or "No active weather event"),17,true)
+    if state.sky and skyButton(541,30,155,36,"Sky & Time",false) then
+        skyDraft={sky=state.sky,fog=state.fog,useMap=state.minute<0,time=clockText(state.minute<0 and 720 or state.minute)}
+    end
     for i,profile in ipairs(profiles) do
         UiPush(); UiTranslate(24,124+(i-1)*49); UiFont("bold.ttf",17); UiColor(1,1,1)
         if button(profile.name,202,39,i==selected) then selected=i end
@@ -1128,7 +1311,7 @@ function client.draw()
         ServerCall("server.weatherCommand",clientKey,"auto",0,strength,duration,tornadoLevel)
     end
     UiTranslate(172,0)
-    if button("Clear weather",152,33,false) then ServerCall("server.weatherCommand",clientKey,"clear") end
+    if button("End event",152,33,false) then ServerCall("server.weatherCommand",clientKey,"clear") end
     UiTranslate(165,0)
     if button("Fire Settings",156,33,false) then fireMenu=true end
     UiTranslate(213,0)

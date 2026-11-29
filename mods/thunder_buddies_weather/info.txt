@@ -1,6 +1,6 @@
 name = Thunder Buddies - Dynamic Weather
 author = Thunder Buddies Studios
-description = Host-controlled weather with radio warnings, EF0–EF5 tornadoes that tear into buildings and snap overhead lines, and wildfires that favor burnable roofs and walls. Press F10 for weather events and Fire Settings.
-version = 10
+description = Press F10 as host to set sky conditions, fog and time of day, or start weather events with radio warnings. Includes EF0–EF5 tornadoes, wildfires, thunderstorms, windstorms and hurricanes.
+version = 11
 tags = Gameplay
 preview = preview.png

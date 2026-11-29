@@ -1,5 +1,19 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 11 · Mod pack v37
+
+Steam completed the update with Unlisted visibility. The subscribed script, metadata, readme, and both previews matched the release files. The test used the subscribed build with Demolition Crew in a private Oak Street [MP] session on Teardown 2.2.0 at 1920 × 1080.
+
+| In-game check | Result |
+| --- | --- |
+| Extra Clear and Noon | Replaced the map's yellow haze and warm lighting with a brighter, neutral daytime view. |
+| Cloudy, Heavy fog, and Night | Cloudy at noon rendered a clouded sky with haze. Night darkened the same scene, with fog independently set to Off. |
+| Custom time and Rain | Typed and applied `17:45`. The status showed the exact time and the scene switched to late-day lighting. The Rain preset showed precipitation and wet surfaces. |
+| Reset to map and independent fog | Reset restored the original warm sunset. Selecting Off by itself kept the map sky and lighting while reducing haze. |
+| Timed event | Starting a Light Windstorm over Extra Clear changed the sky and displayed the warning and countdown. **End event** restored Extra Clear at Noon. |
+
+The Lua suite checked invalid and unauthorized settings, independent fog in rain, queued conditions at event expiry, and exact map restoration. The live session had one host. Guest rendering was not checked with a second client.
+
 ## Admin Tools 14 · Mod pack v36
 
 The Unlisted Workshop download matched the release files. In a private Oak Street session on Teardown 2.2.0 at 1920 × 1080, the two-line 324 × 68 strip showed all three keyboard shortcuts with clear spacing. The property setup and Crew briefing stayed clear. F4 and F8 displayed the assistance countdown and camera guide in separate cards. F9 opened and closed the detailed Admin panel, and the host returned to Field with the sledgehammer equipped. The 1280 × 720 layout and controller labels were checked in simulation.

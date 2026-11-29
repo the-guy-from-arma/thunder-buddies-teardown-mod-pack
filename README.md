@@ -22,6 +22,8 @@ The early beta briefing shows the equipment and features included in the current
 
 Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host and select an event. Each event starts with a spoken weather broadcast. Wildfire favors burnable roofs and walls, and Severe can start up to eight separate fire fronts. Use **F10 → Fire Settings** to set a custom Wildfire duration, tune spread, opt in to **Auto Wildfire**, or show **Wildfire settings** in the host's Equipment Dispatch. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
 
+Use **F10 → Sky & Time** to set the lobby's sky, daylight or night lighting, and atmospheric fog. Choose **Extra Clear** and **Noon** for a clear daytime view on Oak Street, or choose **Fog Off** to keep the map's sky and lighting while removing its haze. Timed weather events return to these conditions when they end.
+
 ## Fire Overhaul
 
 Install **Thunder Buddies Fire Overhaul** for single-player sandbox. Press **U** to tune fire spread, smoke, fire intensity, soot, lighting, particles, wind, and material behavior. Multiplayer uses the host's Fire Settings in Dynamic Weather. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847695083) · [Fire Overhaul setup](mods/thunder_buddies_fire_overhaul/README.md)

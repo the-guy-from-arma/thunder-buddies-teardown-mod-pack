@@ -5,7 +5,19 @@ Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Tear
 1. For multiplayer, subscribe to the separate Unlisted **Thunder Buddies - Dynamic Weather** item. For local sandbox, copy this folder to `Documents/Teardown/mods/` and enable it in Mod Manager. [Steam Workshop download](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254)
 2. Load Oak Street [MP], Frustrum, or another sandbox map. In multiplayer, enable the subscribed Weather item in **Global mods** when creating the lobby. The Crew game mode is optional.
 3. Press **F10** as host to open **Weather Control**. It is also available in the pause menu. Choose an event, intensity or tornado category, and duration, then select **Start**.
-4. Use **Auto cycle** to rotate storms. After an initial 12-second delay, events are separated by 35 seconds of the map's original weather. To let it start Severe Wildfire automatically, turn on **Auto Wildfire** in **Fire Settings** for the session. Select **Clear weather** to cancel the event and stop the cycle.
+4. Use **Auto cycle** to rotate storms. After an initial 12-second delay, events are separated by 35 seconds of the selected base conditions. To let it start Severe Wildfire automatically, turn on **Auto Wildfire** in **Fire Settings** for the session. Select **End event** to cancel the event and stop the cycle.
+
+## Sky & Time
+
+As host, press **F10 → Sky & Time**. Set the weather, time, and fog, then choose **Apply conditions**. The settings apply to everyone in the current session. A running event keeps its own weather until it ends, then the selected conditions return.
+
+| Control | Choices |
+| --- | --- |
+| Sky & weather | Map default, Extra Clear, Clear, Partly Cloudy, Cloudy, Overcast, Rain, Foggy |
+| Time | Map default, Dawn, Morning, Noon, Afternoon, Dusk, Night, or a custom 24-hour time such as `21:30` |
+| Atmospheric fog | Auto, Off, Light, Medium, Heavy, or Map fog |
+
+For a clear daytime view on Oak Street, choose **Extra Clear → Noon → Apply conditions**. With fog set to **Auto**, Extra Clear disables distance fog and sun haze. To keep the map's sky and lighting while removing its fog, leave both sky and time at **Map default** and choose **Off** under Atmospheric fog. Smoke from fires stays visible. The time sets the scene's lighting and sky and stays at that time until changed. **Reset to map** restores the map's original environment.
 
 ## Events
 
