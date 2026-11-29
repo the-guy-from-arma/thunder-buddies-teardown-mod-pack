@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v34
+
+- Admin Tools 12 gives the host a branded Site Supervisor HUD with keyboard and controller shortcut cards, Field, Camera, and Orbit status, and a cue when an escort can be released.
+- The Game Master control guide shows live speed or orbit distance below the HUD. Assistance requests show the requester and a five-second countdown. The F9 admin panel uses the same studio mark, and admin notices sit in a compact card clear of Equipment Dispatch.
+
 ## v33
 
 - Dynamic Weather 10 adds EF0–EF5 tornado presets and lets the host change the category while a tornado is running. Category affects funnel size, structural damage, debris lift, and the number of power lines that can snap.

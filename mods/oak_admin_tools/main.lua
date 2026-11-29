@@ -7,6 +7,7 @@ local confirmAction, confirmUntil = '', 0
 local overview, camera, cameraPitch, cameraYaw = false, nil, -45, 0
 local cameraSpeed, cameraVelocity, cameraChat = 16, nil, false
 local cameraRoll, orbitPoint, orbitDistance = 0, nil, 60
+local escortActive = false
 local panelTab, rosterTab, rosterPage = 'admin', 'current', 1
 local roster, departed, rosterSelected, rosterRefresh = {}, {}, nil, 0
 local rosterOwner, rosterAvailable, kickPending = false, false, nil
@@ -92,7 +93,10 @@ local function freeze(p)
 end
 local function stopDrag(owner)
     local d=dragged[owner]
-    if d then release(d.target); dragged[owner]=nil end
+    if not d then return end
+    release(d.target)
+    dragged[owner]=nil
+    if permitted(owner) then ClientCall(owner,'client.escortEnded') end
 end
 local function restore(p)
     release(p)
@@ -328,7 +332,7 @@ function server.destroy()
 end
 function client.access(value)
     token=(value and IsPlayerHost(GetLocalPlayer())) and value or nil
-    if not token then uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; cameraChat=false end
+    if not token then uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; cameraChat=false; escortActive=false end
 end
 local function resetCamera()
     local eye=GetPlayerEyeTransform()
@@ -340,13 +344,15 @@ local function resetCamera()
 end
 function client.overview(value)
     overview=value; uiOpen=false; cameraChat=false
-    if overview then resetCamera() else camera=nil; cameraVelocity=nil end
+    if overview then resetCamera() else camera=nil; cameraVelocity=nil; orbitPoint=nil end
 end
 function client.notice(s) message=s; messageUntil=GetTime()+7 end
 function client.escortStarted()
-    uiOpen=false
+    if not token then return end
+    uiOpen=false; escortActive=true
     client.notice('Escort active: move normally. F7 releases the player; automatic release after 30 seconds.')
 end
+function client.escortEnded() escortActive=false end
 function client.nativeMenu()
     uiOpen=false; SetPaused(true)
     client.notice('Use the native host player list / Multiplayer Menu. Kick/ban availability is controlled by Teardown.')
@@ -485,8 +491,8 @@ function client.render()
     end
 end
 local white={.94,.96,.98}; local muted={.59,.66,.72}; local accent={.28,.50,.67}
-local function txt(x,y,s,size,c)
-    UiPush(); UiTranslate(x,y); UiAlign('left top'); UiFont('regular.ttf',size or 18)
+local function txt(x,y,s,size,c,font)
+    UiPush(); UiTranslate(x,y); UiAlign('left top'); UiFont(font or 'regular.ttf',size or 18)
     c=c or white; UiColor(c[1],c[2],c[3]); UiText(s); UiPop()
 end
 local function box(x,y,w,h,c,a)
@@ -503,6 +509,104 @@ local function sensitive(action)
         send(action,selected); confirmAction=''
     else confirmAction=action..':'..tostring(selected); confirmUntil=GetTime()+4; client.notice('Click again within four seconds to confirm '..action..'.') end
 end
+
+local supervisorWidth,supervisorHeight = 364,100
+local ink,edge,tile = {.047,.065,.085},{.18,.24,.31},{.084,.113,.147}
+local blue,amber = {.39,.74,1},{1,.70,.32}
+
+local function rounded(x,y,w,h,c,a)
+    UiPush(); UiTranslate(x,y); UiAlign('left top'); UiColor(c[1],c[2],c[3],a or 1)
+    UiImageBox('ui/common/box-solid-6.png',w,h,6,6); UiPop()
+end
+
+local function studioMark(x,y,size)
+    UiPush(); UiTranslate(x,y); UiAlign('left top'); UiScale(size/128)
+    UiColor(1,1,1); UiImage('MOD/thunder-buddies-icon.png'); UiPop()
+end
+
+local function supervisorPanel(x,y,w,h)
+    rounded(x+2,y+3,w,h,{0,0,0},.23)
+    rounded(x,y,w,h,edge,.95)
+    rounded(x+1,y+1,w-2,h-2,ink,.98)
+end
+
+local function shortcut(x,y,keyLabel,label,highlight)
+    local color = highlight or muted
+    rounded(x,y,108,42,tile)
+    box(x+1,y+7,2,28,highlight or edge)
+    UiPush(); UiFont('bold.ttf',13)
+    local keyWidth=math.max(25,UiGetTextSize(keyLabel)+12)
+    UiPop()
+    rounded(x+8,y+4,keyWidth,18,highlight and {.15,.24,.32} or edge)
+    txt(x+13,y+4,keyLabel,13,highlight and white or color,'bold.ttf')
+    txt(x+8,y+23,label,14,highlight and color or muted)
+end
+
+local function drawSupervisor(width,remaining)
+    local x,y=width-supervisorWidth-20,20
+    local pad=padEnabled and LastInputDevice()==2
+    local state=orbitPoint and 'ORBIT' or overview and 'CAMERA' or 'FIELD'
+    local color=orbitPoint and amber or blue
+    supervisorPanel(x,y,supervisorWidth,supervisorHeight)
+    box(x+10,y+1,46,2,color)
+    rounded(x+12,y+12,32,32,tile)
+    studioMark(x+11,y+11,34)
+    txt(x+54,y+15,'Site Supervisor',22,white,'bold.ttf')
+    rounded(x+268,y+16,84,24,{.10,.16,.22})
+    box(x+278,y+25,6,6,color)
+    txt(x+290,y+19,state,13,color,'bold.ttf')
+    shortcut(x+12,y+50,pad and 'LT + R3' or 'F8',overview and 'Exit camera' or 'Camera',overview and color or blue)
+    shortcut(x+128,y+50,pad and 'LT + Y' or 'F9','Admin',blue)
+    shortcut(x+244,y+50,'F7','Release escort',escortActive and amber or nil)
+
+    y=y+supervisorHeight+8
+    if remaining>0 then
+        supervisorPanel(x,y,supervisorWidth,56)
+        box(x+1,y+9,3,38,blue)
+        txt(x+12,y+7,'Assistance requested',16,blue,'bold.ttf')
+        txt(x+317,y+9,math.ceil(remaining)..'s',14,blue)
+        UiPush(); UiTranslate(x+12,y+29); UiClipRect(supervisorWidth-24,20); UiTextDisableWildcards(true)
+        txt(0,0,helpName,15); UiPop()
+        box(x+8,y+53,(supervisorWidth-16)*math.min(1,remaining/5),2,blue)
+        y=y+64
+    end
+
+    if not overview then return end
+    supervisorPanel(x,y,supervisorWidth,110)
+    txt(x+12,y+8,'Game Master controls',17,white,'bold.ttf')
+    if orbitPoint then
+        txt(x+239,y+9,('Orbit  %d m'):format(math.floor(orbitDistance)),15,amber,'bold.ttf')
+    else
+        txt(x+239,y+9,('Speed  %d m/s'):format(math.floor(cameraSpeed)),15,blue,'bold.ttf')
+    end
+    box(x+12,y+32,340,1,edge)
+    if pad then
+        txt(x+12,y+39,'LS move  /  RS look',14)
+        txt(x+188,y+39,'A / B up / down',14)
+        txt(x+12,y+60,'LT orbit  /  RT boost',14)
+        txt(x+188,y+60,'LT + LB / RB roll',14)
+        txt(x+12,y+81,'D-pad L / R speed or distance  /  X reset',14,muted)
+    else
+        txt(x+12,y+39,'WASD move  /  RMB look',14)
+        txt(x+188,y+39,'Q / E down / up',14)
+        txt(x+12,y+60,'MMB or Alt + RMB orbit',14)
+        txt(x+188,y+60,'Z / C roll  /  R reset',14)
+        txt(x+12,y+81,'Wheel adjust  /  Shift boost  /  Ctrl precise',14,muted)
+    end
+end
+
+local function drawNotice(width,height)
+    local x=width-420
+    UiPush(); UiFont('regular.ttf',16); UiWordWrap(370); UiTextDisableWildcards(true)
+    local _,textHeight=UiGetTextSize(message)
+    local cardHeight=math.max(40,textHeight+24)
+    local y=height-(token and 23 or 76)-cardHeight
+    supervisorPanel(x,y,400,cardHeight)
+    box(x+1,y+8,3,cardHeight-16,blue)
+    UiTranslate(x+15,y+10); UiAlign('left top'); UiColor(white[1],white[2],white[3]); UiText(message)
+    UiPop()
+end
+
 function client.draw()
     -- World marker is host-only. Its position follows the requester for five seconds.
     if token then
@@ -521,40 +625,23 @@ function client.draw()
     local scale=math.min(1,UiWidth()/1060,UiHeight()/790)
     UiScale(scale); UiAlign('left top')
     local width,height=UiWidth()/scale,UiHeight()/scale
-    if token and not uiOpen then
-        box(width-332,20,312,68,{.04,.07,.10},.92)
-        box(width-332,20,3,68,{.22,.54,.77},1)
-        txt(width-315,30,'SITE SUPERVISOR',12,muted)
-        txt(width-315,53,'F8 Camera    F9 Admin    F7 Release',15)
-        if overview then
-            box(24,24,790,100,{.07,.10,.13},.88)
-            if padEnabled and LastInputDevice()==2 then
-                txt(38,35,'CONTROLLER  |  LS move  |  RS look  |  A / B up / down  |  RT boost',17)
-                txt(38,63,'LT orbit  |  LT + LB / RB roll  |  X reset  |  LT + R3 exit  |  LT + Y admin',16)
-            else
-            txt(38,35,'GAME MASTER CAMERA  |  WASD move  |  RMB look  |  Q / E down / up',17)
-            txt(38,63,'Hold MMB or Alt + RMB: orbit aimed point  |  Z / C roll  |  R reset  |  F8 exit',16)
-            end
-            txt(38,91,orbitPoint and ('ORBIT  |  Wheel: distance '..math.floor(orbitDistance)..' m') or ('Wheel: speed '..math.floor(cameraSpeed)..' m/s  |  Shift fast  |  Ctrl precise'),16,muted)
-        end
-    end
+    local showSupervisor=token and not uiOpen
+    local helpRemaining=helpName~='' and math.max(0,helpUntil-GetTime()) or 0
+    if showSupervisor then drawSupervisor(width,helpRemaining) end
     if not token and not uiOpen then
         box(width-240,height-65,220,42,{.04,.07,.10},.90)
         box(width-240,height-65,3,42,{.18,.64,1},1)
         txt(width-225,height-52,'F4  Request admin',16)
-    end
-    if token and helpName~='' and GetTime()<helpUntil and not uiOpen then
-        box(width-372,102,352,70,{.035,.11,.19},.97)
-        box(width-372,102,3,70,{.18,.64,1},1)
-        txt(width-355,113,'!  ASSISTANCE REQUEST',14,{.18,.64,1})
-        txt(width-355,137,string.sub(helpName,1,32)..'  /  blue marker 5s',15)
     end
     if uiOpen and token then
         UiMakeInteractive()
         box(0,0,width,height,{0,0,0},.48)
         local x,y=(width-1000)/2,(height-720)/2
         box(x,y,1000,720,{.055,.075,.095},.99)
-        txt(x+24,y+23,'ADMIN TOOLS',25); txt(x+24,y+58,'Thunder Buddies  /  Session administration',17,muted)
+        box(x+1,y+1,998,2,blue)
+        rounded(x+24,y+21,50,50,tile); studioMark(x+23,y+20,52)
+        txt(x+88,y+30,'Site Supervisor',26,white,'bold.ttf')
+        txt(x+88,y+58,'Session administration',16,muted)
         if button(x+866,y+22,110,36,'Close') then uiOpen=false; send('close') end
         if panelTab=='admin' then
         if button(x+24,y+97,215,40,'Toggle my flight') then send('fly') end
@@ -677,6 +764,9 @@ function client.draw()
     local order=shared.governmentOrder
     if order and (shared.orderRemaining or 0)>0 and dismissedOrder~=order.id and not uiOpen then
         local ox=(width-820)/2; local oy=84
+        if showSupervisor and ox+820>width-supervisorWidth-28 then
+            oy=20+supervisorHeight+16+(helpRemaining>0 and 64 or 0)+(overview and 118 or 0)
+        end
         box(ox,oy,820,188,{.95,.95,.92},1)
         box(ox,oy,820,5,{.08,.17,.25},1)
         txt(ox+18,oy+18,'MUNICIPAL WORKS  /  GOVERNMENT ORDER #'..order.id,19,{.08,.15,.22})
@@ -695,9 +785,7 @@ function client.draw()
         for i,line in ipairs(lines) do if i<=4 then txt(ox+18,oy+78+(i-1)*21,line,17,{.08,.15,.22}) end end
         txt(ox+18,oy+167,'HOST-ISSUED ROLEPLAY DIRECTIVE  |  F6 dismiss  |  '..shared.orderRemaining..'s',13,{.32,.37,.41})
     end
-    if message~='' and GetTime()<messageUntil then
-        box(24,height-69,width-48,45,{.10,.17,.22},.96); txt(38,height-56,message,16)
-    end
+    if message~='' and GetTime()<messageUntil then drawNotice(width,height) end
     UiPop()
 end
 

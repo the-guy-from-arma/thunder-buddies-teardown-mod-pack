@@ -2,6 +2,10 @@ THUNDER BUDDIES - ADMIN TOOLS
 Separate global version 2 mod, compatible with a running crew game mode.
 
 F8 toggles the Game Master free camera; F9 opens the panel.
+The host's Site Supervisor HUD shows the active view and keyboard shortcuts.
+It shows the default controller shortcuts when the controller is in use.
+The camera guide shows speed or orbit distance. The release shortcut lights
+up during an escort, and incoming assistance requests count down from five seconds.
 Camera starts above/behind the character, angled down at the town.
 WASD moves relative to the camera. Hold RMB to look; Q/E lower/raise.
 Mouse wheel adjusts speed (2-120 m/s); Shift triples speed, Ctrl uses precise speed.

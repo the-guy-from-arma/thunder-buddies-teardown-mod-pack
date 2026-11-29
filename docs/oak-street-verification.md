@@ -1,5 +1,11 @@
 # Oak Street multiplayer verification
 
+## Admin Tools 12 · Mod pack v34
+
+Steam completed the Unlisted upload. The subscribed Admin Tools script, metadata, readme, studio icon, and both previews matched the release files. Lua checks covered the Field and Camera display, keyboard and controller labels, the five-second assistance countdown and expiry, escort release, and hiding host controls from a simulated guest.
+
+In a private Oak Street lobby on Teardown 2.2.0, F8 opened the overhead camera and returned the host to Field with the sledgehammer equipped. The mouse wheel updated the camera speed from 16 to 20 m/s. F9 opened and closed the branded Admin panel. An F4 request from the host showed the user name, blue world marker, and five-second countdown. The acknowledgement appeared in the lower-right corner while Equipment Dispatch stayed readable on the left. The marker and countdown cleared when the request expired. Controller labels and guest visibility were exercised with simulated input only.
+
 ## Dynamic Weather 10 · Mod pack v33
 
 With Oak Street's **Utility Poles** option enabled, the overhead wires stayed intact when the one-minute event started at EF0. Selecting EF5 and **Apply EF5** during the event kept its countdown and path. At 0:43 remaining, the HUD showed 88 structural breaks and 18 lines snapped. Several severed ends hung from the first crossarm and dropped into the street while the expanded funnel moved into the neighborhood. The Lua suite also checked category bounds, host permission, and that unrelated and out-of-range ropes stayed intact.
