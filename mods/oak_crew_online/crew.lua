@@ -524,63 +524,103 @@ local function equipmentPhoto(x,y,w,h,index)
     UiPop()
 end
 
+local function activeMod(id)
+    return id and GetBool('mods.available.'..id..'.active')
+end
+
+local function briefingFeatures()
+    local loaded=shared.packs or {}
+    local fleetNames={}
+    if activeMod(loaded.excavators) then fleetNames[#fleetNames+1]='claw, bucket and high-reach excavators' end
+    if activeMod(loaded.dozers) then fleetNames[#fleetNames+1]='compact and armored dozers' end
+    if activeMod(loaded.plows) then fleetNames[#fleetNames+1]='municipal and pickup plows' end
+    if loaded.trainman and activeMod('steam-3691177619') then fleetNames[#fleetNames+1]='D155A dozer' end
+
+    local assignment=#fleetNames>0 and table.concat(fleetNames,' · ') or 'Equipment depends on the packs enabled by the host.'
+    local features={{'Equipment Dispatch',assignment,'Press K to request or return a machine and see its controls.'}}
+    if activeMod('steam-3847478543') or activeMod('local-oak-admin-tools') then
+        features[#features+1]={'Site supervision','The host can issue work orders and resolve site disputes.',
+            'Press F4 to ping the host when you need help.'}
+    end
+    if activeMod('steam-3847658254') or activeMod('local-thunder-buddies-weather') then
+        features[#features+1]={'Dynamic Weather','Host-run thunderstorms, windstorms, tornadoes, wildfires and hurricanes.',
+            'Active events appear on screen during the session.'}
+    end
+    if GetBool(proximityModActive) and not GetBool(chatModActive) then
+        features[#features+1]={'Crew communications','Press Enter for text. For nearby voice, open K → Proximity voice.',
+            'Voice requires Thunder Buddies Comms. Choose open mic or push-to-talk.'}
+    elseif GetBool(chatModActive) then
+        features[#features+1]={'Crew communications','Press '..chatKey:upper()..' to coordinate in the lobby’s text chat.',
+            ''}
+    end
+    return features
+end
+
 local function betaNotice(w,h)
-    local x,y=(w-1128)/2,(h-746)/2
-    rect(0,0,w,h,{.025,.037,.051},.87)
-    rounded(x+4,y+9,1128,746,10,{0,0,0},.42)
-    rounded(x,y,1128,746,10,charcoal)
-    rect(x,y,1128,4,safety)
-    studioLogo(x+34,y+26,50)
-    text(x+99,y+31,'THUNDER BUDDIES STUDIOS',15,safety,true)
-    text(x+99,y+53,'MULTIPLAYER WORKSITE',14,muted,true)
-    rounded(x+895,y+32,198,32,4,{.25,.19,.11})
-    text(x+915,y+39,'EARLY BETA  /  BUILD 24',14,safety,true)
+    local width,height=1184,744
+    local x,y=(w-width)/2,(h-height)/2
+    local paper={.965,.956,.929}
+    local rulesInk={.098,.134,.165}
+    local secondary={.30,.345,.36}
+    local rule={.80,.795,.755}
+    local warning={.53,.29,.13}
+    local blue={.46,.74,1}
+    local black={.018,.020,.022}
+    rect(0,0,w,h,{.025,.037,.051},.72)
+    rounded(x+5,y+11,width,height,8,{0,0,0},.52)
+    rect(x,y,width,height,paper)
+    rect(x,y,318,height,black)
+    rect(x+318,y,1,height,{.10,.11,.12})
+    rect(x,y,318,3,safety)
 
-    equipmentPhoto(x+719,y+96,375,188,8)
-    rect(x+719,y+96,375,188,charcoal,.16)
-    text(x+35,y+100,'Welcome to',37,white,true)
-    text(x+33,y+142,'Demolition Crew',58,white,true)
-    text(x+36,y+219,'Start a crew on Oak Street or Frustrum.',20,white)
-    text(x+36,y+248,'Choose a property to demolish or preserve. The host can issue site orders.',17,muted)
+    local brand='MOD/gfx/thunder-buddies-studios.png'
+    local brandWidth=UiGetImageSize(brand)
+    if brandWidth>0 then
+        UiPush(); UiTranslate(x+35,y+27); UiAlign('left top')
+        UiScale(248/brandWidth); UiColor(1,1,1); UiImage(brand); UiPop()
+    end
+    equipmentPhoto(x,y+273,318,228,1)
+    rect(x,y+273,318,228,black,.13)
+    rect(x,y+500,318,1,divider)
 
-    rounded(x+34,y+306,1060,73,5,{.18,.145,.10})
-    rect(x+34,y+306,4,73,safety)
-    text(x+51,y+315,'This is a brand-new early beta.',20,safety,true)
-    text(x+51,y+348,'Expect server restarts and testing during sessions. Restarts can reset the map and your equipment.',17,white)
+    text(x+23,y+528,'Discord',26,white,true)
+    text(x+23,y+567,'Updates and bug reports',15,muted)
+    text(x+23,y+599,'Include your map and steps',13,muted)
+    text(x+23,y+618,'to reproduce the issue.',13,muted)
+    text(x+23,y+668,'[['..invite..';label=discord.gg/9Nq8yCPYhr;color=#9acbff;underline=true]]',14,blue,true)
+    UiPush(); UiTranslate(x+202,y+560); UiAlign('left top')
+    UiScale(90/296); UiColor(1,1,1); UiImage('MOD/gfx/discord-invite-qr.png'); UiPop()
+    text(x+207,y+659,'Scan to join',13,muted)
 
-    text(x+35,y+402,'What you can play',23,white,true)
-    local features={
-        {'Demolition Crew','Dispatch, property roleplay, site rules and keybinds'},
-        {'Excavators MP','Claw, bucket and high-reach excavators'},
-        {'Bulldozers and Plows','Compact and armored dozers, plus two steerable plows'},
-        {'Admin Tools','Host camera, player moderation, orders and help pings'},
-        {'Dynamic Weather','Storms, tornadoes, wildfires and hurricanes'},
-        {'Thunder Buddies Comms','Proximity voice, open mic and push-to-talk'},
-        {'Fire Overhaul','Full fire and smoke settings for single-player'},
-    }
+    local left,right=x+356,x+1146
+    text(left,y+32,'EARLY BETA  /  BUILD 25',16,warning,true)
+    text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
+    text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
+    text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)
+
+    rect(left,y+222,right-left,76,{.925,.869,.761})
+    rect(left,y+222,4,76,{.74,.43,.21})
+    text(left+15,y+233,'Expect testing and restarts',18,rulesInk,true)
+    text(left+15,y+263,'A restart can reset the map and clear your equipment assignment.',17,rulesInk)
+
+    text(left,y+321,'Included in this session',24,rulesInk,true)
+    local features=briefingFeatures()
     for i,feature in ipairs(features) do
-        local col=(i-1)%2
-        local row=math.floor((i-1)/2)
-        local fx,fy=x+34+col*350,y+435+row*51
-        rounded(fx,fy,339,45,4,steel)
-        text(fx+12,fy+4,feature[1],16,white,true)
-        text(fx+12,fy+24,feature[2],13,muted)
+        local fy=y+365+(i-1)*64
+        rect(left,fy,right-left,1,rule)
+        text(left,fy+12,feature[1],17,rulesInk,true)
+        local detailX=left+191
+        UiPush(); UiTranslate(detailX,fy+10); UiAlign('left top')
+        UiFont('regular.ttf',15); color(rulesInk)
+        UiWordWrap(right-detailX)
+        local _,descriptionHeight=UiText(feature[2])
+        UiPop()
+        text(detailX,fy+12+descriptionHeight,feature[3],15,secondary)
     end
 
-    rounded(x+737,y+402,357,227,6,steel)
-    text(x+753,y+415,'Follow updates or report a bug',20,white,true)
-    text(x+753,y+450,'Include your map, what you were doing,',15,muted)
-    text(x+753,y+472,'and how we can reproduce the issue.',15,muted)
-    UiPush(); UiTranslate(x+955,y+496); UiAlign('left top')
-    UiScale(119/296); UiColor(1,1,1); UiImage('MOD/gfx/discord-invite-qr.png')
-    UiPop()
-    text(x+753,y+511,'[['..invite..';label=Join our Discord;color=#97ccff;underline=true]]',20,signal,true)
-    text(x+753,y+548,'discord.gg/9Nq8yCPYhr',15,muted)
-    text(x+753,y+577,'Scan with your phone',14,muted)
-
-    rect(x+34,y+656,1060,1,divider)
-    text(x+36,y+686,'Read the site rules before you deploy.',17,muted)
-    if action(x+821,y+675,273,44,localAccepted and 'Back to Dispatch' or 'Continue to site rules',safety,ink,18) then
+    rect(left,y+648,right-left,1,rule)
+    text(left,y+687,localAccepted and 'Site rules acknowledged' or 'Site rules come next',16,secondary)
+    if action(right-253,y+670,253,45,localAccepted and 'Back to Dispatch' or 'Continue to site rules',rulesInk,white,18) then
         setMenu(localAccepted and 'fleet' or 'rules')
     end
 end

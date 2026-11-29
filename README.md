@@ -16,7 +16,7 @@ For winter roleplay, turn **Winter** on in Oak Street's map options before press
 
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
-The early beta notice includes the Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)
+The early beta briefing shows the equipment and features included in the current lobby. Use its Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)
 
 ## Dynamic Weather
 

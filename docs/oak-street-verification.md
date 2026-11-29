@@ -1,5 +1,17 @@
 # Oak Street multiplayer verification
 
+## Demolition Crew v25
+
+Tested the Unlisted Steam Workshop update in a private Oak Street lobby in Teardown 2.2.0. The redesigned briefing displayed the full Thunder Buddies Studios logo, the early-beta restart notice, the Discord invite and QR, and the equipment, site supervision, weather, and communications available in the lobby.
+
+| Check | Result |
+| --- | --- |
+| Onboarding | **Continue to site rules** opened the rules. Accepting them opened Equipment Dispatch. **Beta notice** reopened the briefing, and **Back to Dispatch** returned to the equipment screen. |
+| Lobby configuration | Script checks passed for active and inactive equipment packs, Admin Tools, Dynamic Weather, and the two supported chat configurations. Fire Overhaul is excluded from the multiplayer briefing. |
+| Branding | The bundled studio logo matches the supplied PNG byte for byte. The layout was inspected in the game at 1920 × 1080. |
+
+This was a host-only test. Discord browser launch and first-join behavior on a guest client remain unverified.
+
 ## Demolition Crew v24, Dynamic Weather, and Fire Overhaul
 
 Scripted checks passed for ignition on an aimed wood face, fallback from concrete to nearby wood, no fuel, failure to ignite, the native fire cap, delayed follow-on spread, restoring previous native settings, fire-mod conflicts, and saved High and Default settings. The existing tests for all five events, Dispatch equipment, and voice readiness also passed.

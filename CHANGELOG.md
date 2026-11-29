@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v25
+
+- Rebuilt the first-join briefing as a split layout with the full Thunder Buddies Studios logo, excavation photography, and a high-contrast worksite briefing.
+- Replaced the mode-style cards with **Included in this session**. Equipment, supervision, weather, and communications reflect the packages enabled in the lobby.
+- Kept the early beta restart notice, site rules acknowledgement, and Discord invite for progress updates and bug reports.
+
 ## v24
 
 - Added a first-join early beta notice ahead of site rules. It lists the studio's modes, equipment, admin tools, weather, and voice features, explains that sessions may restart for testing, and links to the Discord for updates and bug reports. Reopen it from Dispatch using **Beta notice**.
