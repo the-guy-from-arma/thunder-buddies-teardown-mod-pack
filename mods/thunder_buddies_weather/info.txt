@@ -1,6 +1,6 @@
 name = Thunder Buddies - Dynamic Weather
 author = Thunder Buddies Studios
 description = Host-controlled weather for sandbox and multiplayer. Press F10 for thunderstorms, windstorms, moving tornadoes, wildfires, and hurricanes. Wildfire finds fuel automatically and Severe can start up to eight fire fronts. Use Fire Settings to tune spread and optionally include Severe Wildfire in Auto cycle.
-version = 6
+version = 7
 tags = Gameplay
 preview = preview.png

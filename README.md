@@ -20,7 +20,7 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Dynamic Weather
 
-Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host and select an event. Wildfire finds its own fuel. Severe can start up to eight separate fire fronts. Use **F10 → Fire Settings** to tune spread, opt in to **Auto Wildfire**, or show **Wildfire settings** in the host's Equipment Dispatch. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
+Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host and select an event. Each event starts with a spoken weather broadcast. Wildfire favors burnable roofs and walls, and Severe can start up to eight separate fire fronts. Use **F10 → Fire Settings** to set a custom Wildfire duration, tune spread, opt in to **Auto Wildfire**, or show **Wildfire settings** in the host's Equipment Dispatch. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
 
 ## Fire Overhaul
 

@@ -14,14 +14,18 @@ Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Tear
 | Thunderstorm | Rain, wet surfaces, lightning and delayed thunder. |
 | Windstorm | Wind gusts that move nearby loose objects. |
 | Tornado | A visible funnel follows a path near where the host started the event. Objects near its path get lifted and pulled around the funnel. |
-| Wildfire | The event searches around the host for trees and other combustible map surfaces. Severe starts up to eight separated areas, lets fires spread, and adds smoke near active fires. The HUD counts confirmed native ignitions and starting areas. |
+| Wildfire | The event searches around the host and favors combustible roofs and exterior walls. Severe starts up to eight separated areas, lets fires spread, and adds smoke near active fires. The HUD counts confirmed native ignitions, starting areas, and structure ignitions. |
 | Hurricane | Heavy rain and rotating gusts that quiet briefly during the eye. |
 
-Wildfire starts at Severe by default when selected. Choose a lighter intensity or a different duration before starting. If an ignition fails, the event checks the same burnable surface again and retries just inside the voxel or beside the first point. It searches for fresh fuel if those retries fail. **Clear weather** ends new ignitions and restores the map environment. Existing fires keep burning under Teardown's fire simulation. Hurricanes simulate wind and rain without changing the map's water level.
+Each event starts with a fictional Thunder Buddies National Weather Broadcast. All players receive the caption and hear the original chime and a spoken warning with guidance for the active hazard. The five Ogg Vorbis clips live in `audio/`.
+
+Wildfire starts at Severe by default when selected. The event favors roofs and exterior walls in its search area and uses vegetation or other fuel when suitable building surfaces are scarce. If an ignition fails, the event checks the same burnable surface again and retries just inside the voxel or beside the first point. It searches for fresh fuel if those retries fail. **Clear weather** ends new ignitions and restores the map environment. Existing fires keep burning under Teardown's fire simulation. Hurricanes simulate wind and rain without changing the map's water level.
 
 ## Fire Spread
 
 As the host, open **F10 → Fire Settings**. With Demolition Crew 26 loaded, select **Show Dispatch shortcut** to reveal **K → Wildfire settings** for the host. The shortcut starts hidden and the chosen visibility is saved. Use **Hide Dispatch shortcut** to hide it again. From the shortcut, **Weather Control** returns to the event list with Wildfire selected.
+
+Under **Wildfire duration**, enter a time such as `2:45` and select **Save duration**. The supported range is 30 seconds to one hour. The saved duration applies to future Wildfires, including Auto Wildfire. Choose a preset in Weather Control to use it for the next manual Wildfire or select **Use Weather Control presets** in Fire Settings to remove the saved time.
 
 **Set Default** returns distance and reaction time to Auto. Auto uses 3 m and 10 seconds for Light, 8 m and 6 seconds for Moderate, and 15 m and 3 seconds for Severe. Move either slider to override that value. **Apply High preset** still applies the saved ThiccSmoke & ThiccFire v9 High spread values. Custom choices persist between runs. An existing v4 save with the old 3 m and 25-second default pair migrates to Auto.
 

@@ -1,5 +1,12 @@
 # Thunder Buddies Teardown release history
 
+## v30
+
+- Dynamic Weather 7 prioritizes combustible building surfaces over foliage when it starts and spreads a Wildfire. The HUD counts confirmed ignitions on structure-shaped fuel separately.
+- Each weather event plays a Thunder Buddies National Weather Broadcast with an original chime, spoken guidance, and a matching caption.
+- **F10 → Fire Settings → Wildfire duration** saves a custom time from 0:30 to 60:00 for manual and automatic Wildfire.
+- Admin Tools 10 restores walking, jumping, and interaction when the host exits the F8 camera, along with the previous flight and god-mode settings.
+
 ## v29
 
 - Dynamic Weather 6 retries each failed ignition at validated points on the same burnable voxel face before moving to a different area. Retries honor the existing fire limit and skip fuel that has been removed or is underwater.

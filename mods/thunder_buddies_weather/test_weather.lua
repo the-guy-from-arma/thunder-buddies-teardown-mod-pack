@@ -12,6 +12,7 @@ local registry = {["game.fire.maxcount"]=100,["game.fire.spread"]=3,
     ["savegame.mod.wildfire.radius"]=3,["savegame.mod.wildfire.reaction"]=25}
 local localPlayer = 1
 local surfaceMaterial = "wood"
+local mixedFuel, fuelRays = false, 0
 local pavedRadius = 0
 local ignitionDelay, failedAttempts, saturated = 0, 0, false
 local spawnedAt, pendingFire
@@ -47,7 +48,8 @@ function TransformToParentPoint(_,a) return VecAdd(a,shared.weather.center) end
 function QueryRejectPlayer() end
 function QueryRaycast(start,dir,maxDistance)
     if dir[2]==-1 and start[2]>=0 and start[2]<=maxDistance then
-        return true,start[2],Vec(0,1,0),12
+        fuelRays=fuelRays+1
+        return true,start[2],Vec(0,1,0),mixedFuel and fuelRays%2==1 and 13 or 12
     end
     return false
 end
@@ -72,11 +74,13 @@ function QueryClosestFire(point,radius)
     end
     return false
 end
-function GetShapeMaterialAtPosition(_,point)
+function GetShapeMaterialAtPosition(shape,point)
     if VecLength(Vec(point[1],0,point[3]))<pavedRadius then return "masonry" end
-    return surfaceMaterial
+    return shape==13 and "foliage" or surfaceMaterial
 end
-function IsHandleValid(shape) return shape==12 end
+function HasTag() return false end
+function GetShapeBounds(shape) assert(shape==12); return Vec(),Vec(7,1,5) end
+function IsHandleValid(shape) return shape==12 or shape==13 end
 function IsPointInWater() return false end
 function SpawnFire(point)
     spawnedAt=point
@@ -196,6 +200,12 @@ assert(shared.weather.fireFronts==8 and shared.weather.seeds>8,
     "severe wildfire finds fuel beyond a paved spawn and spreads from its starting areas")
 clearFire()
 pavedRadius=0
+mixedFuel,fuelRays=true,0
+startFire()
+assert(fuelRays>=2 and shared.weather.structureIgnitions==1,
+    "wildfire prefers a combustible structure over the first foliage candidate")
+clearFire()
+mixedFuel=false
 surfaceMaterial="masonry"
 startFire()
 for _=1,45 do server.tick(.3) end
@@ -253,6 +263,21 @@ assert(shared.weather.fireConflict and registry["game.fire.spread"]==3)
 clearFire()
 registry["mods.available.steam-2593750226.active"]=nil
 
+server.weatherCommand(issuedKey,"wildfireDuration",165)
+assert(shared.weather.wildfireDuration==165)
+server.tick(.3)
+server.weatherCommand(issuedKey,"wildfireDuration",29)
+assert(shared.weather.wildfireDuration==165, "custom durations are bounded by the host")
+server.tick(.3)
+server.init()
+assert(shared.weather.wildfireDuration==165, "the custom duration is persisted")
+server.weatherCommand(issuedKey,"start",4,3,165)
+assert(shared.weather.left==165)
+server.tick(164.5)
+assert(shared.weather.kind==4 and shared.weather.left==1)
+server.tick(.5)
+assert(not shared.weather.kind)
+
 server.weatherCommand(issuedKey,"auto",0,2,1)
 server.tick(12.5)
 assert(shared.weather.kind==1 and shared.weather.auto)
@@ -273,6 +298,27 @@ for _,expected in ipairs({1,2,3,4}) do
     assert(shared.weather.kind==expected)
 end
 assert(shared.weather.level==3, "opt-in auto wildfire uses severe intensity")
+assert(shared.weather.left==165, "the saved custom duration applies to Auto Wildfire")
+server.tick(.3)
+server.weatherCommand(issuedKey,"wildfireDuration",false)
+assert(not shared.weather.wildfireDuration and not HasKey("savegame.mod.wildfire.durationSeconds"))
 server.destroy()
 assert(writes.rain[1]==baseline.rain[1])
-print("PASS: Weather events, retry and delayed ignition, multiple wildfire fronts, spread, limits, host settings, auto rotation, and map restoration")
+
+local played = {}
+function UiSound(path) played[#played+1]=path end
+function GetTime() return 0 end
+for _,name in ipairs({"UiPush","UiPop","UiTranslate","UiAlign","UiColor","UiRect","UiFont","UiText","UiWordWrap"}) do
+    _G[name] = function() end
+end
+function UiCenter() return 640 end
+function UiWidth() return 1280 end
+function UiGetTextSize() return 50 end
+localPlayer=2
+for kind,file in ipairs({"thunderstorm","windstorm","tornado","wildfire","hurricane"}) do
+    shared.weather={id=kind,kind=kind,left=50}
+    client.draw()
+    client.draw()
+    assert(#played==kind and played[kind]=="MOD/audio/"..file..".ogg", "each warning plays once on guests")
+end
+print("PASS: Weather events, structure priority, wildfire retries and spread, fire limits, custom duration, auto rotation, restoration, and guest alerts")

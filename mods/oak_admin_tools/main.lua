@@ -162,12 +162,14 @@ function server.command(actor,credential,action,target)
         auth.modal=false
         save(actor)
         if not auth.overview then
-            auth.previousFly=GetPlayerParam('flyMode',actor); auth.previousGod=GetPlayerParam('godMode',actor)
+            auth.beforeOverview={}
+            for _,field in ipairs(params) do auth.beforeOverview[field]=GetPlayerParam(field,actor) end
             auth.anchor=GetPlayerTransform(actor)
             auth.overview=true; SetPlayerParam('flyMode',true,actor); SetPlayerParam('godMode',true,actor)
         else
             auth.overview=false; auth.anchor=nil
-            SetPlayerParam('flyMode',auth.previousFly,actor); SetPlayerParam('godMode',auth.previousGod,actor)
+            for field,value in pairs(auth.beforeOverview) do SetPlayerParam(field,value,actor) end
+            auth.beforeOverview=nil
         end
         ClientCall(actor,'client.overview',auth.overview)
         return

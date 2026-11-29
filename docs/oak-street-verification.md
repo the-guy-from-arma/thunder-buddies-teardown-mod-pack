@@ -1,5 +1,17 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 7 and Admin Tools 10 · Mod pack v30
+
+Tested the subscribed Workshop builds in a private, host-only Oak Street lobby in Teardown 2.2.0.
+
+| Check | Result |
+| --- | --- |
+| Custom duration | Entered and saved `2:45` in Fire Settings. The Start Wildfire button and live countdown showed `2:45`. Lua checks covered persistence, invalid values, expiry, and Auto Wildfire. |
+| Wildfire ignition | Started Severe from the paved spawn. Within 21 game seconds, the HUD reported eight starting areas and 25 confirmed ignitions on structure-shaped surfaces. The event reached the native fire cap shortly afterward. Smoke rose from a nearby roof, and clearing the event restored the map's lighting. These counts measure ignition points. |
+| Disaster broadcasts | The Wildfire evacuation caption and Tornado shelter caption appeared in game. All five shipped chime and voice clips decoded, and Lua checks triggered the correct clip once per event on a simulated guest. Speaker output and a second client remain unverified. |
+| F8 exit and sledgehammer | Accepted the rules and requested the PC-350-B through Dispatch. Entered and exited the F8 camera during Wildfire, selected the sledgehammer with `1`, then swung with LMB and broke road voxels. The Lua regression also verified restoration of pre-camera walking speed, jump speed, interaction, flight, and god mode. |
+| Workshop | Both updates completed as Unlisted. Their subscribed copies matched the updated scripts. |
+
 ## Dynamic Weather 6 · Mod pack v29
 
 The Lua tests force the first ignition attempts to fail, verify that the fallback tries points inside and beside the original burnable face, and confirm that only an engine-reported fire counts. Tests also cover the surface turning nonburnable and the fire cap being reached while an ignition is pending. The broader wildfire and weather regression suite passed.

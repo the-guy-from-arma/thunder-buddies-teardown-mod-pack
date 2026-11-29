@@ -4,8 +4,15 @@ local profiles = {
     {name="Thunderstorm", summary="Heavy rain, lightning and delayed thunder.", rain=.76, wind=8, sky=.22, visibility=125, wet=.72, thunder=true},
     {name="Windstorm", summary="Dry gusts scatter light debris.", rain=0, wind=18, sky=.65, visibility=210, wet=.02},
     {name="Tornado", summary="A moving funnel picks up loose objects.", rain=.24, wind=15, sky=.25, visibility=130, wet=.36, thunder=true},
-    {name="Wildfire", summary="Multiple ignition points spread through nearby fuel.", rain=0, wind=9, sky=.37, visibility=104, wet=0},
+    {name="Wildfire", summary="Ignition favors combustible roofs and exterior walls.", rain=0, wind=9, sky=.37, visibility=104, wet=0},
     {name="Hurricane", summary="Driving rain and rotating gusts with a brief lull.", rain=1, wind=26, sky=.13, visibility=93, wet=1, thunder=true}
+}
+local alerts = {
+    {file="thunderstorm", warning="Thunderstorm warning", guidance="Shelter in a sturdy building, away from windows."},
+    {file="windstorm", warning="High wind warning", guidance="Shelter indoors, away from windows. Stay clear of trees and power lines."},
+    {file="tornado", warning="Tornado warning", guidance="Take shelter now in an interior room on the lowest floor."},
+    {file="wildfire", warning="Wildfire warning", guidance="Leave by a clear route away from the fire. Stay clear of smoke."},
+    {file="hurricane", warning="Hurricane warning", guidance="Shelter in a sturdy building away from windows. Avoid flooded roads."},
 }
 local AUTO = {1,2,3,4,5}
 local wildfireProfiles = {
@@ -17,13 +24,16 @@ local strengths = {.60, .80, 1}
 local levels = {"Light", "Moderate", "Severe"}
 local durations = {60,180,300}
 local durationLabels = {"1 min","3 min","5 min"}
+local customMin,customMax = 30,3600
 local saved, current, host, hostKey
 local clock, nextCommand, serial = 0, 0, 0
 local auto, nextFront, autoIndex = false, nil, 0
-local autoStrength, autoDuration, autoWildfire = 2, 2, false
+local autoStrength, autoDuration, autoWildfire = 2, durations[2], false
 local open, clientKey, thunder, roar, lastFlash, thunderAt, dustAt, smokeAt
 local selected, strength, duration = 1, 2, 2
-local wildfireStrength = 3
+local wildfireStrength, wildfireDuration = 3, nil
+local wildfirePreset, durationDraft, durationSaved
+local lastAlertId, alertUntil = nil, 0
 local fireMenu, fireSlider, fireSliderValue
 local fireMenuReady = "level.thunderbuddies.weather.fire_menu_ready"
 local fireMenuRequest = "level.thunderbuddies.weather.open_fire_menu"
@@ -50,6 +60,7 @@ local showDispatchShortcut = false
 local highPreset = {maxTracked=200,radius=3,reaction=20}
 local firePrefix = "savegame.mod.wildfire."
 local dispatchShortcutKey = firePrefix.."showDispatchShortcut"
+local durationKey = firePrefix.."durationSeconds"
 local fireRegistry = {maxNative="game.fire.maxcount", nativeSpread="game.fire.spread"}
 local externalFireMods = {"2593750226","2632228837","2621950566","2622040244","2616643931"}
 local originalFire
@@ -130,7 +141,7 @@ end
 local function publish()
     local state = {auto=auto,wait=nextFront and math.max(0,math.ceil(nextFront-clock)),
         fireOptions=fireOptions,fireConflict=otherFireController(),showDispatchShortcut=showDispatchShortcut,
-        autoWildfire=autoWildfire}
+        autoWildfire=autoWildfire,wildfireDuration=wildfireDuration}
     if current then
         state.id = current.id
         state.kind = current.kind
@@ -142,6 +153,7 @@ local function publish()
         state.seeds = current.seeds
         state.fireStatus = current.fireStatus
         state.fireFronts = #current.startingPoints
+        state.structureIgnitions = current.structureIgnitions
         state.plumes = current.plumes
     end
     shared.weather = state
@@ -164,8 +176,19 @@ end
 local function burnableFace(shape,surface,normal)
     if IsPointInWater(surface) then return false end
     local inside = VecSub(surface,VecScale(normal,.025))
-    return flammable[GetShapeMaterialAtPosition(shape,inside)] or
-        flammable[GetShapeMaterialAtPosition(shape,surface)]
+    local material = GetShapeMaterialAtPosition(shape,inside)
+    if flammable[material] then return material end
+    material = GetShapeMaterialAtPosition(shape,surface)
+    if flammable[material] then return material end
+end
+
+local function structuralFuel(shape,material)
+    if material=="foliage" or HasTag(shape,"tree") then return false end
+    if HasTag(shape,"building") or HasTag(shape,"roof") or HasTag(shape,"wall") then return true end
+    local low,high = GetShapeBounds(shape)
+    local width,height,depth = high[1]-low[1],high[2]-low[2],high[3]-low[3]
+    local long,short = math.max(width,depth),math.min(width,depth)
+    return long>=3.5 and (short>=2 or (height>=2 and short>=.15))
 end
 
 local function fuelHit(start,direction,range,player)
@@ -173,8 +196,9 @@ local function fuelHit(start,direction,range,player)
     local hit,distance,normal,shape = QueryRaycast(start,direction,range)
     if not hit or not shape or shape==0 then return end
     local surface = VecAdd(start,VecScale(direction,distance))
-    if burnableFace(shape,surface,normal) then
-        return {surface=surface,normal=normal,shape=shape}
+    local material = burnableFace(shape,surface,normal)
+    if material then
+        return {surface=surface,normal=normal,shape=shape,structure=structuralFuel(shape,material)}
     end
 end
 
@@ -189,9 +213,9 @@ local function startEvent(kind,level,length,player)
     if VecLength(direction) < .1 then direction = Vec(0,0,-1) end
     local origin = kind==4 and pos or groundNear(VecAdd(pos,VecScale(direction,36)))
     current = {
-        id=serial,kind=kind,level=level,power=strengths[level],finish=clock+durations[length],since=clock,
+        id=serial,kind=kind,level=level,power=strengths[level],finish=clock+length,since=clock,
         origin=origin,center=origin,heading=math.atan2(direction[3],direction[1]),
-        update=clock,lightning=clock+3,flash=0,seeds=0,fireAt=clock,impulseAt=clock,
+        update=clock,lightning=clock+3,flash=0,seeds=0,structureIgnitions=0,fireAt=clock,impulseAt=clock,
         player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},
         searchAngle=kind==4 and math.random()*math.pi*2 or nil,fireStatus=kind==4 and "searching" or nil
     }
@@ -203,19 +227,37 @@ local function safeIndex(value,count)
     return type(value)=="number" and value%1==0 and value>=1 and value<=count
 end
 
+local function customSeconds(value)
+    if type(value)=="number" and value%1==0 and value>=customMin and value<=customMax then return value end
+end
+
+local function formatTime(value)
+    return string.format("%d:%02d",math.floor(value/60),value%60)
+end
+
+local function readDuration(value)
+    local minutes,seconds = value:match("^(%d%d?):([0-5]%d)$")
+    if minutes then return customSeconds(tonumber(minutes)*60+tonumber(seconds)) end
+end
+
 function server.weatherCommand(key,action,kind,level,length)
     if not host or not IsPlayerHost(host) or key~=hostKey or clock<nextCommand then return end
     nextCommand = clock+.25
+    local seconds = safeIndex(length,#durations) and durations[length] or customSeconds(length)
     if action=="clear" then
         auto = false
         endEvent()
-    elseif action=="auto" and safeIndex(level,#levels) and safeIndex(length,#durations) then
+    elseif action=="auto" and safeIndex(level,#levels) and seconds then
         auto = not auto
-        autoStrength,autoDuration = level,length
+        autoStrength,autoDuration = level,seconds
         nextFront = auto and not current and clock+12 or nil
         publish()
-    elseif action=="start" and safeIndex(kind,#profiles) and safeIndex(level,#levels) and safeIndex(length,#durations) then
-        startEvent(kind,level,length,host)
+    elseif action=="start" and safeIndex(kind,#profiles) and safeIndex(level,#levels) and seconds then
+        startEvent(kind,level,seconds,host)
+    elseif action=="wildfireDuration" and (kind==false or customSeconds(kind)) then
+        wildfireDuration = customSeconds(kind)
+        if wildfireDuration then SetInt(durationKey,wildfireDuration) else ClearKey(durationKey) end
+        publish()
     elseif action=="dispatchShortcut" and type(kind)=="boolean" then
         showDispatchShortcut = kind
         SetBool(dispatchShortcutKey,showDispatchShortcut)
@@ -285,6 +327,7 @@ end
 
 local function findFuel(event,center,radius,spacing,source,heading)
     local scan = source or event
+    local fallback
     for _=1,24 do
         local sample = scan.search%96
         scan.search = scan.search+1
@@ -303,14 +346,19 @@ local function findFuel(event,center,radius,spacing,source,heading)
             fuel = fuelHit(VecAdd(probe,Vec(0,height,0)),Vec(0,-1,0),height+(source and radius or 20),event.player)
         end
         if fuel and (not source or VecLength(VecSub(fuel.surface,center))<=radius) and not QueryClosestFire(fuel.surface,spacing) then
-            if source then return fuel end
             local separated = true
-            for _,point in ipairs(event.startingPoints) do
-                if VecLength(VecSub(fuel.surface,point))<spacing then separated=false; break end
+            if not source then
+                for _,point in ipairs(event.startingPoints) do
+                    if VecLength(VecSub(fuel.surface,point))<spacing then separated=false; break end
+                end
             end
-            if separated then return fuel end
+            if separated then
+                if fuel.structure then return fuel end
+                fallback = fallback or fuel
+            end
         end
     end
+    return fallback
 end
 
 local retryOffsets = {{depth=-.025,side=0},{depth=.04,side=.12},{depth=.04,side=-.12}}
@@ -348,6 +396,7 @@ local function confirmIgnition(event)
     if not caught then return true end
 
     event.seeds = event.seeds+1
+    if pending.fuel.structure then event.structureIgnitions = event.structureIgnitions+1 end
     if not pending.source then table.insert(event.startingPoints,position) end
     event.fires[#event.fires+1] = {point=position,lastAttempt=clock,search=0}
     event.plumes[(event.seeds-1)%6+1] = position
@@ -466,6 +515,7 @@ end
 function server.init()
     loadFireOptions()
     showDispatchShortcut = GetBool(dispatchShortcutKey)
+    wildfireDuration = customSeconds(GetInt(durationKey))
     publish()
 end
 
@@ -480,7 +530,7 @@ function server.tick(dt)
     elseif not current and auto and nextFront and host and clock>=nextFront then
         repeat autoIndex = autoIndex%#AUTO+1 until AUTO[autoIndex]~=4 or autoWildfire
         local kind = AUTO[autoIndex]
-        startEvent(kind,kind==4 and 3 or autoStrength,autoDuration,host)
+        startEvent(kind,kind==4 and 3 or autoStrength,(kind==4 and wildfireDuration) or autoDuration,host)
     elseif not current and auto and math.floor(clock)~=math.floor(clock-dt) then
         publish()
     end
@@ -673,6 +723,33 @@ local function drawFireOptions(state)
     UiPush(); UiTranslate(576,216)
     legacyButton("Fire Spread",true)
     UiPop()
+    if durationDraft==nil or durationSaved~=state.wildfireDuration then
+        durationSaved = state.wildfireDuration
+        durationDraft = formatTime(durationSaved or durations[wildfirePreset or duration])
+    end
+    at(576,292,"Wildfire duration",23)
+    at(576,323,"Enter minutes and seconds (0:30 to 60:00).",16,true)
+    UiPush(); UiTranslate(576,348)
+    UiColor(.10,.13,.17); UiRect(136,34)
+    UiTranslate(9,4); UiColor(1,1,1); UiFont("regular.ttf",20)
+    durationDraft = string.sub(UiTextInput(durationDraft,118,26) or durationDraft,1,5)
+    UiPop()
+    local seconds = readDuration(durationDraft)
+    UiPush(); UiTranslate(724,348); UiColor(1,1,1); UiFont("bold.ttf",15)
+    if button("Save duration",153,34,seconds~=nil) and seconds then
+        ServerCall("server.weatherCommand",clientKey,"wildfireDuration",seconds)
+        wildfirePreset = nil
+    end
+    UiPop()
+    at(576,397,not seconds and "Enter a duration such as 2:45." or (durationSaved and
+        ("Saved for manual and automatic Wildfire: "..formatTime(durationSaved)) or "Using the Weather Control presets."),14,true)
+    if durationSaved then
+        UiPush(); UiTranslate(576,426); UiColor(1,1,1); UiFont("regular.ttf",15)
+        if button("Use Weather Control presets",245,33,false) then
+            ServerCall("server.weatherCommand",clientKey,"wildfireDuration",false)
+        end
+        UiPop()
+    end
     local values = state.fireOptions or {}
     local level = state.kind==4 and state.level or wildfireStrength
     local fireProfile = wildfireProfiles[level]
@@ -693,8 +770,28 @@ local function drawFireOptions(state)
     UiPop()
 end
 
+local function drawBroadcast(state)
+    local alert = alerts[state.kind]
+    if not alert then return end
+    local now = GetTime()
+    if lastAlertId~=state.id then
+        lastAlertId,alertUntil = state.id,now+15
+        UiSound("MOD/audio/"..alert.file..".ogg",.82)
+    end
+    if open or now>=alertUntil then return end
+    local width = math.min(UiWidth()-24,600)
+    UiPush(); UiTranslate(UiCenter()-width/2,116); UiAlign("left top")
+    UiColor(.055,.075,.10,.97); UiRect(width,92)
+    UiColor(1,.69,.29); UiRect(3,92)
+    at(15,10,"THUNDER BUDDIES NATIONAL WEATHER BROADCAST",13,true)
+    at(15,29,alert.warning,22)
+    UiTranslate(15,58); UiFont("regular.ttf",16); UiColor(.93,.96,.99); UiWordWrap(width-30)
+    UiText(alert.guidance); UiPop()
+end
+
 function client.draw()
     local state = shared.weather or {}
+    drawBroadcast(state)
     if not open then
         if not state.kind then return end
         local profile = profiles[state.kind]
@@ -705,6 +802,7 @@ function client.draw()
             if state.fireStatus=="burning" then
                 status = state.seeds.." confirmed " .. (state.seeds==1 and "ignition" or "ignitions") .. " · " ..
                     state.fireFronts .. (state.fireFronts==1 and " starting area" or " starting areas")
+                if state.structureIgnitions>0 then status=status.." · "..state.structureIgnitions.." on structures" end
             end
             if status then label = label .. "   ·   " .. status end
         end
@@ -737,19 +835,33 @@ function client.draw()
     end
     at(254,231,"Intensity",16,true)
     at(254,309,"Duration",16,true)
+    local length = (selected==4 and (wildfirePreset or state.wildfireDuration)) or duration
     for i=1,3 do
         UiPush(); UiTranslate(254+(i-1)*133,252); UiFont("bold.ttf",17); UiColor(1,1,1)
         if button(levels[i],122,35,(selected==4 and wildfireStrength or strength)==i) then
             if selected==4 then wildfireStrength=i else strength=i end
         end
         UiTranslate(0,77)
-        if button(durationLabels[i],122,35,duration==i) then duration=i end
+        if button(durationLabels[i],122,35,length==i) then
+            if selected==4 then wildfirePreset=i else duration=i end
+            length=i
+        end
         UiPop()
     end
+    if selected==4 then
+        at(254,369,state.wildfireDuration and ("Saved Wildfire duration: "..formatTime(state.wildfireDuration)) or
+            "Set a custom Wildfire duration in Fire Settings.",14,true)
+        if state.wildfireDuration and wildfirePreset then
+            UiPush(); UiTranslate(534,365); UiColor(1,1,1); UiFont("regular.ttf",13)
+            if button("Use saved",108,20,false) then wildfirePreset=nil; length=state.wildfireDuration end
+            UiPop()
+        end
+    end
     UiPush(); UiTranslate(254,388); UiFont("bold.ttf",17); UiColor(1,1,1)
-    if button("Start selected event",388,44,true) then
-        ServerCall("server.weatherCommand",clientKey,"start",selected,selected==4 and wildfireStrength or strength,duration)
+    if button("Start "..profiles[selected].name.."  ·  "..formatTime(durations[length] or length),388,44,true) then
+        ServerCall("server.weatherCommand",clientKey,"start",selected,selected==4 and wildfireStrength or strength,length)
         open=false
+        wildfirePreset=nil
     end
     UiPop()
     UiPush(); UiTranslate(24,462); UiFont("bold.ttf",16); UiColor(1,1,1)
