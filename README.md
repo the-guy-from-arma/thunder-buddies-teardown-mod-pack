@@ -18,6 +18,18 @@ See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools
 
 The early beta briefing shows the equipment and features included in the current lobby. Use its Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)
 
+## Living World single-player
+
+The pack includes the [Living World career and map installers](living-world/README.md). Subscribe to the original Workshop maps and run the installer to create local career editions. Oak Street, Downtown, Fernway City, Voxel Plaza, and Semi-Realistic Destructible Houses have live setup flyovers. See [map sources and installation](living-world/README.md).
+
+## Crew career beta
+
+Version 29 is the source build in this pack. Guest play requires an updated Workshop build. See the [Oak Street verification record](docs/oak-street-verification.md) for the current test results.
+
+Demolition Crew 29 adds co-op work orders to the modern Oak Street [MP] district. In the updated mode, accept the rules, then open **K → Crew career** in Equipment Dispatch. The ledger shows available, signed, ready, and paid properties. Walk to a property and use your bound **Interact** action to open the same work-order panel used in Living World.
+
+Sign a partial or full contract before demolition. The crew shares the clearance threshold, payout, clock, and balance. Any crewmate can return to the signing location to collect an inspected job once for the team. The host retains the career between sessions. Reloading the map restores physical structures. Frustrum remains available for freeform demolition.
+
 ## Dynamic Weather
 
 Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host and select an event. Each event starts with a spoken weather broadcast. Wildfire favors burnable roofs and walls, and Severe can start up to eight separate fire fronts. Use **F10 → Fire Settings** to set a custom Wildfire duration, tune spread, opt in to **Auto Wildfire**, or show **Wildfire settings** in the host's Equipment Dispatch. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
@@ -36,7 +48,8 @@ Enable Proximity Comms as the only chat mod in the lobby. **Enter** opens in-gam
 
 | Project | Where to find it |
 | --- | --- |
-| Demolition Crew, Equipment Dispatch, and keybinds | [mods/oak_crew_online](mods/oak_crew_online) |
+| Demolition Crew, Equipment Dispatch, keybinds, and co-op work orders | [mods/oak_crew_online](mods/oak_crew_online) |
+| Single-player career, all five launchers, and their installers | [living-world](living-world) |
 | Compact Dozer and Armored Dozer | [Thunder Buddies Bulldozers](mods/thunder_buddies_bulldozers) |
 | Municipal Plow and Pickup Plow | [Thunder Buddies Plows](mods/thunder_buddies_plows) |
 | Admin Tools, Game Master camera, player roster, help pings and government orders | [mods/oak_admin_tools](mods/oak_admin_tools) |

@@ -1,0 +1,205 @@
+local CrewCareer={}
+LivingWorld.CrewCareer=CrewCareer
+local Buildings=LivingWorld.Buildings
+local Save=LivingWorld.Save
+local UI=LivingWorld.CareerUI
+Save.prefix="savegame.mod.thunderbuddiescrewcareer."
+local store={read=GetString,write=SetString}
+
+-- Each survey box follows one structure in the current Oak Street [MP] 2025 layout.
+-- Large terrain shapes, vehicles, and loose furnishings are outside the baseline.
+local oakProperties={
+    {15,-76,-47,-32,-3}, {16,-75,-46,35,61}, {17,-42,-12,-21,-2},
+    {18,-39,-11,38,63}, {20,-5,24,40,63}, {22,31,62,33,61},
+    {24,63,90,-8,22}, {25,5,27,-33,0}, {26,64,89,-47,-17},
+    {27,2,29,-68,-39}, {28,63,88,-83,-52}, {0,-82,-24,-91,-40},
+}
+
+local world,lots,byShape,ordered
+local readOnly,region
+local sampleTime,saveTime,cursor=0,0,1
+
+local function oakLots()
+    local result={}
+    for _,box in ipairs(oakProperties) do
+        local number,x0,x1,z0,z1=unpack(box)
+        local id=string.format("o%010x",number)
+        local label=number==0 and "Gas station" or number.." Oak St."
+        local lot={id=id,label=label,total=0,parts={}}
+        QueryRequire("physical")
+        for _,shape in ipairs(QueryAabbShapes(Vec(x0,-3,z0),Vec(x1,21,z1))) do
+            local a,b=GetShapeBounds(shape)
+            local inside=a[1]>=x0 and b[1]<=x1 and a[3]>=z0 and b[3]<=z1
+            if inside and b[2]>3 and a[2]<20 and not IsBodyDynamic(GetShapeBody(shape)) then
+                local voxels=GetShapeVoxelCount(shape)
+                if voxels>0 then
+                    lot.total=lot.total+voxels
+                    lot.parts[#lot.parts+1]={shape=shape,voxels=voxels,position=GetShapeWorldTransform(shape).pos}
+                end
+            end
+        end
+        if #lot.parts>=8 and lot.total>=1000 then
+            lot.point=Vec((x0+x1)*.5,5,(z0+z1)*.5)
+            result[id]=lot
+        end
+    end
+    return result
+end
+
+local function save()
+    if readOnly or not world or not world.changed then return end
+    if Save.write(store,1,world.state) then world.changed=false end
+end
+
+local function publish()
+    local rows={}
+    for _,lot in ipairs(ordered) do
+        local row=Buildings.summary(world.state,lot)
+        row.point=lot.point
+        local order=world.state.buildings[lot.id]
+        row.desk=order and order.desk
+        rows[#rows+1]=row
+    end
+    local day,time=world:clock()
+    shared.crewCareer={
+        region=region, properties=rows, readOnly=readOnly,
+        career={name=world.state.name,day=day,time=time,balance=world.state.balance,
+            completed=world.state.completed,reputation=world.state.reputation},
+    }
+end
+
+function CrewCareer.init()
+    local path=GetString("game.levelpath"):lower():gsub("\\","/")
+    local id=GetString("game.levelid"):lower()
+    lots=Buildings.index()
+    local oak=path:match("2025%.xml$") and (id:find("3681291029",1,true)
+        or path:find("3681291029",1,true) or HasKey("mods.available.steam-3681291029"))
+    if oak and not next(lots) then
+        local surveyed=oakLots()
+        local count=0
+        for _ in pairs(surveyed) do count=count+1 end
+        if count>=10 then lots=surveyed end
+    end
+    if not next(lots) then return end
+    region=oak and "Oak Street" or "Demolition district"
+    ordered,byShape={},{}
+    for _,lot in pairs(lots) do
+        ordered[#ordered+1]=lot
+        lot.point=lot.point or lot.parts[1].position
+        for _,part in ipairs(lot.parts) do byShape[part.shape]=lot.id end
+    end
+    table.sort(ordered,function(a,b) return a.id<b.id end)
+    local state,status=Save.inspect(store,1)
+    readOnly=status=="corrupt"
+    world=LivingWorld.newWorld(state or Save.new("Thunder Buddies Crew"))
+    publish()
+end
+
+local function nearDesk(order,origin)
+    return order and order.desk and Buildings.distance(order.desk,origin)<=6
+end
+
+local function nearby(player)
+    if GetPlayerVehicle(player)~=0 or GetPlayerHealth(player)<=0 then return end
+    local origin=GetPlayerTransform(player).pos
+    local lot=Buildings.aim(lots,player,byShape)
+    if lot then return lot end
+    local nearest,range=nil,6
+    for id,order in pairs(world.state.buildings) do
+        if lots[id] and nearDesk(order,origin) then
+            local distance=Buildings.distance(order.desk,origin)
+            if distance<=range then nearest,range=lots[id],distance end
+        end
+    end
+    return nearest
+end
+
+function CrewCareer.tick(dt,players,accepted)
+    if not world then return end
+    world:advance(dt)
+    sampleTime=sampleTime+dt
+    saveTime=saveTime+dt
+    if sampleTime>=.35 then
+        sampleTime=0
+        for _,player in ipairs(players) do
+            local row=accepted[player] and nearby(player)
+            local id=row and row.id or ""
+            if not shared.crewProperty or shared.crewProperty[tostring(player)]~=id then
+                shared.crewProperty=shared.crewProperty or {}
+                shared.crewProperty[tostring(player)]=id
+            end
+        end
+        for _=1,#ordered do
+            local lot=ordered[cursor]
+            cursor=cursor%#ordered+1
+            local order=world.state.buildings[lot.id]
+            if order and order.stage==1 then
+                lot.progress=Buildings.progress(lot)
+                if Buildings.inspect(order,lot.progress) then
+                    world.changed=true
+                    save()
+                end
+                break
+            end
+        end
+        publish()
+    end
+    if saveTime>=20 then saveTime=0; save() end
+end
+
+function CrewCareer.order(player,action,id,scope)
+    if not world or type(id)~="string" or not lots[id] then return end
+    if GetPlayerVehicle(player)~=0 or GetPlayerHealth(player)<=0 then return end
+    local origin=GetPlayerTransform(player).pos
+    if action=="building-accept" and type(scope)=="number" and Buildings.scopes[scope] then
+        local lot=nearby(player)
+        if not lot or lot.id~=id then return "Walk up to the property first." end
+        if not Buildings.accept(world,lot,scope,origin) then
+            return "The crew already has a work order here, or the property is damaged."
+        end
+        save()
+        publish()
+        return "Work order signed for the crew."
+    end
+    if action=="building-claim" then
+        local order=world.state.buildings[id]
+        if not nearDesk(order,origin) then return "Return to the signing location to collect payment." end
+        local fee=Buildings.claim(world,id)
+        if not fee then return "Payment is unavailable or has already been collected." end
+        save()
+        publish()
+        return "Payment deposited in the crew wallet."
+    end
+end
+
+function CrewCareer.depart(player)
+    if shared.crewProperty then shared.crewProperty[tostring(player)]=nil end
+end
+
+function CrewCareer.finish()
+    save()
+end
+
+function CrewCareer.property(id)
+    local view=shared.crewCareer
+    if not view then return end
+    for _,row in ipairs(view.properties) do
+        if row.id==id then return row end
+    end
+end
+
+function CrewCareer.drawOrder(id,near,notice,send)
+    local row=CrewCareer.property(id)
+    if not row then return "close" end
+    local site={}
+    for key,value in pairs(row) do site[key]=value end
+    site.onsite=near==id or (row.desk and GetPlayerVehicle()==0
+        and Buildings.distance(row.desk,GetPlayerTransform().pos)<=6)
+    return UI.building({region=shared.crewCareer.region,career=shared.crewCareer.career,buildingDesk=site,message=notice},send)
+end
+
+function CrewCareer.drawHud(near)
+    if shared.crewCareer then UI.hud(shared.crewCareer,UiHeight()-176) end
+    local row=CrewCareer.property(near)
+    if row and GetPlayerInteractBody()==0 then UI.buildingPrompt(row) end
+end

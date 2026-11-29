@@ -1,0 +1,235 @@
+param(
+    [Parameter(Mandatory)] [string] $WorkshopRoot,
+    [string] $ModRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'),
+    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses')] [string[]] $Map,
+    [switch] $RefreshWorkshop
+)
+
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Tag-LivingWorldBuildings.ps1')
+$workshop = Get-Item -LiteralPath $WorkshopRoot
+$destination = Get-Item -LiteralPath $ModRoot
+$stageRoot = Join-Path $destination.Parent.FullName ('LivingWorld-city-install-' + [Guid]::NewGuid().ToString('N'))
+$cities = @(
+    @{ Id='2430961153'; Key='voxel'; Folder='thunder_buddies_voxel_plaza'; Name='Voxel Plaza'; Credit='o_O-r.'; Scene='level.xml' }
+    @{ Id='3003605335'; Key='downtown'; Folder='thunder_buddies_downtown'; Name='Downtown'; Credit='Headcrab (servakus97)'; Scene='holovna.xml' }
+    @{ Id='2414398387'; Key='fernway'; Folder='thunder_buddies_fernway_city'; Name='Fernway City'; Credit='Murdoc'; Scene='city.xml' }
+)
+$optional = @(
+    @{ Id='3309314451'; Key='oak'; Folder='thunder_buddies_living_oak_street'; Name='Oak Street'; Credit='Salad Fries'; Scene='2025.xml'; Preview='Script/menu-15.png' }
+    @{ Id='3520589716'; Key='houses'; Folder='thunder_buddies_living_houses'; Name='Semi-Realistic Destructible Houses'; Credit='Turtlemoose, with electrical assets and scripts by Salad Fries and garage doors by YuLun'; Preview='Script/menu main.png' }
+)
+$cities += @($optional | Where-Object {
+    $_.Name -in $Map -or (Test-Path -LiteralPath (Join-Path $workshop.FullName "$($_.Id)/info.txt"))
+})
+if ($Map) { $cities = @($cities | Where-Object { $_.Name -in $Map }) }
+
+function Get-Scene($Path) {
+    $xml = [System.Xml.XmlDocument]::new()
+    $xml.PreserveWhitespace = $true
+    $xml.Load($Path)
+    return $xml
+}
+
+function Add-ContractTag($Element, $Tag, $Position) {
+    if (-not $Element) { throw "Required original property component $Tag was not found." }
+    $tags = @($Element.GetAttribute('tags') -split '\s+' | Where-Object { $_ -and ($_ -split '=')[0] -ne $Tag })
+    $Element.SetAttribute('tags', (($tags + "$Tag=$Position") -join ' '))
+}
+
+function Remove-EntityTag($Element, $Tag) {
+    if (-not $Element) { return }
+    $tags = @($Element.GetAttribute('tags') -split '\s+' | Where-Object { $_ -and ($_ -split '=')[0] -ne $Tag })
+    if ($tags.Count) { $Element.SetAttribute('tags', ($tags -join ' ')) }
+    else { $Element.RemoveAttribute('tags') }
+}
+
+function Save-Scene($Xml, $Path) {
+    $Xml.Save($Path)
+    $null = Get-Scene $Path
+}
+
+$launcherRoot = Join-Path $PSScriptRoot 'launcher'
+. (Join-Path $launcherRoot 'Install-OakStreetLife.ps1')
+. (Join-Path $launcherRoot 'Install-LivingWorldPreviews.ps1')
+$logo = Join-Path $PSScriptRoot '../mod/gfx/thunder-buddies.png'
+if (!(Test-Path -LiteralPath $logo)) {
+    $logo = Join-Path $PSScriptRoot '../thunder_buddies_living_world/gfx/thunder-buddies.png'
+}
+
+function Install-Launcher($Folder, $City) {
+    Copy-Item -LiteralPath (Join-Path $launcherRoot 'living_world_launch.lua') -Destination $Folder -Force
+    Copy-Item -LiteralPath (Join-Path $launcherRoot 'living_world_shade.png') -Destination $Folder -Force
+    Copy-Item -LiteralPath (Join-Path $launcherRoot 'map-setup.lua') -Destination (Join-Path $Folder 'living_world_launcher_data.lua') -Force
+    Copy-Item -LiteralPath $logo -Destination (Join-Path $Folder 'living_world_studio.png') -Force
+    $scene = Get-Scene (Join-Path $launcherRoot 'main.xml')
+    $script = $scene.SelectSingleNode('/scene/script')
+    $script.SetAttribute('param0',"map=$($City.Key)")
+    $preview = Join-Path $Folder $(if ($City.Preview) { $City.Preview } else { 'preview.jpg' })
+    if (Test-Path -LiteralPath $preview -PathType Leaf) {
+        $bytes = [IO.File]::ReadAllBytes($preview)
+        $extension = if ($bytes.Length -gt 4 -and $bytes[0] -eq 137 -and $bytes[1] -eq 80) { 'png' } else { 'jpg' }
+        $asset = "living_world_map_preview.$extension"
+        Copy-Item -LiteralPath $preview -Destination (Join-Path $Folder $asset) -Force
+        $script.SetAttribute('param1',"preview=MOD/$asset")
+    }
+    Add-LivingWorldPreview $scene $Folder $City
+    Save-Scene $scene (Join-Path $Folder 'main.xml')
+}
+
+foreach ($city in $cities) {
+    $source = Join-Path $workshop.FullName $city.Id
+    if (-not (Test-Path -LiteralPath (Join-Path $source 'info.txt') -PathType Leaf)) {
+        throw "Steam Workshop item $($city.Id) is not installed under $($workshop.FullName)."
+    }
+}
+
+[void](New-Item -ItemType Directory -Path $stageRoot)
+foreach ($city in $cities) {
+    $source = Join-Path $workshop.FullName $city.Id
+    $installed = Join-Path $destination.FullName $city.Folder
+    $stage = Join-Path $stageRoot $city.Folder
+    $origin = if (!$RefreshWorkshop -and (Test-Path -LiteralPath $installed)) { $installed } else { $source }
+    [void](New-Item -ItemType Directory -Path $stage)
+    Get-ChildItem -LiteralPath $origin -Force | Where-Object Name -notin 'id.txt','living-world-preview' |
+        ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $stage -Recurse -Force }
+    $entry = Join-Path $stage 'main.xml'
+    if ($city.Scene) { $scene = Join-Path $stage $city.Scene }
+    if (-not (Test-Path -LiteralPath (Join-Path $stage 'living-world-city.txt'))) {
+        if ($city.Id -eq '2414398387') {
+            Move-Item -LiteralPath $entry -Destination $scene
+        } elseif (-not (Test-Path -LiteralPath (Join-Path $stage 'voxel-plaza-menu.xml'))) {
+            Move-Item -LiteralPath $entry -Destination (Join-Path $stage 'original-map-menu.xml')
+        }
+    } elseif ($city.Key -in 'oak','houses' -and -not (Test-Path -LiteralPath (Join-Path $stage 'original-map-menu.xml'))) {
+        Copy-Item -LiteralPath $entry -Destination (Join-Path $stage 'original-map-menu.xml')
+    }
+    switch ($city.Id) {
+        '2430961153' {
+            $xml = Get-Scene $scene
+            $legacy = $xml.SelectSingleNode('//script[@file="MOD/script/keymap.lua" or @file="MOD/living_world_map_settings.lua" or @file="MOD/script/living-world-keymap.lua"]')
+            if (-not $legacy) { throw 'Voxel Plaza original map controls could not be located.' }
+            $legacy.SetAttribute('file','MOD/script/living-world-keymap.lua')
+            $keymap = Join-Path $stage 'script/keymap.lua'
+            $adapter = Join-Path $stage 'script/living-world-keymap.lua'
+            & (Join-Path $PSScriptRoot 'local-voxel-plaza/Install-LegacyControls.ps1') -Source $keymap -Destination $adapter
+            $positions=@(2,5,8)
+            $towers=$xml.SelectNodes('/scene/group[@layer="buildFree"]/vox[@file="MOD/main/Building 2.vox"]')
+            if ($towers.Count -ne $positions.Count) { throw 'Expected exactly three Voxel Plaza towers.' }
+            for ($i=0; $i -lt $positions.Count; $i++) {
+                $doors = $towers[$i].SelectNodes('./voxbox[@size="14 32 1"]')
+                if ($doors.Count -lt 2) { throw 'Voxel Plaza entrance doors were not found.' }
+                Add-ContractTag $doors[0] 'lw_contract_target' $positions[$i]
+                Add-ContractTag $doors[1] 'lw_contract_target' $positions[$i]
+                Remove-EntityTag $towers[$i] 'lw_contract_protected'
+            }
+            $lots=Add-LivingWorldCityBuildings $xml 'v'
+            Add-LivingWorldVoxelInteriors $xml
+            Write-Host "Voxel Plaza has $lots building lots."
+            Save-Scene $xml $scene
+        }
+        '3003605335' {
+            # Downtown contains legacy attributes that Teardown accepts but a standard XML reader rejects.
+            $level = [IO.File]::ReadAllText($scene)
+            $depots=@(
+                @{ Point='-25.5 5.4 96.49998'; Position=1; File='living-world-loading-bay' }
+                @{ Point='130.0 0.4 -126.8'; Position=4; File='living-world-rail-yard' }
+                @{ Point='107.1 0.4 -43.6'; Position=7; File='living-world-service-warehouse' }
+            )
+            foreach ($depot in $depots) {
+                $point=[regex]::Escape($depot.Point)
+                $bayInstance = '(<instance\s+pos="' + $point + '"[^>]*file="MOD/prefabs/buildings/sklad/)(?:lw-lot-d[0-9a-f]{10}-)?(sklad1|' + $depot.File + ')(\.xml")'
+                if ([regex]::Matches($level,$bayInstance).Count -ne 1) { throw "Downtown depot $($depot.Position) was not found uniquely." }
+                $level=[regex]::Replace($level,$bayInstance,('${1}' + $depot.File + '${3}'))
+                $prefab = Join-Path $stage "prefabs/buildings/sklad/$($depot.File).xml"
+                $prefabSource = if (Test-Path -LiteralPath $prefab) { $prefab } else { Join-Path $stage 'prefabs/buildings/sklad/sklad1.xml' }
+                $bay = Get-Scene $prefabSource
+                Add-ContractTag ($bay.SelectSingleNode('//vox[@object="dverka_livo"]')) 'lw_contract_target' $depot.Position
+                Add-ContractTag ($bay.SelectSingleNode('//vox[@object="dverka_pravo"]')) 'lw_contract_target' $depot.Position
+                Remove-EntityTag ($bay.SelectSingleNode('//vox[@object="stina_garash"]')) 'lw_contract_protected'
+                Save-Scene $bay $prefab
+            }
+            $level=Add-LivingWorldDowntownBuildings $level $stage
+            [IO.File]::WriteAllText($scene,$level)
+            $litePath = Join-Path $stage 'holovnaLITE.xml'
+            $lite = [IO.File]::ReadAllText($litePath)
+            foreach ($depot in $depots) {
+                $point=[regex]::Escape($depot.Point)
+                $bayInstance = '(<instance\s+pos="' + $point + '"[^>]*file="MOD/prefabs/buildings/sklad/)(?:lw-lot-d[0-9a-f]{10}-)?(sklad1|' + $depot.File + ')(\.xml")'
+                if ([regex]::Matches($lite,$bayInstance).Count -ne 1) { throw "Downtown Lite depot $($depot.Position) was not found uniquely." }
+                $lite=[regex]::Replace($lite,$bayInstance,('${1}' + $depot.File + '${3}'))
+            }
+            $lite = Add-LivingWorldDowntownBuildings $lite $stage
+            $fullLots = @(Get-LivingWorldDowntownLotIds $level)
+            $liteLots = @(Get-LivingWorldDowntownLotIds $lite)
+            if (($fullLots -join ',') -ne ($liteLots -join ',')) { throw 'Downtown Full and Lite property placements differ.' }
+            [IO.File]::WriteAllText($litePath,$lite)
+        }
+        '2414398387' {
+            $xml = Get-Scene $scene
+            $positions=@(3,6,9)
+            $awnings=$xml.SelectNodes('//group[@name="stores"]/group/vox[@object="storeFront"]/vox[@object="awning"]')
+            if ($awnings.Count -ne $positions.Count) { throw 'Expected three Fernway storefront awnings.' }
+            for ($i=0; $i -lt $positions.Count; $i++) {
+                Add-ContractTag $awnings[$i] 'lw_contract_target' $positions[$i]
+                Remove-EntityTag $awnings[$i].ParentNode 'lw_contract_protected'
+            }
+            foreach ($roof in $xml.SelectNodes('//vox[@file="MOD/main/vox/building_tall_glass_top.vox" and @object="ball"]')) {
+                Remove-EntityTag $roof 'unbreakable'
+            }
+            $config = $xml.SelectSingleNode('//script[@file="MOD/main/script/mapConfig.lua"]')
+            if ($config) {
+                $config.SetAttribute('param1','debug:unbreakable_shapes=false')
+                $config.SetAttribute('param2','debug:godMode=false')
+            }
+            $lots=Add-LivingWorldCityBuildings $xml 'f'
+            Add-LivingWorldFernwayPresets $xml
+            Write-Host "Fernway City has $lots building lots."
+            Save-Scene $xml $scene
+        }
+        '3309314451' {
+            $xml = Get-Scene $scene
+            $lots = Add-LivingWorldOakStreetBuildings $xml
+            Add-LivingWorldOakStreetLife $xml $stage $launcherRoot
+            Save-Scene $xml $scene
+            Write-Host "Oak Street has $lots properties. Furnished houses and interior wiring default to on."
+        }
+        '3520589716' {
+            foreach ($variant in 'semistatic.xml','dynamic.xml') {
+                $variantPath = Join-Path $stage $variant
+                $xml = Get-Scene $variantPath
+                Add-LivingWorldDetailedHouses $xml
+                Save-Scene $xml $variantPath
+            }
+            Write-Host 'Semi-Realistic Destructible Houses has two properties in both physics modes.'
+        }
+    }
+    $options = Join-Path $stage 'options.lua'
+    if (Test-Path -LiteralPath $options) {
+        Move-Item -LiteralPath $options -Destination (Join-Path $stage 'original-map-options.lua')
+    }
+    Install-Launcher $stage $city
+    @"
+name = Thunder Buddies: Living World - $($city.Name)
+author = Thunder Buddies Studios
+description = Thunder Buddies single-player city edition. Open F6 for contracts, settings, and Survey Camera. Original map by $($city.Credit)
+tags = map
+"@ | Set-Content -LiteralPath (Join-Path $stage 'info.txt') -Encoding utf8
+    $city.Id | Set-Content -LiteralPath (Join-Path $stage 'living-world-city.txt') -Encoding utf8
+}
+
+foreach ($city in $cities) {
+    $installed = Join-Path $destination.FullName $city.Folder
+    $stage = Join-Path $stageRoot $city.Folder
+    $backup = Join-Path $stageRoot ($city.Folder + '.backup')
+    $replaced = Test-Path -LiteralPath $installed
+    if ($replaced) { Move-Item -LiteralPath $installed -Destination $backup }
+    try {
+        Move-Item -LiteralPath $stage -Destination $installed
+    } catch {
+        if ($replaced) { Move-Item -LiteralPath $backup -Destination $installed }
+        throw
+    }
+    Write-Output $installed
+}
+Write-Output "Backups and setup results are in $stageRoot"

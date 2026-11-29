@@ -1,5 +1,11 @@
 # Oak Street multiplayer verification
 
+## Demolition Crew v29 · November 29, 2026
+
+- In Teardown 2.2.0, the local game mode on Oak Street [MP] opened the site rules and Equipment Dispatch. K reopened Dispatch, and Crew career listed all 12 properties over two pages. The shared work-order panel opened for 28 Oak St. and required the player to be on site. The crew day, clock, and $500 starting balance appeared in both the ledger and field HUD.
+- The native test found an included module scope error. The corrected build initializes in Teardown without the repeated Lua error. A separate two-player Lua simulation passed quote acceptance, the clearance threshold, proximity, the single payout rule, and save reload.
+- A private Oak Street lobby exposed the subscribed Workshop build. The local v29 build was tested through Pause → Game Modes. Guest synchronization and a live two-player payout still need a Workshop deployment and a second player. [Teardown multiplayer FAQ](https://teardowngame.com/faq.html)
+
 ## Demolition Crew 28 · Mod pack v38
 
 The existing Steam Workshop item updated with Unlisted visibility. The subscribed script, metadata, hosting guide, and both previews matched the release files. On Teardown 2.2.0, Equipment Dispatch displayed **0 / 6 assigned** in a private Oak Street [MP] lobby configured for six and **0 / 12 assigned** in a second lobby configured for twelve. After loading the second worksite, requesting the Armored Dozer delivered it nearby and updated the counter to **1 / 12 assigned**. Each live test had one connected host.

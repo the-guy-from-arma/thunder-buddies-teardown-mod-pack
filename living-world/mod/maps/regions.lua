@@ -1,0 +1,106 @@
+local Regions = {}
+LivingWorld.Regions = Regions
+
+local adapters = {}
+
+local function isLocal(id,path,folder)
+    return id=="local-"..folder:gsub("_","-") or path:find("/"..folder.."/",1,true)~=nil
+end
+
+function Regions.register(id, adapter)
+    assert(not adapters[id], "Region already registered: " .. id)
+    adapter.id = id
+    adapters[id] = adapter
+end
+
+local function work(position, title, address, owner, worker, target, hint, base, style)
+    return {position=position,title=title,address=address,owner=owner,worker=worker,target=target,
+        hint=hint,base=base,style=style,
+        task="Remove "..target.."."}
+end
+
+function Regions.resolve(levelId, levelPath)
+    local id = (levelId or ""):lower()
+    local path = (levelPath or ""):lower():gsub("\\", "/")
+    for _,adapter in pairs(adapters) do
+        if adapter.matches(id,path) then
+            return adapter, adapter.entry and adapter.entry(path),
+                adapter.localFolder and isLocal(id,path,adapter.localFolder)
+        end
+    end
+end
+
+Regions.register("frustrum", {name="Frustrum", matches=function(id,path)
+    return id == "frustrum_sandbox" or path:match("/frustrum_sandbox%.bin$") ~= nil
+end})
+Regions.register("oakstreet", {
+    name="Oak Street",
+    localFolder="thunder_buddies_living_oak_street",
+    hint="Walk up to a house or the gas station for a demolition contract.",
+    matches=function(id,path)
+        if isLocal(id,path,"thunder_buddies_living_oak_street") then return path:match("/2025%.xml$")~=nil end
+        return (id:find("3309314451",1,true)~=nil or path:find("/3309314451/",1,true)~=nil)
+            and not path:match("/main%.xml$")
+    end
+})
+
+Regions.register("detailedhouses", {
+    name="Destructible Houses",
+    localFolder="thunder_buddies_living_houses",
+    hint="Walk up to a house to open a demolition contract.",
+    buildingLabels={"Property One","Gram's House"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_living_houses")
+            and (path:match("/semistatic%.xml$") or path:match("/dynamic%.xml$"))~=nil
+    end
+})
+
+Regions.register("downtown", {
+    name="Downtown",
+    localFolder="thunder_buddies_downtown",
+    hint="Check the freight sheds and service yards behind the streets.",
+    properties={
+        work(1,"Freight depot strip-out","Downtown freight depot","Elena Moroz","Malik Carter","the two loading doors","Look for the warehouse near the main courtyard.",1120,"direct"),
+        work(4,"Rail yard door removal","Downtown rail yard","Nadia Kovalenko","Owen Price","the old loading doors","Look along the outer industrial blocks.",980,"careful"),
+        work(7,"Service warehouse refit","Downtown service warehouse","Tomas Birch","Leah Grant","the workshop doors","Check the warehouse on the far side of the service district.",1350,"practical"),
+    },
+    matches=function(id,path)
+        return id:find("3003605335",1,true) ~= nil or path:find("/3003605335/",1,true) ~= nil
+            or (isLocal(id,path,"thunder_buddies_downtown") and
+                (path:match("/holovna%.xml$") or path:match("/holovnalite%.xml$"))~=nil)
+    end,
+    entry=function(path)
+        return path:match("/main%.xml$") and {x=-1.8, y=4.2, z=7.2, heading=180} or nil
+    end
+})
+
+Regions.register("voxelplaza", {
+    name="Voxel Plaza",
+    localFolder="thunder_buddies_voxel_plaza",
+    hint="Visit the apartment towers and look in their entrances and service courts.",
+    properties={
+        work(2,"Tower entrance strip-out","Voxel Plaza apartment tower","Dana Brooks","Kira James","the two marked entrance doors","Look inside the ground-floor entry by the taller blocks.",860,"careful"),
+        work(5,"West block access refit","Voxel Plaza west tower","Jonah Ortiz","Milo Grant","the two service doors","Check the apartment blocks on the west side.",1040,"direct"),
+        work(8,"Courtyard entrance refit","Voxel Plaza courtyard tower","Simone Bell","Reed Foster","the two entry doors","Search the apartment entrances along the far blocks.",970,"practical"),
+    },
+    matches=function(id,path)
+        return (id=="steam-2430961153" or path:find("/2430961153/",1,true) ~= nil
+            or isLocal(id,path,"thunder_buddies_voxel_plaza"))
+            and not path:match("/main%.xml$")
+    end
+})
+
+Regions.register("fernway", {
+    name="Fernway City",
+    localFolder="thunder_buddies_fernway_city",
+    hint="Walk the shopfronts around the market blocks and the cross streets.",
+    properties={
+        work(3,"Market awning removal","Fernway market storefront","Maya Chen","Rosa Ellis","the marked awning","Follow the street-level market shops.",760,"careful"),
+        work(6,"Corner shop canopy removal","Fernway corner shops","Inez Flores","Samir Haddad","the old canopy","Look for the shops on the next block past the market.",940,"practical"),
+        work(9,"East arcade awning removal","Fernway east arcade","Leon Mercer","Avery Stone","the marked awning","Follow the shopfronts to the end of the arcade.",810,"direct"),
+    },
+    matches=function(id,path)
+        return id=="steam-2414398387" or path:find("/2414398387/",1,true) ~= nil
+            or (isLocal(id,path,"thunder_buddies_fernway_city") and path:match("/city%.xml$")~=nil)
+    end
+})

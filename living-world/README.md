@@ -1,0 +1,90 @@
+# Thunder Buddies Living World
+
+Thunder Buddies Studios’ standalone single-player Teardown career. Meet property owners, negotiate work at existing properties, and earn payment by removing the agreed target.
+
+## Install and play
+
+1. Extract the Windows release and copy `thunder_buddies_living_world` into the Teardown `mods` folder under Documents. Source checkouts use the contents of `mod/` in the same folder.
+2. Install the maps through Steam Workshop. [Downtown](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335), [Voxel Plaza](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153), [Fernway City](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387), [Oak Street](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451).
+3. With Teardown closed, run the installer below from the extracted release or source checkout. Use the Workshop path for your own Steam library. Existing local editions are backed up beside the `mods` folder.
+
+```powershell
+./tools/Install-LivingWorldCities.ps1 -WorkshopRoot 'D:/SteamLibrary/steamapps/workshop/content/1167630'
+```
+
+4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. The installer adds Oak Street and Semi-Realistic Destructible Houses when their Workshop sources are present. Use `-Map 'Voxel Plaza','Oak Street'` to update just those editions.
+5. Press **F6** to open the Contractor Fieldbook, then choose or create a career. Open **Fleet** to dispatch excavators, bulldozers, and plows. Face a local and press **E** or your bound **Interact** action. The conversation adds them to **People** and records the work lead.
+
+The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Run the installer without `-Map` to update all supported editions in one pass. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
+
+| Local edition | Playable scenes | Walk-up properties |
+| --- | --- | ---: |
+| Downtown | `holovna.xml` and `holovnaLITE.xml` | 28 |
+| Voxel Plaza | `level.xml`, furnished and exterior variants | 23 |
+| Fernway City | `city.xml` | 35 |
+| Oak Street | `2025.xml` | 12 |
+| Semi-Realistic Destructible Houses | `semistatic.xml` and `dynamic.xml` | 2 |
+
+Each edition opens with a live aerial view and a compact site setup panel in the lower right. **Pause flyover** holds the camera while you configure the site. Select a weather, season, or layout field to see its presets. **Reset** restores the defaults, and **Enter worksite** loads your chosen setup at street level. [Semi-Realistic Destructible Houses Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716).
+
+| Map | Startup settings |
+| --- | --- |
+| Downtown | Full or Lite scene, plus seven original weather, light, and seasonal presets. Full and Lite share the same contracts. |
+| Voxel Plaza | Furnished or exterior layout, weather and light, street props, and underground cleanup. |
+| Fernway City | Full city or apartments, plus map default, clear day, clear night, rainy day, and rainy night. Apartment mode can hide some properties. |
+| Oak Street | Interior wiring, overhead utility wires, traffic lights, and season. The **Furnishings** tab sets each home and the gas station individually. Site setup opens over a live aerial preview. Use **Pause flyover** to hold the camera in place. The **Street life** tab sets whether traffic and pedestrians appear in the playable map. |
+| Semi-Realistic Destructible Houses | Lighter or fully dynamic physics, both individual houses, and the gas line. |
+
+## Work orders
+
+| City | Existing property | Work |
+| --- | --- | --- |
+| Downtown | Freight depot, rail yard, service warehouse | Remove marked loading and workshop doors |
+| Voxel Plaza | Apartment tower, west tower, courtyard tower | Strip out marked entrance and service doors |
+| Fernway City | Market storefront, corner shops, east arcade | Remove marked awnings and canopies |
+
+Each site has an owner and a crew member. The owner can offer work, negotiate a fee and sign the order. Opening offers vary with location, day and contractor reputation. After meeting someone, use **Work log → Track on foot** to mark the site. Remove at least 70% of the blue target to earn the signed fee once. Neighboring buildings can be demolished freely, with no collateral deductions. Existing saves keep their finances, reputation and ledger. Reloading a city resets physical damage.
+
+## Walk-up demolition contracts
+
+Registration follows separately modeled structures. Shared terrain meshes and background scenery have no walk-up contract.
+
+1. Load a career. Walk within about 6 metres of a registered building. When **Open property contract** appears, use the key or controller icon shown on the prompt. Face the building you want if two are close together. Doors, switches, and other native interactions can take focus while you are aiming at them.
+2. Pick **Partial demolition** (40%) or **Full demolition** (90%) and sign before demolishing. The panel shows what each scope pays.
+3. Demolish the signed building. Return to the marked signing spot, or the ground below it, reopen the panel and select **Collect payment**. A lot pays once per career, and damage to neighboring buildings does not count toward the target.
+
+Signed orders, signing locations, fees and payments persist in the career. Reloading the map restores the structures, so work on an unfinished order resumes from the restored building. A completed order remains payable. Reopen an existing 0.4.0-alpha contract at its building once to record its return location.
+
+## Interiors and wiring
+
+- **Voxel Plaza** shares the same career lots across furnished and exterior layouts. The original lighting controls remain in City settings.
+- **Oak Street** starts with furniture and in-wall wiring enabled. All 11 houses and the gas station have address-based work orders.
+- **Semi-Realistic Destructible Houses** uses the same two contracts in both physics modes. Its electrical scripts stay in the playable scenes.
+- **Downtown** supplies exterior buildings. **F6 → City settings** can adjust the environment during play. [Downtown Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335).
+
+## In the field
+
+- **F6** opens the Contractor Fieldbook with Work log, People, Fleet, Careers and City settings.
+- **E** opens nearby conversations. Choose a dialogue line or type a question about work, payment or progress. Replies are scripted locally. Crew work 06:00–18:00 on the career clock. Discovered contacts remain in the save.
+- The optional in-game robbery action pays $85 once per property and lowers contractor reputation by 15. It requires a second click. The alpha tracks the offence in the career save.
+- **Keyboard and mouse** use **F8** to enter or exit Survey Camera on foot. Use **WASD** to move, the mouse to look, **Space / Ctrl** for altitude, **middle mouse** to orbit and **Shift** to boost.
+- **Controller** users can hold **LT** and click the right stick or press **Y** to enter or exit Survey Camera on foot. The left stick moves, the right stick looks, **A / B** raise and lower, **LT** orbits and **RT** boosts. These are the default Xbox control labels.
+
+## Equipment and winter weather
+
+**F6 → Fleet** lists six excavators, two bulldozers and two plows. Request a machine from a clear road or lot. The fleet supports up to four deployed machines at once. Exit a machine before returning it. Fleet delivery uses the existing [Excavators MP](https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022), [Bulldozers](https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166) and [Plows](https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477) Workshop items or their installed local equivalents. The ZIP ships the career and installer.
+
+The catalog shows real-world reference photos and keyboard controls for each machine. [Photo credits and media licenses](mod/PHOTO-CREDITS.txt).
+
+**F6 → City settings → Winter storm** starts snowfall. Physical snow builds to 30 cm on nearby level roads and lots. This local area follows the player to keep the snow simulation bounded. Quit the storm by choosing another weather preset. **Clear snow** resets buildup. Lower a fleet plow’s blade and drive forward to clear accumulated snow. Weather, snow and dispatched machines reset when the map reloads.
+
+## City and storm controls
+
+- **F6 → City settings → City conditions** provides independent sky, time and fog in all three local cities. Choose **Extra clear** or set fog to **Off** for maximum visibility. Choose a time preset or type a time such as **21:30** and select **Set time**. **Reset to map** restores the loaded scene’s environment and color settings.
+- **Voxel Plaza → F6 → City settings → Original map controls** opens lighting, Weather FX, the 24-preset Sky archive, Tornado & tools, Demolition, and Cleanup & UFOs. Some actions depend on the loaded map options and entities. Each action reports its result below the controls.
+- **Voxel Plaza → F6 → City settings → Tornado controls** opens original tornado start and stop, size, structure damage, movement and player effects. **Legacy action keys** enables the map’s optional input bindings. F8 remains Survey Camera. Applying City conditions pauses the original effects.
+- Use the **Fieldbook** pause shortcut or press **F6**. In **City settings**, use **Weather events** or **Fire Overhaul** when those separate mods are active. **F10** also opens Dynamic Weather. It handles EF0–EF5 tornadoes, windstorms, thunderstorms, wildfires, hurricanes, durations and alerts. **Open wildfire settings** is available in the Fieldbook when the weather mod’s dispatch shortcut is enabled. [Thunder Buddies Dynamic Weather](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254).
+
+The Voxel Plaza installer creates the controls adapter from your installed original script. Its named cleanup controls use map entities. Two unlabeled deletion shortcuts from the old screen used fixed runtime handles and were omitted because those handles can point at unrelated entities after a reload.
+
+See [development status](DEVELOPMENT_STATUS.md) for in-game verification, [the roadmap](ROADMAP.md) for remaining systems, and [the license](LICENSE) for attribution terms.

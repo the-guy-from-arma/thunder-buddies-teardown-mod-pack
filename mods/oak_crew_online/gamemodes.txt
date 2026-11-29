@@ -1,4 +1,4 @@
 [Thunder Buddies Demolition Crew]
-description = "Town demolition on Frustrum or Oak Street [MP]. Accept site rules and press K for equipment. One machine per worker. Requires Thunder Buddies - Excavators MP (3847424022)."
+description = "Town demolition on Frustrum or Oak Street [MP]. Accept site rules and press K for equipment. Walk up to properties on modern Oak Street to sign work orders for the crew."
 path = crew.lua
 restart = false

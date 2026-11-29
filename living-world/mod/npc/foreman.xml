@@ -1,0 +1,13 @@
+<prefab version="2.0.0">
+    <body dynamic="false" tags="lw_foreman">
+        <voxbox tags="lw_left_leg" pos="-0.22 0 -0.16" size="2 7 3" material="plastic" color="0.12 0.20 0.29" />
+        <voxbox tags="lw_right_leg" pos="0.02 0 -0.16" size="2 7 3" material="plastic" color="0.12 0.20 0.29" />
+        <voxbox pos="-0.25 0.66 -0.15" size="5 6 3" material="plastic" color="0.93 0.45 0.11" tags="lw_talk" />
+        <voxbox pos="-0.25 0.82 -0.17" size="5 1 1" material="plastic" color="0.94 0.89 0.59" />
+        <voxbox pos="-0.25 0.82 0.13" size="5 1 1" material="plastic" color="0.94 0.89 0.59" />
+        <voxbox pos="-0.35 0.75 -0.10" size="1 5 2" material="plastic" color="0.22 0.25 0.27" />
+        <voxbox pos="0.25 0.75 -0.10" size="1 5 2" material="plastic" color="0.22 0.25 0.27" />
+        <voxbox pos="-0.15 1.24 -0.17" size="3 3 3" material="plastic" color="0.61 0.39 0.28" tags="lw_talk" />
+        <voxbox pos="-0.20 1.51 -0.22" size="4 2 4" material="plastic" color="1.00 0.79 0.16" tags="lw_talk" />
+    </body>
+</prefab>

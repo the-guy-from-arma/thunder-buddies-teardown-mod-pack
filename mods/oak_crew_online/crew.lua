@@ -1,4 +1,11 @@
 #version 2
+#include "living-world/world.lua"
+#include "living-world/building.lua"
+#include "living-world/slots.lua"
+#include "living-world/survey.lua"
+#include "living-world/career.lua"
+#include "crew-career.lua"
+local CrewCareer=LivingWorld.CrewCareer
 -- Thunder Buddies Demolition Crew global game mode.
 local machines={
  {name='PC-350-B',role='ROTATING CLAW',file='rotateclaw.xml',desc='Grip and pull apart walls and framing.',radius=5},
@@ -25,6 +32,7 @@ local pages={
 }
 local fleet={}; local unassigned={}; local cooldown={}; local tickTime=0; local publishTimer=0
 local menu='beta'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
+local property,careerPage= nil,1
 local accepted = {}
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
@@ -178,6 +186,7 @@ function server.init()
     refresh()
     for _,s in ipairs(FindShapes('',true)) do RemoveTag(s,'unbreakable') end
     for _,b in ipairs(FindBodies('',true)) do RemoveTag(b,'unbreakable') end
+    CrewCareer.init()
     DebugPrint('[Thunder Buddies] Demolition Crew initialized')
 end
 function server.acceptRules(p)
@@ -185,6 +194,11 @@ function server.acceptRules(p)
 end
 function server.modal(p,open)
     if playerExists(p) and type(open)=='boolean' then SetBool('level.oak.modal.'..p,open) end
+end
+function server.careerOrder(player,action,id,scope)
+    if not playerExists(player) or not accepted[player] then return end
+    local message=CrewCareer.order(player,action,id,scope)
+    if message then tell(player,message) end
 end
 function server.request(p,kind)
     if not playerExists(p) or type(kind)~='number' or kind%1~=0 or not machines[kind] then return end
@@ -285,6 +299,7 @@ function server.tick(dt)
     if toolTimer<=0 then toolTimer=.25 end
     local departed=GetRemovedPlayers()
     for _,p in ipairs(departed) do
+        CrewCareer.depart(p)
         SetBool('level.oak.modal.'..p,false)
         accepted[p]=nil
         cooldown[p]=nil
@@ -304,8 +319,10 @@ function server.tick(dt)
         end
     end
     if shared.limit~=GetMaxPlayers() or #departed>0 or publishTimer>1 then refresh(); publishTimer=0 end
+    CrewCareer.tick(dt,players,accepted)
 end
 function server.destroy()
+    CrewCareer.finish()
     for _,f in pairs(fleet) do deleteMachine(f) end
     for _,f in pairs(unassigned) do deleteMachine(f) end
     for _,p in ipairs(GetAllPlayers()) do
@@ -315,6 +332,7 @@ end
 function client.init()
     menu='beta'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
     SetBool(crewUIActive,true)
+    property,careerPage=nil,1
     voicePhase,voiceChangedAt,nextVoiceCheck=nil,nil,0
     local configuredKey=GetString('savegame.mod.steam-3620875552.open_chat')
     chatKey=configuredKey~='' and configuredKey or 't'
@@ -325,6 +343,14 @@ function client.message(s) notice=s; noticeTime=8 end
 local function setMenu(value)
     if not localAccepted and value~='proximity' and value~='voice' and value~='beta' then value='rules' end
     menu=value; confirm=false
+    if menu~='property' then property=nil end
+end
+local function openProperty(id)
+    if CrewCareer.property(id) then
+        setMenu('property')
+        property=id
+        noticeTime=0
+    end
 end
 function client.entered() setMenu(''); notice='Cab ready. Controls are shown at the lower left.'; noticeTime=6 end
 local function chatHasFocus(player,openingChat)
@@ -367,7 +393,11 @@ function client.tick(dt)
             setMenu(menu=='fleet' and '' or 'fleet')
         end
         if InputPressed('j',player) then setMenu(menu=='brief' and '' or 'brief') end
-        if menu~='' and InputPressed('esc',player) then setMenu('') end
+        if menu~='' and (InputPressed('esc',player) or InputPressed('menu_cancel',player)) then
+            setMenu(menu=='property' and 'career' or '')
+        elseif menu=='' and localAccepted and InputPressed('interact',player) and GetPlayerInteractBody()==0 then
+            openProperty(shared.crewProperty and shared.crewProperty[tostring(player)])
+        end
     end
     local paused=menu~='' or chatFocused
     if controlsPaused~=paused then
@@ -605,7 +635,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 28',16,warning,true)
+    text(left,y+32,'EARLY BETA  /  BUILD 29',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)
@@ -1002,17 +1032,70 @@ local function fleetPanel(w,h,own)
     if action(x+24,y+707,154,28,'Site declaration',steel,white,14) then setMenu('brief') end
     if action(x+185,y+707,100,28,'Site rules',steel,white,14) then setMenu('rules') end
     if action(x+292,y+707,110,28,'Beta notice',steel,white,14) then setMenu('beta') end
+    if shared.crewCareer and action(x+409,y+707,150,28,'Crew career',amber,white,14) then
+        setMenu('career')
+    end
     if IsPlayerHost(player) and GetBool(weatherFireMenuReady) and
-        action(x+409,y+707,150,28,'Wildfire settings',amber,white,14) then
+        action(x+566,y+707,150,28,'Wildfire settings',amber,white,14) then
         SetBool(weatherFireMenuRequest,true)
         setMenu('')
     end
     text(x+1068,y+714,'ESC  Close',14,muted)
 end
 
+local function careerPanel(w,h,near)
+    local view=shared.crewCareer
+    if not view then setMenu('fleet'); return end
+    UiMakeInteractive()
+    local x,y=(w-948)/2,(h-655)/2
+    rounded(x,y,948,655,8,charcoal)
+    rect(x,y,948,3,safety)
+    studioLogo(x+23,y+23,46)
+    text(x+82,y+21,'THUNDER BUDDIES STUDIOS',13,safety,true)
+    text(x+82,y+39,'Crew career',31,white,true)
+    if action(x+795,y+24,130,38,'Dispatch',steel,white,16) then setMenu('fleet'); return end
+    rect(x+24,y+87,900,1,divider)
+    text(x+25,y+103,view.region..'  /  Day '..view.career.day..'  ·  '..view.career.time,17,white,true)
+    local bank=tostring(view.career.balance):reverse():gsub('(%d%d%d)','%1,'):gsub(',$',''):reverse()
+    text(x+550,y+101,'Crew wallet  $'..bank,19,safety,true)
+    text(x+25,y+136,'Sign at a property, clear the agreed scope together, then collect at the signing spot.',16,muted)
+    text(x+25,y+172,'PROPERTY',13,muted,true)
+    text(x+448,y+172,'WORK ORDER',13,muted,true)
+    local perPage=8
+    local pages=math.max(1,math.ceil(#view.properties/perPage))
+    careerPage=math.min(careerPage,pages)
+    local stages={[0]='Available','In progress','Ready for payment','Paid'}
+    local start=(careerPage-1)*perPage
+    for i=1,perPage do
+        local row=view.properties[start+i]
+        if not row then break end
+        local top=y+195+(i-1)*49
+        rounded(x+24,top,900,43,3,steel)
+        text(x+38,top+10,row.label,18,white,true)
+        local state=stages[row.stage]
+        if row.stage==1 then state=state..'  ·  '..math.floor(row.progress*100+.5)..'%' end
+        text(x+448,top+12,state,16,row.stage>=2 and signal or white)
+        if action(x+746,top+5,165,33,near==row.id and 'Open contract' or 'View property',amber,white,15) then
+            openProperty(row.id)
+        end
+    end
+    if view.readOnly then text(x+25,y+602,'The host save could not be read. This session will not overwrite it.',15,safety) end
+    if careerPage>1 and action(x+747,y+600,36,29,'<',steel,white,16) then careerPage=careerPage-1 end
+    text(x+790,y+605,careerPage..' / '..pages,15,muted)
+    if careerPage<pages and action(x+884,y+600,36,29,'>',steel,white,16) then careerPage=careerPage+1 end
+end
+
 function client.draw()
     local player=GetLocalPlayer()
     local chatFocused=chatHasFocus(player)
+    local near=shared.crewProperty and shared.crewProperty[tostring(player)]
+    if menu=='property' then
+        local result=CrewCareer.drawOrder(property,near,noticeTime>0 and notice or '',function(action,id,scope)
+            ServerCall('server.careerOrder',player,action,id,scope)
+        end)
+        if result=='close' then setMenu('career') end
+        return
+    end
     -- World anchored overhead names, clipped to visible nearby players.
     if menu=='' then
         local camera=GetCameraTransform()
@@ -1038,7 +1121,10 @@ function client.draw()
     local own=shared.fleet and shared.fleet[tostring(player)]
     local vehicle=GetPlayerVehicle()
     if menu=='' then
-        if not chatFocused then worksiteHud(h,own,vehicle) end
+        if not chatFocused then
+            worksiteHud(h,own,vehicle)
+            if localAccepted and vehicle==0 then CrewCareer.drawHud(near) end
+        end
     elseif menu=='beta' then
         UiMakeInteractive()
         betaNotice(w,h)
@@ -1052,6 +1138,8 @@ function client.draw()
         UiMakeInteractive(); proximityPanel(w,h)
     elseif menu=='fleet' then
         UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.48); fleetPanel(w,h,own)
+    elseif menu=='career' then
+        rect(0,0,w,h,{0,0,0},.40); careerPanel(w,h,near)
     elseif menu=='keybinds' then
         UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.58); keybindPanel(w,h)
     else

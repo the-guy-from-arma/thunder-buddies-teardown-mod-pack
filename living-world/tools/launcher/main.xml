@@ -1,0 +1,3 @@
+<scene version="2.0.0">
+    <script file="MOD/living_world_launch.lua" />
+</scene>

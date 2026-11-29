@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v40
+
+- Added Living World 0.6.4-alpha and five live map launchers to the GitHub pack. The local installer uses the original Workshop subscriptions, and Fernway City and Downtown keep their original terrain generators in setup.
+- Demolition Crew 29 adds a shared career ledger and the Living World work-order UI to Oak Street [MP]. The host saves the company clock, wallet, reputation, and orders. Crew members can sign, demolish, and collect on the same contract.
+
 ## v39
 
 - Dynamic Weather 12 and Fire Overhaul move their pause shortcuts into Fieldbook > City settings on Living World career maps. Other maps still offer the shortcuts in the native pause menu, and F10 and the Fire Overhaul key binding still open the mods.

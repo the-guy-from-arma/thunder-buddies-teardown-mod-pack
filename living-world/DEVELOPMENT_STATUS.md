@@ -1,0 +1,129 @@
+## Living World 0.6.4-alpha
+
+Verified locally in Teardown 2.2.0 at 1920×1080.
+
+| Edition | Launch settings flyover |
+| --- | --- |
+| Oak Street | The orbit starts on the settings screen, with moving street traffic. A saved career displayed the day, clock and wallet during play after a restart. The pause buttons fit in the in-game menu. |
+| Downtown | The orbit shows the streets, courtyard and construction block. The preview includes the map's original terrain generator. |
+| Fernway City | The orbit clears the towers and shows the roads and sidewalks from above. After entering the worksite, the player walked along the solid sidewalk by Lot 35 and traffic drove on the street. |
+| Semi-Realistic Destructible Houses | The daylight preview shows both houses, the road and surrounding terrain. |
+| Voxel Plaza | The orbit starts on the settings screen. Pausing it exposes the Resume flyover button. |
+
+The local installers generate the previews from subscribed maps. The release contains the launcher, career scripts and installers.
+
+# Development status
+
+## 0.6.3-alpha
+
+- Verified the client HUD with a saved career, including a day rollover and a wallet change. Checked the keyboard and controller prompts before selecting a career and verified that the HUD stays off the site-setup screen. The local runtime and Lua suites passed. Restarted Oak Street at 1920 × 1080 and loaded the existing career live. The compact HUD showed the day, ticking clock, and $2,725 wallet.
+
+## 0.6.2-alpha
+
+- Reopened Oak Street in single-player at 1920 × 1080. The aerial camera started automatically behind Site setup. Opened Furnishings while it moved, paused the view, changed 15 Oak St. to Unfurnished, reset it, and resumed the flyover. Traffic and pedestrians were visible in the preview. Enter worksite loaded at street level.
+- After a fresh reload, Teardown's five built-in pause-bar buttons and Fieldbook all fit at 1920 × 1080 with full labels. Opened Fieldbook from the bar and verified that both Weather events and Fire Overhaul opened from City settings. F6 also returned to Fieldbook after closing Weather Control.
+- The installed Oak Street career scene retains 12 tagged properties. Its preview contains only the setup and street-life scripts. The original menu script is preserved for historical variants. The Lua, launcher, installer syntax, and Dynamic Weather regression checks passed.
+
+## 0.6.1-alpha
+
+- Verified the compact launcher at 1920 × 1080 in Oak Street, Semi-Realistic Destructible Houses, Fernway City, Downtown, and Voxel Plaza. Tested the twelve Oak Street furnishing controls for fit, toggled 15 Oak St., and opened the ten-option Voxel Plaza preset grid and returned with Back.
+- Verified the Oak Street flyover plays once per load, returns the player to the street automatically, and supports skipping with Space. Four pedestrians spawned, and the sedan and wagon passed in opposing directions during the in-game route check. Residents use short outdoor walking routes. Traffic stays on the main road and uses local obstacle checks.
+- Installed the same launcher assets on all five editions. A fresh Oak Street staging build verified scene tags and both local traffic prefabs. Lua and map-layer tests passed, including both Oak Street options enabled and each option enabled independently. Physical controller input and long-running traffic after major demolition remain unverified.
+
+## 0.6.0-alpha
+
+- Started all five local career editions in Teardown 2.2.0 at 1920 × 1080. The first pass checked the shared startup layout, studio mark, previews, map settings, reset, entry and native return to Mod Manager.
+- Fernway Full City loaded in rainy-night conditions with visible rain and wet streets. Downtown Lite loaded its winter scene with snowfall. Voxel Plaza's Reset restored Furnished, and the Night visit showed furnished rooms. The **E** prompt opened contracts at Fernway Lot 35, Downtown Lot 2, and Voxel Plaza Lot 9.
+- Destructible Houses loaded the fully dynamic scene with Property One and the gas line disabled. The existing test career showed one available property. The Lighter variant launched with both properties enabled and the work log counted two. Oak Street showed wiring enabled by default and all 12 furnishing controls. After changing 15 Oak St. to Unfurnished, the district loaded and the career work log still showed all 12 properties. F8 entered and exited Survey Camera with the sledgehammer restored. The revised Oak Street and Destructible Houses preview images were checked in the launcher.
+- Opened the final worksite briefing on all five maps, including the seven Downtown presets and ten Voxel Plaza presets. Both preset lists fit at 1920 × 1080. Oak Street's wiring and individual furnishing switches changed state, the season picker displayed Standard and Winter, Reset settings restored the furnishing default and Enter worksite loaded gameplay. The existing career loaded with 12 lots and all three equipment categories. A municipal plow was delivered in-world and returned. Extra clear and fog Off applied, and Reset to map restored Oak Street's lighting.
+- Entered Fernway City in Clear day from the redesigned picker. Pressed E at Lot 35 and opened the work order, loaded the existing career through Choose a career, then reopened the form and compared both offers, prices and required clearance. In Voxel Plaza, the saved Lot 09 work order showed its payout, inspection threshold, and the clearance progress display.
+- Automated launch-configuration and Lua checks passed. Installed Downtown Full and Lite scenes share all 28 lot IDs. Teardown reported no controller connected. The demolition and payment loop passed in the Lua suite and still needs a full in-game run. NPC conversations and every preset combination also remain unverified in the final UI.
+- Acacia Apartments, The Soviet Yard, Volia City, Depressing Office, and Cedar Crossing still require original map files before their settings can be adapted.
+
+## 0.5.1-alpha
+
+- The installer builds both Semi-Realistic Destructible Houses scenes with matching lot IDs. The original physics launcher and electrical scripts are preserved. The two lots tag structural groups and exclude the top-level terrain, vehicle, furniture, and electrical-system groups.
+- The automated map checks cover Downtown, Voxel Plaza, Fernway City, Oak Street, and both Destructible Houses scenes. The installed scenes contain 100 distinct properties. A single career save reloads work orders from Voxel Plaza, Oak Street, and Destructible Houses together.
+- The two Destructible Houses scenes each contain 1,112 tagged shapes for Property One and 1,425 for Gram's House. The launcher and the electrical bus script match the Workshop source hashes.
+- Live launch, native input, and equipment teardown and collection are pending for Destructible Houses. Acacia Apartments, The Soviet Yard, Volia City, Depressing Office and Cedar Crossing still require local source files for geometry inspection and adapter work. Valve's anonymous downloads failed for all five. The original Cedar Crossing Workshop ID also returned File Not Found from Valve's public metadata endpoint.
+
+## 0.5.0-alpha
+
+- Built the local Oak Street career edition from the installed Workshop copy. Checked 12 tagged properties, 11 in-wall wiring groups and the default wiring selection. The original map launcher XML and switch scripts match the source files by hash.
+- Checked that both Voxel Plaza building layers share all 23 lot IDs and keep the three door contracts. The launcher passes the selected building layer and optional Night layer to the level.
+- The property HUD uses the same input registry fields and interaction priority as Teardown's native HUD. The automated suite passed, including an Oak Street work order saved alongside an existing Voxel Plaza contract. A fresh map launch and physical controller check for this build remain open.
+
+## 0.4.1-alpha
+
+- Reloaded Voxel Plaza with the clean build after removing a temporary local fixture. The Lot 9 prompt appeared at spawn while looking through the open doorway.
+- Opened the photo-led property screen, used **Choose a career**, and reopened the previously signed Lot 9 partial demolition. Teardown showed the saved $5,480 payout, 40% clearance target, and current progress. Checked the layout at 1920 × 1080.
+- Automated checks cover direct aim taking precedence, proximity when a foreground prop blocks aim, height filtering, and a saved signing location reachable at ground level after reload. Hardware controller and full native collection checks remain open.
+- The visual references were the [Gran Turismo 7 event details screen](https://www.gran-turismo.com/gb/gt7/manual/worldcircuit/02) for reward hierarchy, [Construction Simulator](https://www.construction-simulator.com/en/faq-cs2022.php) for scope selection, [RoadCraft’s mission previews](https://community.focus-entmt.com/focus-entertainment/roadcraft/blogs/159-roadcraft-demo-launches-february-24-for-steam-next-fest) for worksite imagery, and [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/provide-high-contrast-between-text-ui-and-background/) for readable text and progress indicators.
+
+### Downtown and Fernway City playtest
+
+- Both local editions loaded the same test career with its $2,725 balance. The Work log counted 28 Downtown properties and 35 Fernway City properties. The walk-up panels at Downtown Lot 2 and Fernway City Lot 35 displayed the partial and full scope offers.
+- In Downtown, **F6 → City settings** applied Extra Clear, Noon, Night, the custom time 21:30, and the Heavy and Off fog settings. Winter storm reached 10 cm peak depth over 27 m² during the check. Resetting the map and clearing snow restored the map settings and zero accumulation.
+- Fernway City applied Extra Clear, Noon, Night, the custom time 22:15, and the Heavy and Off fog settings. The same storm reached 10 cm peak depth over 90 m² before reset and clearing. The Fleet catalog and plow details opened during the storm. F8 entered and exited Survey Camera on both cities.
+- **F10 → Sky & Time** applied Rain in Downtown and Overcast, Dusk and Fog Off in Fernway City. Fernway City started a light thunderstorm, showed its warning and countdown, and returned to the pre-event environment when ended. The tornado category selector and Fire Settings opened on both maps.
+- F6 and F10 keep separate settings selections. In Fernway City, F6 switched the scene to Night while F10 still labeled its own prior Overcast, 18:30 and Fog Off preset as live. With Fire Overhaul active, Dynamic Weather reported that its native fire limits were suspended. Tornado damage, wildfire spread, and contract payout were outside this playtest.
+
+## 0.4.0-alpha
+
+- Reloaded local Voxel Plaza in Teardown. F6 opened the Fieldbook, the existing test career loaded, and F8 entered and exited Survey Camera with the sledgehammer available afterward.
+- Verified 28 generated Downtown building prefabs, 23 Voxel Plaza lot IDs and 35 Fernway City lot IDs in the installed scenes.
+- The Lua fixtures exercise the controller chords and camera axes, a nearby building and doorway, target-only damage and collapse, payout collection, and duplicate-payment prevention after save reload. A physical controller pass and a full in-game building demolition and collection remain open.
+
+## 0.3.1-alpha
+
+- Loaded the updated Fieldbook in single-player Voxel Plaza. The new navigation and Fleet thumbnails rendered, and the PC-350-B and Municipal Plow profiles displayed their full-size reference photos and controls.
+- In the same session, the original tornado started and stopped via the new shortcut. The large-tornado toggle reported success. F10 opened Dynamic Weather with EF0–EF5 and event durations available.
+- The local install contains ten credited Fleet photos. Source and installed files were compared by hash.
+- The Voxel Plaza adapter was generated from the installed original script. Local checks found a backing branch or bridge command for all 78 menu actions. A Lua fixture exercised lazy initialization, building and street lighting, sequential wind levels, cinematic state, and pausing.
+- Lua tests cover discovery and save migration, bargaining, target-only completion, one-time payment, fog-off behavior, custom time, reset, and capped snowfall. The three city scenes have all nine contract IDs and no obsolete protection tags.
+- On the preceding local 0.3.0-alpha build, Fernway showed active snowfall and reached 30 cm peak accumulation with 279 m² covered. Compact excavator dispatch and return were checked there. A player-driven blade clearing pass remains unverified.
+
+## 0.2.0-alpha verified in Teardown 2.2.0
+
+- All three local Thunder Buddies city editions appeared in Mod Manager, launched into their playable scenes, and loaded the same test career. **Visit property** placed the player near the named property owner in each city.
+- In Voxel Plaza, **B** stopped opening the old overlay. **F6** opened the new settings and Dispatch, the new Night and Heavy fog settings visibly took effect, and exiting **F8** restored the previous view with the sledgehammer equipped.
+- The Voxel Plaza owner answered a typed question with the $900 work-order fee. Accepting the work order enabled both meters and the in-field outlines on existing map geometry.
+- Downtown’s robbery confirmation added $85, reduced reputation by 15, and hid the one-time action. Fernway loaded the resulting test balance and reputation.
+- In Fernway, **Wait for the 07:00 shift** advanced the career clock and brought Malik on duty. The Contacts panel showed separate conversations for Maya Chen and Malik and updated Malik’s route status.
+- Automated property tests covered payment, failure for protected damage, robbery, save persistence, and both dialogue roles. A full destructive work-order payout remains to be checked live on the new city contracts.
+
+## Historical alpha verification
+
+## Verified in Teardown 2.2.0
+
+- The independent local mod loads with the existing installed mod collection.
+- Downtown's Workshop lobby recognizes Living World. F6 opens the guide, the guide takes the player to the Default door, and E loads the street scene.
+- F6 in the street scene opens career management. A test operator created in slot 3 received the $500 starting balance. The deployment check rejected the obstructed starting courtyard.
+- Voxel Plaza's Default v1.0 scene launched with building physics enabled. The career created in Downtown reloaded with its balance and clock in Voxel Plaza after a full Teardown restart.
+- The Downtown dispatch button placed the operator at an open-air city worksite with the garage and protected shed in view. The built-in excavator was delivered and charged $120. The cab and individual controls were outside this verification.
+- In Voxel Plaza the garage, protected shed, and optional excavator spawned. An engine-side fixture applied native voxel damage. The report recorded 81% garage removal, 0% shed damage, and one $2,500 payout. Downtown loaded the resulting $2,880 balance and reputation after the switch.
+
+## Three-city build
+
+- Fernway City launched from Steam Workshop. F6 loaded the existing career. Dispatch placed the garage and shed, and the excavator delivery charged $120.
+- The separate local Voxel Plaza edition launched directly into the city. F6 loaded the same slot and the $2,640 balance from Fernway. Dispatch moved the player to the worksite and spawned both buildings. The compact HUD and both contract meters reflected the active site.
+- The F6 interface uses the Thunder Buddies Studios logo on both the career panel and field HUD. The local map retains the original Voxel Plaza credit.
+
+## Physical foreman prototype
+
+- In the local Voxel Plaza edition, dispatch spawned Malik Carter at the staging area. The native **E** prompt opened his panel. **Request a site inspection** sent him to the garage, where he was visibly present when the panel reported arrival. He also returned to staging on patrol.
+- The live test covered Voxel Plaza. Shift boundaries, clearance and ground rejection, range checks, and the return are also exercised by the Lua test.
+
+## Automated checks
+
+- `tests/foundation.lua` covers the career clock, state transitions, the one-time payout, slot isolation, backup recovery, corrupt data, and schema migration.
+- `tests/foreman.lua` covers shift boundaries, ground and obstacle checks, arrival, return, and interaction distance.
+- `tests/property.lua` covers discovery, the property ledger, negotiated payment, robbery, persistence, typed dialogue, and city conditions.
+- The runtime Lua is syntax checked independently of engine behavior.
+- The GitHub Actions run returned `startup_failure` before starting any jobs. Lua and XML validation and the release packaging were run locally.
+
+## Current work
+
+The crews have two-point patrols and a scripted inspection command. Natural conversation through the AI Bridge, emergency careers, and aviation remain on the roadmap. Map geometry, vehicles, and voxel damage are session-local in this alpha.
+
+The private GitHub `main` branch receives validated increments. [Baseline and original repository fingerprint](BASELINE.md).

@@ -28,6 +28,16 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
    Occupied machines cannot be returned. Disconnected players' vehicles retire when empty.
 9. Share the current lobby invite code with a second Teardown player to verify joining, delivery, and independent controls.
 
+CREW CAREER (DEMOLITION CREW 29)
+1. Load the modern Oak Street [MP] layout and accept the crew rules.
+2. Press K and select Crew career to see the property ledger and team wallet.
+3. Walk to the chosen building and use the displayed Interact control. Sign a partial
+   (40% clearance) or full (90% clearance) demolition work order before starting.
+4. Work together to reach the clearance target. Return to the signing location when
+   the work order shows Ready for payment. One worker collects once for the team.
+5. The host's career save retains the team balance and signed or paid contracts.
+   Teardown reloads the physical map between sessions. Frustrum is freeform.
+
 PROXIMITY COMMS
 1. Press Enter for text. Text chat runs in Teardown and requires no companion app.
 2. For live voice, install a companion on every PC that wants to speak or listen.
