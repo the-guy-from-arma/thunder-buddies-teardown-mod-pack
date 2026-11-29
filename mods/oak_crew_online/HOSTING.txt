@@ -23,7 +23,8 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
    Crew controls pause while either supported chat mod owns the player's input.
    Rules acceptance and an assigned machine are required before hand tools are enabled.
    Other workers have overhead name tags when visible within 65 m.
-8. The fleet allows one assigned machine per connected player. Return equipment through K.
+8. The fleet capacity follows Number of Players in the lobby setup. A 12-player lobby starts with
+   12 slots, and a 6-player lobby starts with 6. Each worker can hold one machine. Return it through K.
    Occupied machines cannot be returned. Disconnected players' vehicles retire when empty.
 9. Share the current lobby invite code with a second Teardown player to verify joining, delivery, and independent controls.
 

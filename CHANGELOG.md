@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v38
+
+- Demolition Crew 28 uses the lobby's configured player limit for Dispatch and server-side vehicle requests. A 12-player lobby has 12 fleet slots and a 6-player lobby has 6, including when only the host is connected. Each worker can hold one machine.
+
 ## v37
 
 - Dynamic Weather 11 adds a host-only **Sky & Time** page in F10 with eight weather choices, dawn through night presets, a custom 24-hour time, and independent atmospheric fog controls.

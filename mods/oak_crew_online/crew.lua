@@ -75,7 +75,7 @@ local function fleetCount()
     return count
 end
 local function refresh()
-    shared.fleet={}; shared.count=fleetCount(); shared.limit=#GetAllPlayers()
+    shared.fleet={}; shared.count=fleetCount(); shared.limit=GetMaxPlayers()
     for p,f in pairs(fleet) do if valid(f.vehicle) then
         local machine=machines[f.kind]
         local item={vehicle=f.vehicle,name=machine.name,kind=f.kind,
@@ -192,7 +192,7 @@ function server.request(p,kind)
     if tickTime<(cooldown[p] or 0) then tell(p,'Dispatch is processing your request. Try again shortly.'); return end
     cooldown[p]=tickTime+3
     if fleet[p] and valid(fleet[p].vehicle) then tell(p,'Return your current machine before requesting another.'); return end
-    if fleetCount()>=#GetAllPlayers() then tell(p,'All active fleet slots are assigned. Try again when a slot opens.'); return end
+    if fleetCount()>=GetMaxPlayers() then tell(p,'All fleet slots are assigned. Try again when a slot opens.'); return end
     if GetPlayerVehicle(p)~=0 then tell(p,'Exit your vehicle before requesting equipment.'); return end
     local tr=GetPlayerTransform(p)
     local view=GetPlayerCameraTransform(p)
@@ -283,7 +283,8 @@ function server.tick(dt)
         if GetPlayerVehicle(p)==0 and accepted[p] and fleet[p] and GetPlayerTool(p)~='sledge' then SetPlayerTool('sledge',p) end
     end
     if toolTimer<=0 then toolTimer=.25 end
-    for _,p in ipairs(GetRemovedPlayers()) do
+    local departed=GetRemovedPlayers()
+    for _,p in ipairs(departed) do
         SetBool('level.oak.modal.'..p,false)
         accepted[p]=nil
         cooldown[p]=nil
@@ -302,7 +303,7 @@ function server.tick(dt)
             unassigned[vehicle]=nil
         end
     end
-    if shared.limit~=#players or publishTimer>1 then refresh(); publishTimer=0 end
+    if shared.limit~=GetMaxPlayers() or #departed>0 or publishTimer>1 then refresh(); publishTimer=0 end
 end
 function server.destroy()
     for _,f in pairs(fleet) do deleteMachine(f) end
@@ -604,7 +605,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 27',16,warning,true)
+    text(left,y+32,'EARLY BETA  /  BUILD 28',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)
@@ -896,7 +897,7 @@ end
 local function fleetPanel(w,h,own)
     local x,y=(w-1168)/2,(h-746)/2
     local count=shared.count or 0
-    local limit=shared.limit or 1
+    local limit=shared.limit or GetMaxPlayers()
     rounded(x+4,y+8,1168,746,9,{0,0,0},.6)
     rounded(x,y,1168,746,9,charcoal)
 
@@ -1065,7 +1066,7 @@ function client.draw()
         if button(x+28,y+100,145,36,'Briefing',menu=='brief') then setMenu('brief') end
         if button(x+185,y+100,145,36,'Machinery',menu=='fleet') then setMenu('fleet') end
         if button(x+342,y+100,145,36,'Rules',menu=='rules') then setMenu('rules') end
-        text(x+570,y+110,'Fleet '..(shared.count or 0)..' / '..(shared.limit or 1),17,muted)
+        text(x+570,y+110,'Fleet '..(shared.count or 0)..' / '..(shared.limit or GetMaxPlayers()),17,muted)
         rect(x+28,y+151,704,1,{.32,.34,.32})
         local ink={.13,.15,.17}
         local faint={.36,.35,.31}
