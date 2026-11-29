@@ -1,7 +1,7 @@
 name = Thunder Buddies - Admin Tools
 author = Thunder Buddies Studios
 description = Separate host admin overlay. F4 requests host assistance with a five-second blue location marker and 15-second cooldown; host can go to latest requester. Compact supervisor HUD. Host-only Government Orders composer: editable property/activity, six presets, on-screen broadcasts to all workers, F6 dismissal and recent order history. F8 Game Master free camera: WASD movement, hold RMB to look, Q/E down/up, wheel speed, Shift fast, Ctrl precise, R reset. Hold MMB or Alt+RMB for gimbal orbit; wheel changes orbit distance; Z/C rolls. Controller camera settings and current/previous player roster with host kick controls. F9 admin panel, F7 release escort. Flight, god mode, freeze, escorted movement, teleport and property surveys. Admin UI, shortcuts and privileged controls are host-only. Native host menu for kick/ban where available.
-version = 13
+version = 14
 tags = Gameplay
 preview = admin-preview.png
 

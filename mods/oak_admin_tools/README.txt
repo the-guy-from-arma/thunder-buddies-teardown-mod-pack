@@ -2,12 +2,12 @@ THUNDER BUDDIES - ADMIN TOOLS
 Separate global version 2 mod, compatible with a running crew game mode.
 
 F8 toggles the Game Master free camera; F9 opens the panel.
-The host's Site Supervisor HUD shows the active view and lists each action in its
-own row, with a description on the left and a shortcut key on the right. It shows
-the default controller chords when the controller is in use. F7 lights up during
-an escort. Camera controls and incoming five-second assistance requests appear in
-separate cards below the shortcuts. The HUD clears while Oak Street's property
-setup or a Demolition Crew panel is open.
+The host's Site Supervisor strip shows the active view and shortcuts in two lines.
+It displays the default controller chords when the controller is in use. F7
+lights up during an escort. The F9 panel contains the detailed admin controls.
+Camera controls and incoming five-second assistance requests appear in separate
+cards below the strip as needed. The HUD clears while Oak Street's property setup
+or a Demolition Crew panel is open.
 Camera starts above/behind the character, angled down at the town.
 WASD moves relative to the camera. Hold RMB to look; Q/E lower/raise.
 Mouse wheel adjusts speed (2-120 m/s); Shift triples speed, Ctrl uses precise speed.

@@ -1,5 +1,9 @@
 # Oak Street multiplayer verification
 
+## Admin Tools 14 · Mod pack v36
+
+The Unlisted Workshop download matched the release files. In a private Oak Street session on Teardown 2.2.0 at 1920 × 1080, the two-line 324 × 68 strip showed all three keyboard shortcuts with clear spacing. The property setup and Crew briefing stayed clear. F4 and F8 displayed the assistance countdown and camera guide in separate cards. F9 opened and closed the detailed Admin panel, and the host returned to Field with the sledgehammer equipped. The 1280 × 720 layout and controller labels were checked in simulation.
+
 ## Admin Tools 13 and Demolition Crew 27 · Mod pack v35
 
 Both Workshop updates completed with Unlisted visibility. The downloaded Admin Tools files and the Demolition Crew scripts, metadata, and previews matched the release files. The host-only Oak Street test ran on Teardown 2.2.0 at 1920 × 1080. The Supervisor HUD stayed hidden while the host chose the property options.

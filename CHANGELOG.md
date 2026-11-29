@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v36
+
+- Admin Tools 14 reduces the host's Site Supervisor HUD from 392 × 236 to 324 × 68. The active view and shortcuts fit on two lines. The camera guide and assistance card also take up less space.
+
 ## v35
 
 - Admin Tools 13 gives each Site Supervisor shortcut its own row with a description and a centered keycap. The host can tell whether an escort is active at a glance. The camera guide and assistance countdown use separate cards with aligned text. The HUD hides on Oak Street's property setup screen.

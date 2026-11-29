@@ -521,8 +521,8 @@ local function sensitive(action)
     else confirmAction=action..':'..tostring(selected); confirmUntil=GetTime()+4; client.notice('Click again within four seconds to confirm '..action..'.') end
 end
 
-local supervisorWidth,supervisorHeight = 392,236
-local helpCardHeight,cameraCardHeight,cardGap = 62,142,10
+local supervisorWidth,supervisorHeight = 324,68
+local helpCardHeight,cameraCardHeight,cardGap = 55,106,8
 local ink,edge,tile = {.047,.065,.085},{.18,.24,.31},{.084,.113,.147}
 local blue,amber = {.39,.74,1},{1,.70,.32}
 local keyFill,keyEdge = {.12,.18,.24},{.28,.36,.44}
@@ -543,16 +543,11 @@ local function supervisorPanel(x,y,w,h)
     rounded(x+1,y+1,w-2,h-2,ink,.98)
 end
 
-local function shortcut(x,y,keyLabel,label,detail,highlight,inactive)
-    local rowWidth=supervisorWidth-24
-    local keyX=x+rowWidth-12-76
-    rounded(x,y,rowWidth,48,tile)
-    if highlight then box(x+1,y+8,2,32,highlight) end
-    txt(x+14,y+14,label,18,highlight or (inactive and muted or white),'bold.ttf','left middle')
-    txt(x+14,y+34,detail,15,muted,nil,'left middle')
-    rounded(keyX,y+9,76,30,highlight or (inactive and edge or keyEdge))
-    rounded(keyX+1,y+10,74,28,inactive and tile or keyFill)
-    txt(keyX+38,y+24,keyLabel,16,inactive and muted or white,'bold.ttf','center middle')
+local function shortcut(x,y,keyLabel,label,keyWidth,highlight,inactive)
+    rounded(x,y-10,keyWidth,20,highlight or (inactive and edge or keyEdge))
+    rounded(x+1,y-9,keyWidth-2,18,inactive and tile or keyFill)
+    txt(x+keyWidth/2,y,keyLabel,13,inactive and muted or white,'bold.ttf','center middle')
+    txt(x+keyWidth+6,y,label,14,highlight or (inactive and muted or white),nil,'left middle')
 end
 
 local function drawSupervisor(width,remaining)
@@ -561,52 +556,49 @@ local function drawSupervisor(width,remaining)
     local state=orbitPoint and 'ORBIT' or overview and 'CAMERA' or 'FIELD'
     local color=orbitPoint and amber or blue
     supervisorPanel(x,y,supervisorWidth,supervisorHeight)
-    box(x+16,y+1,54,2,color)
-    rounded(x+14,y+13,43,43,tile)
-    studioMark(x+15,y+14,41)
-    txt(x+69,y+34,'Site Supervisor',24,white,'bold.ttf','left middle')
-    rounded(x+282,y+21,96,27,keyFill)
-    box(x+293,y+31,7,7,color)
-    txt(x+310,y+34,state,14,color,'bold.ttf','left middle')
-    box(x+12,y+63,supervisorWidth-24,1,edge)
-    shortcut(x+12,y+72,pad and 'LT + R3' or 'F8',overview and 'Exit Game Master' or 'Game Master camera',
-        overview and 'Return to your character' or 'Survey the worksite from above',overview and color or nil)
-    shortcut(x+12,y+124,pad and 'LT + Y' or 'F9','Admin panel','Manage players and issue orders')
-    shortcut(x+12,y+176,'F7','Release escort',escortActive and 'Let the escorted player move' or 'No active escort',
-        escortActive and amber or nil,not escortActive)
+    box(x+11,y+1,39,2,color)
+    studioMark(x+11,y+7,23)
+    txt(x+42,y+19,'Site Supervisor',18,white,'bold.ttf','left middle')
+    rounded(x+234,y+8,78,22,keyFill)
+    txt(x+273,y+19,state,13,color,'bold.ttf','center middle')
+    box(x+11,y+35,supervisorWidth-22,1,edge)
+    local keyWidth=pad and 49 or 28
+    shortcut(x+11,y+51,pad and 'LT + R3' or 'F8',overview and 'Exit' or 'Camera',keyWidth,overview and color or nil)
+    shortcut(x+116,y+51,pad and 'LT + Y' or 'F9','Admin',keyWidth)
+    shortcut(x+221,y+51,'F7','Release',28,escortActive and amber or nil,not escortActive)
 
     y=y+supervisorHeight+cardGap
     if remaining>0 then
         supervisorPanel(x,y,supervisorWidth,helpCardHeight)
         box(x+1,y+10,3,40,blue)
-        txt(x+15,y+18,'Assistance requested',18,blue,'bold.ttf','left middle')
-        txt(x+supervisorWidth-15,y+18,math.ceil(remaining)..'s',15,blue,'bold.ttf','right middle')
-        UiPush(); UiTranslate(x+15,y+29); UiClipRect(supervisorWidth-30,22); UiTextDisableWildcards(true)
-        txt(0,11,helpName,16,nil,nil,'left middle'); UiPop()
-        box(x+15,y+54,(supervisorWidth-30)*math.min(1,remaining/5),2,blue)
+        txt(x+12,y+15,'Assistance requested',16,blue,'bold.ttf','left middle')
+        txt(x+supervisorWidth-12,y+15,math.ceil(remaining)..'s',14,blue,'bold.ttf','right middle')
+        UiPush(); UiTranslate(x+12,y+24); UiClipRect(supervisorWidth-24,22); UiTextDisableWildcards(true)
+        txt(0,10,helpName,15,nil,nil,'left middle'); UiPop()
+        box(x+12,y+48,(supervisorWidth-24)*math.min(1,remaining/5),2,blue)
         y=y+helpCardHeight+cardGap
     end
 
     if not overview then return end
     supervisorPanel(x,y,supervisorWidth,cameraCardHeight)
-    txt(x+15,y+22,'Camera controls',18,white,'bold.ttf','left middle')
+    txt(x+12,y+17,'Camera controls',16,white,'bold.ttf','left middle')
     local metric=orbitPoint and ('Orbit distance  %d m'):format(math.floor(orbitDistance))
         or ('Speed  %d m/s'):format(math.floor(cameraSpeed))
-    txt(x+supervisorWidth-15,y+22,metric,15,color,'bold.ttf','right middle')
-    box(x+15,y+41,supervisorWidth-30,1,edge)
+    txt(x+supervisorWidth-12,y+17,metric,14,color,'bold.ttf','right middle')
+    box(x+12,y+31,supervisorWidth-24,1,edge)
     if pad then
-        txt(x+15,y+56,'LS move  /  RS look',15,nil,nil,'left middle')
-        txt(x+215,y+56,'A / B up / down',15,nil,nil,'left middle')
-        txt(x+15,y+79,'LT orbit  /  RT boost',15,nil,nil,'left middle')
-        txt(x+215,y+79,'LT + LB / RB roll',15,nil,nil,'left middle')
-        txt(x+15,y+115,orbitPoint and 'D-pad L / R set distance  /  X reset' or 'D-pad L / R set speed  /  X reset',15,muted,nil,'left middle')
+        txt(x+12,y+46,'LS move  /  RS look',14,nil,nil,'left middle')
+        txt(x+182,y+46,'A / B up / down',14,nil,nil,'left middle')
+        txt(x+12,y+66,'LT orbit  /  RT boost',14,nil,nil,'left middle')
+        txt(x+182,y+66,'LT + LB / RB roll',14,nil,nil,'left middle')
+        txt(x+12,y+88,orbitPoint and 'D-pad L / R set distance  /  X reset' or 'D-pad L / R set speed  /  X reset',14,muted,nil,'left middle')
     else
-        txt(x+15,y+56,'WASD move  /  RMB look',15,nil,nil,'left middle')
-        txt(x+215,y+56,'Q / E down / up',15,nil,nil,'left middle')
-        txt(x+15,y+79,'MMB or Alt + RMB orbit',15,nil,nil,'left middle')
-        txt(x+215,y+79,'Z / C roll  /  R reset',15,nil,nil,'left middle')
-        txt(x+15,y+115,orbitPoint and 'Wheel set distance  /  Shift boost  /  Ctrl precise'
-            or 'Wheel set speed  /  Shift boost  /  Ctrl precise',15,muted,nil,'left middle')
+        txt(x+12,y+46,'WASD move  /  RMB look',14,nil,nil,'left middle')
+        txt(x+182,y+46,'Q / E down / up',14,nil,nil,'left middle')
+        txt(x+12,y+66,'MMB or Alt + RMB orbit',14,nil,nil,'left middle')
+        txt(x+182,y+66,'Z / C roll  /  R reset',14,nil,nil,'left middle')
+        txt(x+12,y+88,orbitPoint and 'Wheel distance  /  Shift boost  /  Ctrl precise'
+            or 'Wheel speed  /  Shift boost  /  Ctrl precise',14,muted,nil,'left middle')
     end
 end
 
