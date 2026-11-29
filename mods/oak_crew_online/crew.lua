@@ -29,6 +29,8 @@ local accepted = {}
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
 local proximityModActive='mods.available.steam-3812301496.active'
+local weatherFireMenuReady='level.thunderbuddies.weather.fire_menu_ready'
+local weatherFireMenuRequest='level.thunderbuddies.weather.open_fire_menu'
 local voicePhase, voiceChangedAt
 local nextVoiceCheck=0
 local chatKey, controlsPaused
@@ -543,8 +545,13 @@ local function briefingFeatures()
             'Press F4 to ping the host when you need help.'}
     end
     if activeMod('steam-3847658254') or activeMod('local-thunder-buddies-weather') then
+        local fireHelp='The host can tune wildfire spread. Active events appear on screen.'
+        if IsPlayerHost(GetLocalPlayer()) then
+            fireHelp=GetBool(weatherFireMenuReady) and 'Press K and choose Wildfire settings to tune fire limits and spread.' or
+                'Open F10 → Fire Settings to tune fire limits and spread.'
+        end
         features[#features+1]={'Dynamic Weather','Host-run thunderstorms, windstorms, tornadoes, wildfires and hurricanes.',
-            'Active events appear on screen during the session.'}
+            fireHelp}
     end
     if GetBool(proximityModActive) and not GetBool(chatModActive) then
         features[#features+1]={'Crew communications','Press Enter for text. For nearby voice, open K → Proximity voice.',
@@ -593,7 +600,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 25',16,warning,true)
+    text(left,y+32,'EARLY BETA  /  BUILD 26',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)
@@ -990,6 +997,11 @@ local function fleetPanel(w,h,own)
     if action(x+24,y+707,154,28,'Site declaration',steel,white,14) then setMenu('brief') end
     if action(x+185,y+707,100,28,'Site rules',steel,white,14) then setMenu('rules') end
     if action(x+292,y+707,110,28,'Beta notice',steel,white,14) then setMenu('beta') end
+    if IsPlayerHost(player) and GetBool(weatherFireMenuReady) and
+        action(x+409,y+707,150,28,'Wildfire settings',amber,white,14) then
+        SetBool(weatherFireMenuRequest,true)
+        setMenu('')
+    end
     text(x+1068,y+714,'ESC  Close',14,muted)
 end
 

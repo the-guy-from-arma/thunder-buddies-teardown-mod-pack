@@ -1,5 +1,15 @@
 # Oak Street multiplayer verification
 
+## Demolition Crew v26 and Dynamic Weather 3
+
+Steam accepted both updates as Unlisted. The installed Workshop scripts, package metadata, and branding assets matched their release files. The v26 briefing in a private Oak Street lobby showed the **K → Wildfire settings** path under **Included in this session**.
+
+On the playable map, the host opened Fire Spread from Dispatch. The High preset changed the tracking limit from 100 to 200 and the reaction time from 25 to 20 seconds. The host restored Default and returned to Weather Control with Wildfire selected. A test aimed down the road reported that ignition failed. A second test aimed at the trees showed one confirmed native ignition and visible flames in the canopy.
+
+The Lua checks confirmed that the shortcut opens the Fire Spread controls with Wildfire selected, guests cannot use it, and the briefing falls back to the F10 path with an older Weather version. The wildfire checks passed for confirmed ignition, nearby fuel selection, spread delay, fire limits, and restoration of the map's original fire settings after the event.
+
+Guest visibility and synchronization remain unverified in a two-player lobby.
+
 ## Demolition Crew v25
 
 Tested the Unlisted Steam Workshop update in a private Oak Street lobby in Teardown 2.2.0. The redesigned briefing displayed the full Thunder Buddies Studios logo, the early-beta restart notice, the Discord invite and QR, and the equipment, site supervision, weather, and communications available in the lobby.

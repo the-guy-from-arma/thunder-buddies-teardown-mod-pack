@@ -19,6 +19,8 @@ local autoStrength, autoDuration = 2, 2
 local open, clientKey, thunder, roar, lastFlash, thunderAt, dustAt
 local selected, strength, duration = 1, 2, 2
 local fireMenu, fireSlider, fireSliderValue
+local fireMenuReady = "level.thunderbuddies.weather.fire_menu_ready"
+local fireMenuRequest = "level.thunderbuddies.weather.open_fire_menu"
 local environmentFields = {"rain","wetness","wind","skybox","skyboxbrightness","fogColor","fogParams","sunBrightness","ambience"}
 -- ThiccSmoke & ThiccFire v9, Fire Settings / Fire Spread, in its original order.
 local fireFields = {
@@ -405,7 +407,10 @@ function server.destroy()
 end
 
 function client.weatherKey(key)
-    if IsPlayerHost(GetLocalPlayer()) then clientKey = key end
+    if IsPlayerHost(GetLocalPlayer()) then
+        clientKey = key
+        SetBool(fireMenuReady,true)
+    end
 end
 
 function client.init()
@@ -435,7 +440,10 @@ function client.tick()
     local player = GetLocalPlayer()
     local state = shared.weather
     if IsPlayerHost(player) and clientKey then
-        if InputPressed("f10") and not GetBool("proxchat.typing."..player) then
+        if GetBool(fireMenuRequest) then
+            ClearKey(fireMenuRequest)
+            open,fireMenu,fireSlider,selected = true,true,nil,4
+        elseif InputPressed("f10") and not GetBool("proxchat.typing."..player) then
             open=not open
             fireMenu,fireSlider = false,nil
         end
@@ -445,6 +453,8 @@ function client.tick()
         end
     else
         open = false
+        if GetBool(fireMenuReady) then ClearKey(fireMenuReady) end
+        if GetBool(fireMenuRequest) then ClearKey(fireMenuRequest) end
     end
     if not state or not state.kind then thunderAt=nil; return end
     local now = GetTime()

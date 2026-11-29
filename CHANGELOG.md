@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v26
+
+- Added a host-only **Wildfire settings** button to Equipment Dispatch when Dynamic Weather 3 is loaded. It opens the existing Fire Spread panel and selects Wildfire in Weather Control.
+- Added the wildfire controls to the session briefing. The host sees the path to settings. Crew members see how wildfire spread is managed during the session.
+
 ## v25
 
 - Rebuilt the first-join briefing as a split layout with the full Thunder Buddies Studios logo, excavation photography, and a high-contrast worksite briefing.
