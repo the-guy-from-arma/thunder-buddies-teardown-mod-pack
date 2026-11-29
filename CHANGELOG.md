@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v28
+
+- Dynamic Weather 5 searches for fuel around the host, verifies native ignitions, and retries failed attempts across new surfaces. Severe Wildfire starts up to eight separate fire fronts, with wind-biased spread and smoke near active fires.
+- Added **Auto Wildfire** to let the host include Severe Wildfire in **Auto cycle**. The setting starts off in each session.
+- Spread distance and reaction time now default to Auto by intensity. Custom slider values, fire limits, and the original High preset remain available.
+
 ## v27
 
 - Dynamic Weather 4 keeps **Wildfire settings** hidden in Dispatch until the host selects **Show Dispatch shortcut** in **F10 → Fire Settings**. The host can hide it again from the same screen. Guests have no Dispatch shortcut, even when the host shows it.

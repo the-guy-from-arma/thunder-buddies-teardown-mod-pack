@@ -4,10 +4,15 @@ local profiles = {
     {name="Thunderstorm", summary="Heavy rain, lightning and delayed thunder.", rain=.76, wind=8, sky=.22, visibility=125, wet=.72, thunder=true},
     {name="Windstorm", summary="Dry gusts scatter light debris.", rain=0, wind=18, sky=.65, visibility=210, wet=.02},
     {name="Tornado", summary="A moving funnel picks up loose objects.", rain=.24, wind=15, sky=.25, visibility=130, wet=.36, thunder=true},
-    {name="Wildfire", summary="Native fires spread from a selected ignition area.", rain=0, wind=9, sky=.37, visibility=104, wet=0},
+    {name="Wildfire", summary="Multiple ignition points spread through nearby fuel.", rain=0, wind=9, sky=.37, visibility=104, wet=0},
     {name="Hurricane", summary="Driving rain and rotating gusts with a brief lull.", rain=1, wind=26, sky=.13, visibility=93, wet=1, thunder=true}
 }
-local AUTO = {1,2,3,5}
+local AUTO = {1,2,3,4,5}
+local wildfireProfiles = {
+    {fronts=1, searchRange=38, separation=5, radius=3, reaction=10, interval=1.4},
+    {fronts=4, searchRange=68, separation=7, radius=8, reaction=6, interval=1.0},
+    {fronts=8, searchRange=104, separation=9, radius=15, reaction=3, interval=.65},
+}
 local strengths = {.60, .80, 1}
 local levels = {"Light", "Moderate", "Severe"}
 local durations = {60,180,300}
@@ -15,9 +20,10 @@ local durationLabels = {"1 min","3 min","5 min"}
 local saved, current, host, hostKey
 local clock, nextCommand, serial = 0, 0, 0
 local auto, nextFront, autoIndex = false, nil, 0
-local autoStrength, autoDuration = 2, 2
-local open, clientKey, thunder, roar, lastFlash, thunderAt, dustAt
+local autoStrength, autoDuration, autoWildfire = 2, 2, false
+local open, clientKey, thunder, roar, lastFlash, thunderAt, dustAt, smokeAt
 local selected, strength, duration = 1, 2, 2
+local wildfireStrength = 3
 local fireMenu, fireSlider, fireSliderValue
 local fireMenuReady = "level.thunderbuddies.weather.fire_menu_ready"
 local fireMenuRequest = "level.thunderbuddies.weather.open_fire_menu"
@@ -32,16 +38,16 @@ local fireFields = {
         help="Thin dense native fires after a replacement fire has caught."},
     {key="maxTracked", label="Max Fires Detected", min=1, max=1000, default=100,
         help="Maximum wildfire ignition points tracked by the weather mod."},
-    {key="radius", label="Max Fire Spread Distance", min=1, max=20, default=3,
+    {key="radius", label="Max Fire Spread Distance", min=1, max=20, default=3, byIntensity=true,
         help="Farthest distance in metres from an active ignition to look for new fuel."},
-    {key="reaction", label="Trigger Fire Reaction Time", min=1, max=100, default=25,
+    {key="reaction", label="Trigger Fire Reaction Time", min=1, max=100, default=25, byIntensity=true,
         help="Seconds a fire must burn before the mod looks for new fuel around it."},
     {key="spread", label="Spawn Fire", default=true,
         help="Add new native fires near burning fuel during an active Wildfire."},
 }
 local fireOptions = {}
 local showDispatchShortcut = false
-local highPreset = {maxTracked=200,reaction=20}
+local highPreset = {maxTracked=200,radius=3,reaction=20}
 local firePrefix = "savegame.mod.wildfire."
 local dispatchShortcutKey = firePrefix.."showDispatchShortcut"
 local fireRegistry = {maxNative="game.fire.maxcount", nativeSpread="game.fire.spread"}
@@ -58,9 +64,18 @@ local function otherFireController()
 end
 
 local function loadFireOptions()
+    local migrated = GetBool(firePrefix.."intensityDefaults")
+    local radiusKey,reactionKey = firePrefix.."radius",firePrefix.."reaction"
+    local legacyDefaults = not migrated and (not HasKey(radiusKey) or GetInt(radiusKey)==3) and
+        (not HasKey(reactionKey) or GetInt(reactionKey)==25)
     for _,field in ipairs(fireFields) do
         local key = firePrefix..field.key
         local value = field.default
+        -- Older builds wrote the default distance and delay into the save.
+        if field.byIntensity then
+            if legacyDefaults and HasKey(key) then ClearKey(key) end
+            value = nil
+        end
         if HasKey(key) then
             if field.min then
                 value = math.max(field.min,math.min(field.max,GetInt(key)))
@@ -70,12 +85,15 @@ local function loadFireOptions()
         end
         fireOptions[field.key] = value
     end
+    SetBool(firePrefix.."intensityDefaults",true)
 end
 
 local function setFireOption(field,value)
     fireOptions[field.key] = value
     local key = firePrefix..field.key
-    if field.min then SetInt(key,value) else SetBool(key,value) end
+    if value==nil then ClearKey(key)
+    elseif field.min then SetInt(key,value)
+    else SetBool(key,value) end
     if originalFire and fireRegistry[field.key] then SetInt(fireRegistry[field.key],value) end
 end
 
@@ -111,7 +129,8 @@ end
 
 local function publish()
     local state = {auto=auto,wait=nextFront and math.max(0,math.ceil(nextFront-clock)),
-        fireOptions=fireOptions,fireConflict=otherFireController(),showDispatchShortcut=showDispatchShortcut}
+        fireOptions=fireOptions,fireConflict=otherFireController(),showDispatchShortcut=showDispatchShortcut,
+        autoWildfire=autoWildfire}
     if current then
         state.id = current.id
         state.kind = current.kind
@@ -122,6 +141,8 @@ local function publish()
         state.eye = current.eye
         state.seeds = current.seeds
         state.fireStatus = current.fireStatus
+        state.fireFronts = #current.startingPoints
+        state.plumes = current.plumes
     end
     shared.weather = state
 end
@@ -167,19 +188,13 @@ local function startEvent(kind,level,length,player)
     local forward = TransformToParentVec(view,Vec(0,0,-1))
     local direction = VecNormalize(Vec(forward[1],0,forward[3]))
     if VecLength(direction) < .1 then direction = Vec(0,0,-1) end
-    local origin, aimedFuel
-    if kind==4 then
-        local surface
-        aimedFuel,surface = fuelHit(view.pos,forward,75,player)
-        origin = surface or groundNear(VecAdd(pos,VecScale(direction,15)))
-    else
-        origin = groundNear(VecAdd(pos,VecScale(direction,36)))
-    end
+    local origin = kind==4 and pos or groundNear(VecAdd(pos,VecScale(direction,36)))
     current = {
         id=serial,kind=kind,level=level,power=strengths[level],finish=clock+durations[length],since=clock,
         origin=origin,center=origin,heading=math.atan2(direction[3],direction[1]),
         update=clock,lightning=clock+3,flash=0,seeds=0,fireAt=clock,impulseAt=clock,
-        fuel=aimedFuel,player=player,search=0,fires={},fireStatus=kind==4 and "searching" or nil
+        player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},
+        searchAngle=kind==4 and math.random()*math.pi*2 or nil,fireStatus=kind==4 and "searching" or nil
     }
     nextFront = nil
     publish()
@@ -206,10 +221,13 @@ function server.weatherCommand(key,action,kind,level,length)
         showDispatchShortcut = kind
         SetBool(dispatchShortcutKey,showDispatchShortcut)
         publish()
+    elseif action=="autoWildfire" and type(kind)=="boolean" then
+        autoWildfire = kind
+        publish()
     elseif action=="resetFire" or action=="highFire" then
         for _,field in ipairs(fireFields) do
-            local value = field.default
-            if action=="highFire" and highPreset[field.key] then value = highPreset[field.key] end
+            local value = action=="highFire" and highPreset[field.key] or nil
+            if value==nil and not field.byIntensity then value=field.default end
             setFireOption(field,value)
         end
         publish()
@@ -266,87 +284,118 @@ local function pushDebris(event,wind)
     end
 end
 
-local function findFuel(event,center,radius,spacing)
-    for _=1,16 do
-        -- Sweep a disk in small batches so a roof or road does not starve
-        -- ignition and a dry map can fail without blocking the server.
-        local sample = event.search%96
-        local angle = sample*2.399963
-        local distance = radius*math.sqrt(sample/95)
+local function findFuel(event,center,radius,spacing,source,heading)
+    local scan = source or event
+    for _=1,24 do
+        local sample = scan.search%96
+        scan.search = scan.search+1
+        local angle = heading+sample*2.399963
+        if source and sample%3~=0 then angle = heading+math.sin(sample*2.399963)*1.3 end
+        local distance = radius*math.sqrt(((sample*37)%96+.5)/96)
         local offset = Vec(math.cos(angle)*distance,0,math.sin(angle)*distance)
-        local start = VecAdd(center,VecAdd(offset,Vec(0,8,0)))
-        local fuel = fuelHit(start,Vec(0,-1,0),21,event.player)
-        event.search = event.search+1
-        if fuel and not QueryClosestFire(fuel,spacing) then return fuel end
+        local probe = VecAdd(center,offset)
+        local fuel
+        if sample%3==2 then
+            -- Side probes can reach walls and trunks under a canopy or overhang.
+            local across = VecAdd(probe,Vec(0,source and .5 or 2,0))
+            fuel = fuelHit(across,Vec(-math.cos(angle),0,-math.sin(angle)),math.min(6,distance),event.player)
+        else
+            local height = source and math.min(12,radius+1) or 32
+            fuel = fuelHit(VecAdd(probe,Vec(0,height,0)),Vec(0,-1,0),height+(source and radius or 20),event.player)
+        end
+        if fuel and (not source or VecLength(VecSub(fuel,center))<=radius) and not QueryClosestFire(fuel,spacing) then
+            if source then return fuel end
+            local separated = true
+            for _,point in ipairs(event.startingPoints) do
+                if VecLength(VecSub(fuel,point))<spacing then separated=false; break end
+            end
+            if separated then return fuel end
+        end
     end
 end
 
-local function seedWildfire(event)
+local function confirmIgnition(event)
     local pending = event.pending
-    if pending then
-        local caught,position = QueryClosestFire(pending.point,.8)
-        event.pending = nil
-        if caught then
-            event.seeds = event.seeds+1
-            event.fires[#event.fires+1] = {point=position,readyAt=clock+fireOptions.reaction}
-            event.fireStatus = "burning"
-            if pending.source and fireOptions.despawn and not otherFireController() then
-                local span = Vec(.6,.6,.6)
-                local low,high = VecSub(pending.source,span),VecAdd(pending.source,span)
-                if VecLength(VecSub(position,pending.source))>1.25 and QueryAabbFireCount(low,high)>10 then
-                    RemoveAabbFires(low,high)
-                end
-            end
+    if not pending then return true end
+    local caught,position = QueryClosestFire(pending.point,.8)
+    if not caught and clock<pending.expires then return false end
+    event.pending = nil
+    if not caught then return true end
+
+    event.seeds = event.seeds+1
+    if not pending.source then table.insert(event.startingPoints,position) end
+    event.fires[#event.fires+1] = {point=position,lastAttempt=clock,search=0}
+    event.plumes[(event.seeds-1)%6+1] = position
+    if event.seeds==1 then event.center = position end
+    event.fireStatus = "burning"
+
+    if pending.source and fireOptions.despawn and not otherFireController() and
+        VecLength(VecSub(position,pending.source))>1.25 then
+        local span = Vec(.6,.6,.6)
+        local low,high = VecSub(pending.source,span),VecAdd(pending.source,span)
+        if QueryAabbFireCount(low,high)>10 then RemoveAabbFires(low,high) end
+    end
+    return true
+end
+
+local function tryIgnition(event,point,source)
+    SpawnFire(point)
+    event.pending = {point=point,source=source,expires=clock+.72}
+    if event.seeds==0 then event.fireStatus = "igniting" end
+end
+
+local function nextSpreadSource(event,reaction)
+    local fires = event.fires
+    for _=1,math.min(#fires,12) do
+        if #fires==0 then return end
+        local index = (event.nextSource-1)%#fires+1
+        local source = fires[index]
+        local burning = QueryClosestFire(source.point,1.5)
+        if not burning then
+            table.remove(fires,index)
         else
-            event.fireStatus = event.seeds==0 and "noIgnition" or "burning"
+            event.nextSource = index+1
+            if #fires<fireOptions.maxTracked and clock-source.lastAttempt>=reaction then
+                return source
+            end
         end
     end
-    if clock<event.fireAt then return end
-    event.fireAt = clock+2/event.power
+end
+
+local function seedWildfire(event,bearing)
+    if not confirmIgnition(event) or clock<event.fireAt then return end
+    local profile = wildfireProfiles[event.level]
+    local elapsed = clock-event.since
+    event.fireAt = clock+profile.interval
     if GetFireCount()>=fireOptions.maxNative then
         event.fireStatus = "atLimit"
         return
     end
-    if event.seeds==0 then
-        local fuel = event.fuel
-        event.fuel = nil
-        if not fuel or QueryClosestFire(fuel,.8) then
-            local radius = 28*event.power
-            fuel = findFuel(event,event.origin,radius,.8)
-            if not fuel and VecLength(VecSub(event.origin,GetPlayerPos(event.player)))>radius then
-                fuel = findFuel(event,GetPlayerPos(event.player),radius,.8)
-            end
-        end
+    local reaction = fireOptions.reaction or profile.reaction
+    local source = nextSpreadSource(event,reaction)
+    local targets = fireOptions.spread and math.min(profile.fronts,fireOptions.maxTracked) or 1
+    local opening = #event.startingPoints<targets and (elapsed<24 or event.seeds==0)
+    if opening and #event.fires<fireOptions.maxTracked then
+        local range = math.min(profile.searchRange*1.45,profile.searchRange+math.floor(event.search/96)*10)
+        local angle = event.searchAngle+math.floor(event.search/96)*.74
+        local fuel = findFuel(event,event.origin,range,profile.separation,nil,angle)
         if fuel then
-            SpawnFire(fuel)
-            event.pending = {point=fuel}
-            event.fireStatus = "igniting"
-        else
-            event.fireStatus = "noFuel"
+            tryIgnition(event,fuel)
+            return
+        elseif event.seeds==0 then
+            event.fireStatus = elapsed>=12 and "noFuel" or "searching"
+            return
         end
-        return
-    end
-    -- Drop extinguished sources before enforcing the tracked-fire limit.
-    for i=#event.fires,1,-1 do
-        if not QueryClosestFire(event.fires[i].point,.8) then table.remove(event.fires,i) end
     end
     if #event.fires==0 then
         event.fireStatus = "out"
         return
     end
     event.fireStatus = "burning"
-    if not fireOptions.spread or #event.fires>=fireOptions.maxTracked then return end
-    for _,source in ipairs(event.fires) do
-        if clock>=source.readyAt then
-            source.readyAt = clock+fireOptions.reaction
-            local fuel = findFuel(event,source.point,fireOptions.radius,1)
-            if fuel then
-                SpawnFire(fuel)
-                event.pending = {point=fuel,source=source.point}
-            end
-            return
-        end
-    end
+    if not fireOptions.spread or not source then return end
+    source.lastAttempt = clock
+    local fuel = findFuel(event,source.point,fireOptions.radius or profile.radius,1,source,bearing)
+    if fuel then tryIgnition(event,fuel,source.point) end
 end
 
 local function updateFront(event)
@@ -357,7 +406,9 @@ local function updateFront(event)
     local bearing = event.heading+math.sin(elapsed*.18)*(event.kind==5 and 2 or .28)
     event.eye = event.kind==5 and (elapsed%82)>32 and (elapsed%82)<46
     local power = event.power*envelope*(event.eye and .18 or 1)
-    local wind = Vec(math.cos(bearing)*profile.wind*gust*power,0,math.sin(bearing)*profile.wind*gust*power)
+    local smoky = event.kind==4
+    local windSpeed = smoky and 9+8*event.power or profile.wind
+    local wind = Vec(math.cos(bearing)*windSpeed*gust*power,0,math.sin(bearing)*windSpeed*gust*power)
     local rain = profile.rain*power
     if event.kind==3 then
         local phase = elapsed*.088
@@ -367,11 +418,12 @@ local function updateFront(event)
     SetEnvironmentProperty("wind",wind[1],wind[2],wind[3])
     SetEnvironmentProperty("wetness",profile.wet)
     SetEnvironmentProperty("skybox",event.kind==3 and "tornado.dds" or "cloudy.dds")
-    SetEnvironmentProperty("skyboxbrightness",profile.sky)
-    SetEnvironmentProperty("sunBrightness",profile.sky)
-    local smoky = event.kind==4
-    SetEnvironmentProperty("fogColor",smoky and .38 or .21,smoky and .24 or .23,smoky and .13 or .27)
-    SetEnvironmentProperty("fogParams",4,event.eye and 220 or profile.visibility,0.9,1.3)
+    local smoke = smoky and math.min(1,event.seeds/8)*power or 0
+    SetEnvironmentProperty("skyboxbrightness",profile.sky*(1-.24*smoke))
+    SetEnvironmentProperty("sunBrightness",profile.sky*(1-.38*smoke))
+    SetEnvironmentProperty("fogColor",smoky and .38+.10*smoke or .21,smoky and .24-.025*smoke or .23,smoky and .13 or .27)
+    local visibility = event.eye and 220 or profile.visibility*(1-.53*smoke)
+    SetEnvironmentProperty("fogParams",4,visibility,0.9,1.3)
     SetEnvironmentProperty("ambience",rain>.52 and "outdoor/rain_heavy.ogg"
         or (rain>.10 and "outdoor/rain_light.ogg" or "outdoor/wind.ogg"))
     if profile.thunder and not event.eye and clock>=event.lightning then
@@ -382,7 +434,7 @@ local function updateFront(event)
         pushDebris(event,wind)
         event.impulseAt = clock+.40
     end
-    if event.kind==4 then seedWildfire(event) end
+    if smoky then seedWildfire(event,bearing) end
     publish()
 end
 
@@ -401,8 +453,9 @@ function server.tick(dt)
         current.update = clock+.24
         updateFront(current)
     elseif not current and auto and nextFront and host and clock>=nextFront then
-        autoIndex = autoIndex%#AUTO+1
-        startEvent(AUTO[autoIndex],autoStrength,autoDuration,host)
+        repeat autoIndex = autoIndex%#AUTO+1 until AUTO[autoIndex]~=4 or autoWildfire
+        local kind = AUTO[autoIndex]
+        startEvent(kind,kind==4 and 3 or autoStrength,autoDuration,host)
     elseif not current and auto and math.floor(clock)~=math.floor(clock-dt) then
         publish()
     end
@@ -419,7 +472,22 @@ end
 
 function client.init()
     thunder,roar = LoadSound("thunder0.ogg"),LoadLoop("tornado.ogg")
-    dustAt,open,fireMenu = 0,false,false
+    dustAt,smokeAt,open,fireMenu = 0,0,false,false
+end
+
+local function wildfireSmoke(plumes,camera)
+    ParticleReset()
+    ParticleType("smoke")
+    ParticleColor(.23,.17,.13,.39,.34,.30)
+    ParticleAlpha(.72,0,"smooth",.12,.44)
+    ParticleRadius(1.1,5.4,"smooth")
+    ParticleDrag(.13)
+    for _,point in ipairs(plumes) do
+        if VecLength(VecSub(point,camera))<180 and QueryClosestFire(point,1.5) then
+            local pos = VecAdd(point,Vec(0,1.2,0))
+            SpawnParticle(pos,Vec(1.1,4,.6),5.2)
+        end
+    end
 end
 
 local function funnel(center)
@@ -466,6 +534,10 @@ function client.tick()
     local now = GetTime()
     local center, camera = state.center, GetCameraTransform().pos
     local distance = VecLength(VecSub(center,camera))
+    if state.kind==4 and state.level==3 and state.plumes and now>=smokeAt then
+        wildfireSmoke(state.plumes,camera)
+        smokeAt=now+.55
+    end
     local flash = state.id*1000+state.flash
     if flash~=lastFlash then
         lastFlash = flash
@@ -497,9 +569,8 @@ end
 
 local fireStatusText = {
     searching="Searching for burnable material",
-    noFuel="No fuel found nearby. Aim at wood or trees and restart Wildfire.",
+    noFuel="Still searching for burnable material",
     igniting="Checking native ignition",
-    noIgnition="Fire did not catch. Looking for new fuel.",
     burning="Fire confirmed",
     atLimit="Native fire limit reached",
     out="Tracked fires are out",
@@ -516,7 +587,7 @@ local function legacyButton(label,active)
     return UiIsMouseInRect(240,33) and InputPressed("lmb")
 end
 
-local function fireControl(x,y,index,field,value)
+local function fireControl(x,y,index,field,value,automatic)
     at(x,y,field.help,11)
     at(x,y+19,field.label,22)
     UiPush(); UiTranslate(x+500,y+3)
@@ -541,7 +612,7 @@ local function fireControl(x,y,index,field,value)
         UiPush(); UiTranslate(math.max(0,progress-8),0)
         UiColor(.1,1,.1,.8); UiRect(16,22); UiPop()
         UiColor(1,1,1); UiFont("bold.ttf",18); UiTranslate(width/2,11)
-        UiAlign("center middle"); UiText(tostring(value))
+        UiAlign("center middle"); UiText((automatic and fireSlider~=index and "Auto · " or "")..tostring(value))
     else
         if legacyButton(value and "YES" or "NO",false) then
             ServerCall("server.weatherCommand",clientKey,"fire",index,not value)
@@ -561,8 +632,12 @@ local function drawFireOptions(state)
     UiPush(); UiTranslate(176,216)
     if legacyButton("Weather Control",false) then fireMenu,fireSlider=false,nil end
     UiTranslate(0,44); legacyButton("Fire Settings",true)
+    UiTranslate(0,88)
+    if legacyButton(state.autoWildfire and "Auto Wildfire on" or "Auto Wildfire off",state.autoWildfire) then
+        ServerCall("server.weatherCommand",clientKey,"autoWildfire",not state.autoWildfire)
+    end
     if GetBool("mods.available.steam-3847418870.active") or GetBool("mods.available.local-oak-crew-online.active") then
-        UiTranslate(0,88)
+        UiTranslate(0,44)
         local visible = state.showDispatchShortcut==true
         if legacyButton(visible and "Hide Dispatch shortcut" or "Show Dispatch shortcut",false) then
             ServerCall("server.weatherCommand",clientKey,"dispatchShortcut",not visible)
@@ -573,19 +648,22 @@ local function drawFireOptions(state)
     legacyButton("Fire Spread",true)
     UiPop()
     local values = state.fireOptions or {}
+    local level = state.kind==4 and state.level or wildfireStrength
+    local fireProfile = wildfireProfiles[level]
     for i,field in ipairs(fireFields) do
         local value = values[field.key]
-        if value==nil then value=field.default end
-        fireControl(976,216+(i-1)*55,i,field,value)
+        local automatic = field.byIntensity and value==nil
+        if value==nil then value=automatic and fireProfile[field.key] or field.default end
+        fireControl(976,216+(i-1)*55,i,field,value,automatic)
     end
     UiPush(); UiTranslate(976,656)
     if legacyButton("Set Default",false) then ServerCall("server.weatherCommand",clientKey,"resetFire") end
     UiTranslate(258,0)
     if legacyButton("Apply High preset",false) then ServerCall("server.weatherCommand",clientKey,"highFire") end
     UiPop()
-    at(976,718,"Settings apply to the host's Wildfire event.",20)
+    at(976,718,"Auto uses the "..levels[level]:lower().." wildfire intensity.",20)
     at(976,752,state.fireConflict and "Another fire mod is active. Native controls are suspended." or
-        "Defaults and High values restored from ThiccSmoke & ThiccFire v9.",16,true)
+        "The High preset uses the original ThiccSmoke & ThiccFire spread values.",16,true)
     UiPop()
 end
 
@@ -598,7 +676,10 @@ function client.draw()
         if state.eye then label = label .. "   ·   Eye passing" end
         if state.kind==4 then
             local status = fireStatusText[state.fireStatus]
-            if state.fireStatus=="burning" then status = state.seeds.." confirmed " .. (state.seeds==1 and "ignition" or "ignitions") end
+            if state.fireStatus=="burning" then
+                status = state.seeds.." confirmed " .. (state.seeds==1 and "ignition" or "ignitions") .. " · " ..
+                    state.fireFronts .. (state.fireFronts==1 and " starting area" or " starting areas")
+            end
             if status then label = label .. "   ·   " .. status end
         end
         UiPush(); UiAlign("center top"); UiTranslate(UiCenter(),72)
@@ -626,20 +707,22 @@ function client.draw()
     at(254,127,profiles[selected].name,25)
     at(254,168,profiles[selected].summary,17,true)
     if selected==4 then
-        at(254,193,"Aim at trees or wood before opening this menu.",16,true)
+        at(254,193,"Finds its own fuel. Severe starts up to eight fire fronts.",16,true)
     end
     at(254,231,"Intensity",16,true)
     at(254,309,"Duration",16,true)
     for i=1,3 do
         UiPush(); UiTranslate(254+(i-1)*133,252); UiFont("bold.ttf",17); UiColor(1,1,1)
-        if button(levels[i],122,35,strength==i) then strength=i end
+        if button(levels[i],122,35,(selected==4 and wildfireStrength or strength)==i) then
+            if selected==4 then wildfireStrength=i else strength=i end
+        end
         UiTranslate(0,77)
         if button(durationLabels[i],122,35,duration==i) then duration=i end
         UiPop()
     end
     UiPush(); UiTranslate(254,388); UiFont("bold.ttf",17); UiColor(1,1,1)
     if button("Start selected event",388,44,true) then
-        ServerCall("server.weatherCommand",clientKey,"start",selected,strength,duration)
+        ServerCall("server.weatherCommand",clientKey,"start",selected,selected==4 and wildfireStrength or strength,duration)
         open=false
     end
     UiPop()

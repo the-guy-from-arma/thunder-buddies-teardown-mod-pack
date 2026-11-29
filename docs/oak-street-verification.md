@@ -1,5 +1,9 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 5 · Mod pack v28
+
+The Lua suite exercises a host starting Severe Wildfire from a paved area, two failed engine ignitions followed by a delayed confirmation, eight separate starting areas and follow-on spread, a fuel-free map, and the native and tracked fire caps. It also checks host permissions, saved fire configuration, and that Auto cycle includes Severe Wildfire only after the host enables it.
+
 ## Dynamic Weather 4 · Mod pack v27
 
 The Unlisted Workshop download matched the release script, metadata, and previews. In a private Oak Street lobby, Equipment Dispatch opened with the Wildfire settings button hidden by default. Script checks passed for host opt-in, saved visibility, hiding the shortcut, and rejecting guest requests.

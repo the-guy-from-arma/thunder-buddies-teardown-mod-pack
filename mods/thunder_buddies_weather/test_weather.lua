@@ -8,11 +8,13 @@ end
 
 server,client,shared = {},{},{}
 local issuedKey, writes, blasts, fires = nil, {}, 0, {}
-local registry = {["game.fire.maxcount"]=100,["game.fire.spread"]=3}
+local registry = {["game.fire.maxcount"]=100,["game.fire.spread"]=3,
+    ["savegame.mod.wildfire.radius"]=3,["savegame.mod.wildfire.reaction"]=25}
 local localPlayer = 1
-local aimMaterial, otherMaterial = "wood", "wood"
-local ignitionWorks, saturated = true, false
-local spawnedAt
+local surfaceMaterial = "wood"
+local pavedRadius = 0
+local ignitionDelay, failedAttempts, saturated = 0, 0, false
+local spawnedAt, pendingFire
 local baseline = {
     rain={.15}, wetness={.12}, wind={1,0,0}, skybox={"day.dds"}, skyboxbrightness={.65},
     fogColor={.35,.45,.55}, fogParams={4,240,1,1.2}, sunBrightness={2}, ambience={"outdoor/wind.ogg"}
@@ -42,9 +44,11 @@ function GetPlayerCameraTransform() return {pos=Vec(0,2,0)} end
 function TransformToParentVec(_,a) return a end
 function TransformToParentPoint(_,a) return VecAdd(a,shared.weather.center) end
 function QueryRejectPlayer() end
-function QueryRaycast(_,dir)
-    if dir[2]==-1 then return true,8,Vec(0,1,0),12 end
-    return true,15,Vec(0,0,1),11
+function QueryRaycast(start,dir,maxDistance)
+    if dir[2]==-1 and start[2]>=0 and start[2]<=maxDistance then
+        return true,start[2],Vec(0,1,0),12
+    end
+    return false
 end
 function QueryRequire() end
 function QueryAabbBodies() return {10,11,12} end
@@ -58,16 +62,25 @@ function GetBodyVelocity() return Vec() end
 function ApplyBodyImpulse(body) assert(body==12); blasts=blasts+1 end
 function GetFireCount() return saturated and 10000 or #fires end
 function QueryClosestFire(point,radius)
+    if pendingFire then
+        pendingFire.checks=pendingFire.checks-1
+        if pendingFire.checks==0 then table.insert(fires,pendingFire.point); pendingFire=nil end
+    end
     for _,fire in ipairs(fires) do
         if VecLength(VecSub(point,fire))<=radius then return true,fire end
     end
     return false
 end
-function GetShapeMaterialAtPosition(shape) return shape==11 and aimMaterial or otherMaterial end
+function GetShapeMaterialAtPosition(_,point)
+    if VecLength(Vec(point[1],0,point[3]))<pavedRadius then return "masonry" end
+    return surfaceMaterial
+end
 function IsPointInWater() return false end
 function SpawnFire(point)
     spawnedAt=point
-    if ignitionWorks then fires[#fires+1]=point end
+    if failedAttempts>0 then failedAttempts=failedAttempts-1; return end
+    if ignitionDelay>0 then pendingFire={point=point,checks=ignitionDelay}; return end
+    fires[#fires+1]=point
 end
 function QueryAabbFireCount() return 0 end
 function HasKey(key) return registry[key]~=nil end
@@ -81,6 +94,7 @@ loadWeather()
 server.init()
 server.tick(.3)
 assert(issuedKey and not shared.weather.kind)
+assert(not HasKey("savegame.mod.wildfire.radius") and not HasKey("savegame.mod.wildfire.reaction"))
 local ready = "level.thunderbuddies.weather.fire_menu_ready"
 local request = "level.thunderbuddies.weather.open_fire_menu"
 local preference = "savegame.mod.wildfire.showDispatchShortcut"
@@ -118,8 +132,8 @@ for kind=1,5 do
     if kind==2 then assert(writes.rain[1]==0 and blasts>0) end
     if kind==3 then assert(VecLength(VecSub(shared.weather.center,previous))>0) end
     if kind==4 then
-        assert(#fires==1 and shared.weather.seeds==1 and shared.weather.fireStatus=="burning" and writes.rain[1]==0)
-        assert(spawnedAt[2]==2 and spawnedAt[3]>-15, "aimed wall ignites before searching from above")
+        assert(#fires>=4 and shared.weather.fireFronts>=4 and shared.weather.fireStatus=="burning" and writes.rain[1]==0,
+            "severe wildfire finds multiple starting areas without a camera target")
         assert(registry["game.fire.maxcount"]==200 and registry["game.fire.spread"]==1)
     end
     if kind==5 then
@@ -135,9 +149,9 @@ for kind=1,5 do
     server.tick(.3)
 end
 
-local function startFire()
-    fires,spawnedAt={},nil
-    server.weatherCommand(issuedKey,"start",4,3,1)
+local function startFire(level)
+    fires,spawnedAt,pendingFire={},nil,nil
+    server.weatherCommand(issuedKey,"start",4,level or 3,1)
     server.tick(.3)
     server.tick(.3)
 end
@@ -145,19 +159,27 @@ local function clearFire()
     server.weatherCommand(issuedKey,"clear")
     server.tick(.3)
 end
-aimMaterial,otherMaterial="concrete","wood"
+failedAttempts,ignitionDelay=2,2
 startFire()
-assert(shared.weather.seeds==1 and spawnedAt[2]>2, "concrete target falls back to nearby wood")
+assert(shared.weather.seeds==0 and spawnedAt)
+for _=1,26 do server.tick(.3) end
+assert(shared.weather.fireFronts>=4 and shared.weather.seeds>=4,
+    "failed spawns are retried and delayed engine ignitions are confirmed")
 clearFire()
-otherMaterial="masonry"
+ignitionDelay=0
+pavedRadius=32
 startFire()
+for _=1,65 do server.tick(.3) end
+assert(shared.weather.fireFronts==8 and shared.weather.seeds>8,
+    "severe wildfire finds fuel beyond a paved spawn and spreads from its starting areas")
+clearFire()
+pavedRadius=0
+surfaceMaterial="masonry"
+startFire()
+for _=1,45 do server.tick(.3) end
 assert(shared.weather.fireStatus=="noFuel" and not spawnedAt)
 clearFire()
-aimMaterial,ignitionWorks="wood",false
-startFire()
-assert(shared.weather.seeds==0 and shared.weather.fireStatus=="noIgnition" and spawnedAt)
-clearFire()
-ignitionWorks,saturated=true,true
+surfaceMaterial,saturated="wood",true
 startFire()
 assert(shared.weather.fireStatus=="atLimit" and not spawnedAt)
 clearFire()
@@ -177,17 +199,31 @@ assert(#fires==1 and shared.weather.seeds==1, "Spawn Fire governs spread while i
 clearFire()
 server.weatherCommand(issuedKey,"fire",7,true)
 server.tick(.3)
-otherMaterial="wood"
-startFire()
+startFire(1)
 for _=1,30 do server.tick(.3) end
-assert(#fires>1 and shared.weather.seeds>1, "reaction time and radius feed follow-on ignition")
+assert(#fires>1 and shared.weather.seeds>1 and shared.weather.fireFronts==1,
+    "follow-on spread adds native ignitions after a single starting area")
+clearFire()
+server.weatherCommand(issuedKey,"fire",1,2)
+server.tick(.3)
+startFire()
+for _=1,25 do server.tick(.3) end
+assert(#fires==2 and shared.weather.fireStatus=="atLimit", "multiple starting areas respect the native cap")
+clearFire()
+server.weatherCommand(issuedKey,"resetFire")
+server.tick(.3)
+server.weatherCommand(issuedKey,"fire",4,2)
+server.tick(.3)
+startFire()
+for _=1,25 do server.tick(.3) end
+assert(shared.weather.fireFronts==2 and shared.weather.seeds==2, "starting and spreading respect the tracking cap")
 clearFire()
 server.weatherCommand(issuedKey,"highFire")
 assert(shared.weather.fireOptions.reaction==20 and shared.weather.fireOptions.maxTracked==200)
 assert(registry["savegame.mod.wildfire.reaction"]==20)
 server.tick(.3)
 server.weatherCommand(issuedKey,"resetFire")
-assert(shared.weather.fireOptions.reaction==25 and shared.weather.fireOptions.spread)
+assert(not shared.weather.fireOptions.reaction and not shared.weather.fireOptions.radius and shared.weather.fireOptions.spread)
 server.tick(.3)
 registry["mods.available.steam-2593750226.active"]=true
 startFire()
@@ -202,6 +238,19 @@ server.tick(60.5)
 assert(not shared.weather.kind and shared.weather.wait==35)
 server.tick(35.5)
 assert(shared.weather.kind==2)
+server.tick(60.5)
+server.tick(35.5)
+assert(shared.weather.kind==3)
+server.tick(60.5)
+server.tick(35.5)
+assert(shared.weather.kind==5, "rotation skips wildfire by default")
+server.weatherCommand(issuedKey,"autoWildfire",true)
+for _,expected in ipairs({1,2,3,4}) do
+    server.tick(60.5)
+    server.tick(35.5)
+    assert(shared.weather.kind==expected)
+end
+assert(shared.weather.level==3, "opt-in auto wildfire uses severe intensity")
 server.destroy()
 assert(writes.rain[1]==baseline.rain[1])
-print("PASS: Five weather events, validated fire settings, confirmed ignition, missing fuel, native cap, fire spread, compatible mods, auto cycle, and map restoration")
+print("PASS: Weather events, retry and delayed ignition, multiple wildfire fronts, spread, limits, host settings, auto rotation, and map restoration")
