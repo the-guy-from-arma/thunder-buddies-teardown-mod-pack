@@ -6,6 +6,8 @@ Steam accepted both updates as Unlisted. The installed Workshop scripts, package
 
 On the playable map, the host opened Fire Spread from Dispatch. The High preset changed the tracking limit from 100 to 200 and the reaction time from 25 to 20 seconds. The host restored Default and returned to Weather Control with Wildfire selected. A test aimed down the road reported that ignition failed. A second test aimed at the trees showed one confirmed native ignition and visible flames in the canopy.
 
+With the spread distance set to 8 m and reaction time to 3 seconds, a repeat test aimed at the same trees reached five confirmed ignitions in about 19 seconds. **Clear weather** ended the event. **Set Default** restored 3 m and 25 seconds after the test.
+
 The Lua checks confirmed that the shortcut opens the Fire Spread controls with Wildfire selected, guests cannot use it, and the briefing falls back to the F10 path with an older Weather version. The wildfire checks passed for confirmed ignition, nearby fuel selection, spread delay, fire limits, and restoration of the map's original fire settings after the event.
 
 Guest visibility and synchronization remain unverified in a two-player lobby.
