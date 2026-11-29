@@ -1,5 +1,11 @@
 # Oak Street multiplayer verification
 
+## Demolition Crew 28 · Mod pack v38
+
+The existing Steam Workshop item updated with Unlisted visibility. The subscribed script, metadata, hosting guide, and both previews matched the release files. On Teardown 2.2.0, Equipment Dispatch displayed **0 / 6 assigned** in a private Oak Street [MP] lobby configured for six and **0 / 12 assigned** in a second lobby configured for twelve. After loading the second worksite, requesting the Armored Dozer delivered it nearby and updated the counter to **1 / 12 assigned**. Each live test had one connected host.
+
+The Lua harness accepted twelve separate machine requests, rejected a thirteenth and a duplicate from an assigned worker, cleared assignments when players left or returned their machines, and exercised a six-slot limit change and the one-slot single-player case. Full-lobby performance was not measured.
+
 ## Dynamic Weather 11 · Mod pack v37
 
 Steam completed the update with Unlisted visibility. The subscribed script, metadata, readme, and both previews matched the release files. The test used the subscribed build with Demolition Crew in a private Oak Street [MP] session on Teardown 2.2.0 at 1920 × 1080.
