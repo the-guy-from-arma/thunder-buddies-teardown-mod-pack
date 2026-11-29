@@ -1,5 +1,13 @@
 # Thunder Buddies Teardown release history
 
+## v24
+
+- Added a first-join early beta notice ahead of site rules. It lists the studio's modes, equipment, admin tools, weather, and voice features, explains that sessions may restart for testing, and links to the Discord for updates and bug reports. Reopen it from Dispatch using **Beta notice**.
+- Wildfire checks the surface the host aimed at first, then searches nearby terrain for fuel. The event HUD confirms an ignition only after finding a native Teardown fire at that location.
+- Added **Fire Settings → Fire Spread**, with the seven controls, ranges, default values, and recovered High spread values from ThiccSmoke & ThiccFire v9. The server uses the settings for Wildfire and restores the level's native limits after the event.
+- Packaged the complete fire, smoke, particle, wind, and material menus as **Thunder Buddies Fire Overhaul** for single-player. Added a branded cover and menu, separate saved presets, and native Teardown glass-break audio.
+- Verified native Wildfire ignition in Frustrum and private Oak Street, and checked the beta notice and full Fire Overhaul menu in Teardown. [Test record](docs/oak-street-verification.md)
+
 ## v23
 
 - Split the Municipal and Pickup Plows into Thunder Buddies Plows. Added the Compact Dozer and heavy Armored Dozer in Thunder Buddies Bulldozers. Each pack provides its own blade controls and Sandbox Spawn entries.

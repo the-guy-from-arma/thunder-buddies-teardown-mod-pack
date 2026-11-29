@@ -1,5 +1,19 @@
 # Oak Street multiplayer verification
 
+## Demolition Crew v24, Dynamic Weather, and Fire Overhaul
+
+Scripted checks passed for ignition on an aimed wood face, fallback from concrete to nearby wood, no fuel, failure to ignite, the native fire cap, delayed follow-on spread, restoring previous native settings, fire-mod conflicts, and saved High and Default settings. The existing tests for all five events, Dispatch equipment, and voice readiness also passed.
+
+| Live check | Result |
+| --- | --- |
+| Fire Overhaul menu | Mod Manager Options and the U key in Frustrum opened the branded menu. The full set of categories was present. Changing Despawn Teardown Fire switched the value to No. Set Default restored Yes. |
+| Fire Overhaul and Weather on Frustrum | Weather's High preset changed Max Fires Detected to 200 and the reaction time to 20 seconds. Weather detected the other fire controller. A one-minute Wildfire ignited an evergreen and showed one confirmed ignition with visible flames. Clear Weather restored the original environment. |
+| Oak Street onboarding | A private host loaded the Steam Workshop builds in Teardown 2.2.0. The beta notice appeared before the site rules and reopened from Equipment Dispatch. The Discord URL and QR were visible. The test click did not produce an observable browser launch. |
+| Oak Street Wildfire | A one-minute event aimed at trees reached one confirmed ignition within six seconds. Flames and smoke were visible from the host camera. Clear Weather removed the event and restored map lighting while the native fire continued burning. |
+| Workshop and payload | Teardown completed the three uploads as Unlisted. The mounted Crew and Weather scripts matched the working release files. The standalone release includes the studio cover, the complete settings package and dependency notices. |
+
+The Oak Street test had one host. Guest ignition visibility and sync remain unverified.
+
 ## Demolition Crew v23 · November 28, 2026
 
 One host tested a private Oak Street lobby in Teardown 2.2.0. The session used the downloaded Unlisted Plows and Bulldozers, Demolition Crew v23, and Thunder Buddies Comms 0.5.24 for the final voice check.

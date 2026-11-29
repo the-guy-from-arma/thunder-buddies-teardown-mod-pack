@@ -9,16 +9,22 @@ Multiplayer demolition roleplay for Oak Street and Frustrum, with Equipment Disp
 1. Subscribe to Demolition Crew and the vehicle packs you want in Dispatch. Admin Tools adds optional moderation. For Oak Street, subscribe to the multiplayer map. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Excavators MP](https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022) · [Bulldozers](https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166) · [Plows](https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Oak Street [MP] by Salad Fries](https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029)
 2. Host via **Multiplayer → Create → Custom Game**. Choose **Oak Street [MP]** or the built-in **Frustrum** map. Enable Demolition Crew and the subscribed vehicle packs in **Global mods**.
 3. Select **Thunder Buddies Demolition Crew** as the starting mode and hit **Play**. On Oak Street, click the map picture, choose your map options, then click **START**.
-4. Accept the site rules. Press **K** or **R3 + D-pad Down** to open Equipment Dispatch. Open **Excavators**, **Bulldozers**, or **Plows**, pick a machine, and click **Request**. Choose **Enter cab** to drive it. The fleet allows one assigned machine per connected player.
+4. Read the early beta notice and accept the site rules. Press **K** or **R3 + D-pad Down** to open Equipment Dispatch. Open **Excavators**, **Bulldozers**, or **Plows**, pick a machine, and click **Request**. Choose **Enter cab** to drive it. The fleet allows one assigned machine per connected player.
 5. Click **Keybinds** in Dispatch for keyboard, mouse, and default controller controls. **LMB / RMB** or **RB / LB** raise and lower the blade. **Z / X** or **D-pad Left / Right** angle either plow. The cab HUD shows blade position.
 
 For winter roleplay, turn **Winter** on in Oak Street's map options before pressing **START**. The pack supplies the equipment and controls. Oak Street supplies the weather and ground snow.
 
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
+The early beta notice includes the Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)
+
 ## Dynamic Weather
 
-Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. The menu has intensity, duration, auto cycle and a **Clear weather** button. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
+Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. Aim at a tree or wooden surface before starting Wildfire. **Fire Settings** controls native fire limits and additional spread during the event. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
+
+## Fire Overhaul
+
+Install **Thunder Buddies Fire Overhaul** for single-player sandbox. Press **U** to tune fire spread, smoke, fire intensity, soot, lighting, particles, wind, and material behavior. Multiplayer uses the host's Fire Settings in Dynamic Weather. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847695083) · [Fire Overhaul setup](mods/thunder_buddies_fire_overhaul/README.md)
 
 ## Voice and text
 

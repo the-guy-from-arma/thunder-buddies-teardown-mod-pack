@@ -24,7 +24,7 @@ local pages={
     {name='Plows', items={9,10}},
 }
 local fleet={}; local unassigned={}; local cooldown={}; local tickTime=0; local publishTimer=0
-local menu='rules'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
+local menu='beta'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
 local accepted = {}
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
@@ -309,7 +309,7 @@ function server.destroy()
     end
 end
 function client.init()
-    menu='rules'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
+    menu='beta'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
     voicePhase,voiceChangedAt,nextVoiceCheck=nil,nil,0
     local configuredKey=GetString('savegame.mod.steam-3620875552.open_chat')
     chatKey=configuredKey~='' and configuredKey or 't'
@@ -317,7 +317,7 @@ end
 function client.rulesAccepted() localAccepted=true; menu='fleet' end
 function client.message(s) notice=s; noticeTime=8 end
 local function setMenu(value)
-    if not localAccepted and value~='proximity' and value~='voice' then value='rules' end
+    if not localAccepted and value~='proximity' and value~='voice' and value~='beta' then value='rules' end
     menu=value; confirm=false
 end
 function client.entered() setMenu(''); notice='Cab ready. Controls are shown at the lower left.'; noticeTime=6 end
@@ -355,7 +355,7 @@ function client.tick(dt)
     else localChat=false end
     -- Chat owns its input on the client. Its close key may never reach the server.
     local chatFocused=chatHasFocus(player,openingChat)
-    if not chatFocused then
+    if not chatFocused and menu~='beta' then
         if InputPressed('k',player) or InputPressed('extra3',player) then
             localChat=false
             setMenu(menu=='fleet' and '' or 'fleet')
@@ -522,6 +522,67 @@ local function equipmentPhoto(x,y,w,h,index)
     UiScale(scale); UiColor(1,1,1)
     UiImage(fleetSheet,left+2,top+2,left+766,bottom-2)
     UiPop()
+end
+
+local function betaNotice(w,h)
+    local x,y=(w-1128)/2,(h-746)/2
+    rect(0,0,w,h,{.025,.037,.051},.87)
+    rounded(x+4,y+9,1128,746,10,{0,0,0},.42)
+    rounded(x,y,1128,746,10,charcoal)
+    rect(x,y,1128,4,safety)
+    studioLogo(x+34,y+26,50)
+    text(x+99,y+31,'THUNDER BUDDIES STUDIOS',15,safety,true)
+    text(x+99,y+53,'MULTIPLAYER WORKSITE',14,muted,true)
+    rounded(x+895,y+32,198,32,4,{.25,.19,.11})
+    text(x+915,y+39,'EARLY BETA  /  BUILD 24',14,safety,true)
+
+    equipmentPhoto(x+719,y+96,375,188,8)
+    rect(x+719,y+96,375,188,charcoal,.16)
+    text(x+35,y+100,'Welcome to',37,white,true)
+    text(x+33,y+142,'Demolition Crew',58,white,true)
+    text(x+36,y+219,'Start a crew on Oak Street or Frustrum.',20,white)
+    text(x+36,y+248,'Choose a property to demolish or preserve. The host can issue site orders.',17,muted)
+
+    rounded(x+34,y+306,1060,73,5,{.18,.145,.10})
+    rect(x+34,y+306,4,73,safety)
+    text(x+51,y+315,'This is a brand-new early beta.',20,safety,true)
+    text(x+51,y+348,'Expect server restarts and testing during sessions. Restarts can reset the map and your equipment.',17,white)
+
+    text(x+35,y+402,'What you can play',23,white,true)
+    local features={
+        {'Demolition Crew','Dispatch, property roleplay, site rules and keybinds'},
+        {'Excavators MP','Claw, bucket and high-reach excavators'},
+        {'Bulldozers and Plows','Compact and armored dozers, plus two steerable plows'},
+        {'Admin Tools','Host camera, player moderation, orders and help pings'},
+        {'Dynamic Weather','Storms, tornadoes, wildfires and hurricanes'},
+        {'Thunder Buddies Comms','Proximity voice, open mic and push-to-talk'},
+        {'Fire Overhaul','Full fire and smoke settings for single-player'},
+    }
+    for i,feature in ipairs(features) do
+        local col=(i-1)%2
+        local row=math.floor((i-1)/2)
+        local fx,fy=x+34+col*350,y+435+row*51
+        rounded(fx,fy,339,45,4,steel)
+        text(fx+12,fy+4,feature[1],16,white,true)
+        text(fx+12,fy+24,feature[2],13,muted)
+    end
+
+    rounded(x+737,y+402,357,227,6,steel)
+    text(x+753,y+415,'Follow updates or report a bug',20,white,true)
+    text(x+753,y+450,'Include your map, what you were doing,',15,muted)
+    text(x+753,y+472,'and how we can reproduce the issue.',15,muted)
+    UiPush(); UiTranslate(x+955,y+496); UiAlign('left top')
+    UiScale(119/296); UiColor(1,1,1); UiImage('MOD/gfx/discord-invite-qr.png')
+    UiPop()
+    text(x+753,y+511,'[['..invite..';label=Join our Discord;color=#97ccff;underline=true]]',20,signal,true)
+    text(x+753,y+548,'discord.gg/9Nq8yCPYhr',15,muted)
+    text(x+753,y+577,'Scan with your phone',14,muted)
+
+    rect(x+34,y+656,1060,1,divider)
+    text(x+36,y+686,'Read the site rules before you deploy.',17,muted)
+    if action(x+821,y+675,273,44,localAccepted and 'Back to Dispatch' or 'Continue to site rules',safety,ink,18) then
+        setMenu(localAccepted and 'fleet' or 'rules')
+    end
 end
 
 local function voicePanel(w,h)
@@ -888,6 +949,7 @@ local function fleetPanel(w,h,own)
     rect(x+24,y+697,1120,1,divider)
     if action(x+24,y+707,154,28,'Site declaration',steel,white,14) then setMenu('brief') end
     if action(x+185,y+707,100,28,'Site rules',steel,white,14) then setMenu('rules') end
+    if action(x+292,y+707,110,28,'Beta notice',steel,white,14) then setMenu('beta') end
     text(x+1068,y+714,'ESC  Close',14,muted)
 end
 
@@ -920,6 +982,9 @@ function client.draw()
     local vehicle=GetPlayerVehicle()
     if menu=='' then
         if not chatFocused then worksiteHud(h,own,vehicle) end
+    elseif menu=='beta' then
+        UiMakeInteractive()
+        betaNotice(w,h)
     elseif menu=='rules' then
         UiMakeInteractive()
         rect(0,0,w,h,{0,0,0},.65)
@@ -972,7 +1037,7 @@ function client.draw()
         if button(x+28,y+525,300,32,'Acknowledge & choose machinery',true) then setMenu('fleet') end
         text(x+460,y+533,'J  View order',16,muted)
     end
-    if noticeTime>0 and not chatFocused and menu~='voice' and menu~='proximity' then
+    if noticeTime>0 and not chatFocused and menu~='voice' and menu~='proximity' and menu~='beta' then
         local nw=math.min(w-48,850)
         local nx=(w-nw)/2
         local ny=menu=='fleet' and (h+746)/2+8 or (menu~='' and (h+570)/2+14 or 24)

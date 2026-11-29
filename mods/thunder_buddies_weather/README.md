@@ -14,11 +14,27 @@ Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Tear
 | Thunderstorm | Rain, wet surfaces, lightning and delayed thunder. |
 | Windstorm | Wind gusts that move nearby loose objects. |
 | Tornado | A visible funnel follows a path near where the host started the event. Objects near its path get lifted and pulled around the funnel. |
-| Wildfire | Aim at trees or wood before opening the menu. The mod searches around that point for burnable surfaces and starts native Teardown fires at intervals. |
+| Wildfire | Aim at a tree or wooden wall before opening the menu. The mod tries the aimed surface first, then searches nearby. The HUD reports confirmed native ignitions, missing fuel, and the fire limit. |
 | Hurricane | Heavy rain and rotating gusts that quiet briefly during the eye. |
 
 The host starts wildfires manually. **Clear weather** ends new ignitions and restores the map environment. Existing fires keep burning under Teardown's fire simulation. Hurricanes simulate wind and rain without changing the map's water level.
 
-Other weather mods may compete for the same environment settings. Use one weather controller per session. Fire spread follows Teardown's settings and any installed fire mod.
+## Fire Spread
+
+Open **F10 → Fire Settings** as the host. **Set Default** restores the seven Fire Spread defaults from ThiccSmoke & ThiccFire v9. **Apply High preset** matches the saved High spread values. The host's choices persist between runs.
+
+| Control | Default | High |
+| --- | --- | --- |
+| Teardown Max Fire | 200 | 200 |
+| Teardown Fire Spread | 1 | 1 |
+| Despawn Teardown Fire | Yes | Yes |
+| Max Fires Detected | 100 | 200 |
+| Max Fire Spread Distance | 3 m | 3 m |
+| Trigger Fire Reaction Time | 25 s | 20 s |
+| Spawn Fire | Yes | Yes |
+
+**Spawn Fire** controls follow-on ignitions. Starting a Wildfire explicitly still attempts an initial ignition. Despawning only thins a dense source after a separate replacement ignition is confirmed. The multiplayer implementation uses Teardown's native fire simulator. It imports the Fire Spread controls and values, while the original smoke, soot, fire damage and particle menus remain part of the standalone original mod.
+
+The host's native fire limits apply during Wildfire and revert when it ends. If ThiccSmoke & ThiccFire or another known fire controller is active, Weather leaves the native limits to that mod. For a standalone Weather test, leave other fire and weather mods disabled.
 
 The mod uses the [Teardown 2.2.0 Lua API](https://teardowngame.com/modding/api.html) and references weather sounds included with the game.

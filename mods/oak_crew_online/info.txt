@@ -1,7 +1,7 @@
 name = Thunder Buddies - Demolition Crew
 author = Thunder Buddies Studios
 description = Cooperative demolition on Frustrum or Oak Street [MP] by Salad Fries. Accept site rules and press K for Equipment Dispatch. Equipment Dispatch has Excavators, Bulldozers, Plows, and a Keybinds button. Enable the separate [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166]Thunder Buddies Bulldozers[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477]Thunder Buddies Plows[/url] packs for those machines. Excavators require Thunder Buddies - Excavators MP (3847424022), based on TurtleBravo85's Realistic Excavators. Select Thunder Buddies Demolition Crew in the lobby, with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3812301496]Proximity Comms[/url] as your only chat mod. Enter opens text chat. For proximity voice: (1) [url=https://github.com/the-guy-from-arma/thunder-buddies-comms/releases/latest]Download the Windows companion[/url] and extract the ZIP. (2) Run Thunder Buddies Comms.exe and choose your microphone and headphones. (3) Choose Open mic or Push to talk and turn voice on. (4) When Proximity voice is connected appears, switch back to the game. Open mic is hands-free. Push to talk uses B by default. Press K > Proximity voice in-game for the guide and QR, or K > Discord invite for regular voice. [url=https://discord.gg/9Nq8yCPYhr]Join Thunder Buddies Discord[/url].
-version = 23
+version = 24
 tags = Gameplay
 preview = crew-preview.png
 preview_image = crew-preview.png
