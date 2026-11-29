@@ -161,22 +161,21 @@ local function groundNear(point)
     return hit and VecAdd(start,Vec(0,-distance,0)) or point
 end
 
+local function burnableFace(shape,surface,normal)
+    if IsPointInWater(surface) then return false end
+    local inside = VecSub(surface,VecScale(normal,.025))
+    return flammable[GetShapeMaterialAtPosition(shape,inside)] or
+        flammable[GetShapeMaterialAtPosition(shape,surface)]
+end
+
 local function fuelHit(start,direction,range,player)
     QueryRejectPlayer(player)
     local hit,distance,normal,shape = QueryRaycast(start,direction,range)
-    if not hit then return nil,nil end
+    if not hit or not shape or shape==0 then return end
     local surface = VecAdd(start,VecScale(direction,distance))
-    if shape and shape~=0 then
-        -- Check just inside the voxel along the face normal. This also works on
-        -- walls and thin foliage struck from the side.
-        local inside = VecSub(surface,VecScale(normal,.025))
-        local material = GetShapeMaterialAtPosition(shape,inside)
-        if not flammable[material] then material = GetShapeMaterialAtPosition(shape,surface) end
-        if flammable[material] and not IsPointInWater(surface) then
-            return VecAdd(surface,VecScale(normal,.025)),surface
-        end
+    if burnableFace(shape,surface,normal) then
+        return {surface=surface,normal=normal,shape=shape}
     end
-    return nil,surface
 end
 
 local function startEvent(kind,level,length,player)
@@ -303,22 +302,48 @@ local function findFuel(event,center,radius,spacing,source,heading)
             local height = source and math.min(12,radius+1) or 32
             fuel = fuelHit(VecAdd(probe,Vec(0,height,0)),Vec(0,-1,0),height+(source and radius or 20),event.player)
         end
-        if fuel and (not source or VecLength(VecSub(fuel,center))<=radius) and not QueryClosestFire(fuel,spacing) then
+        if fuel and (not source or VecLength(VecSub(fuel.surface,center))<=radius) and not QueryClosestFire(fuel.surface,spacing) then
             if source then return fuel end
             local separated = true
             for _,point in ipairs(event.startingPoints) do
-                if VecLength(VecSub(fuel,point))<spacing then separated=false; break end
+                if VecLength(VecSub(fuel.surface,point))<spacing then separated=false; break end
             end
             if separated then return fuel end
         end
     end
 end
 
+local retryOffsets = {{depth=-.025,side=0},{depth=.04,side=.12},{depth=.04,side=-.12}}
+
+local function retryIgnition(event,pending)
+    local fuel = pending.fuel
+    if GetFireCount()>=fireOptions.maxNative or #event.fires>=fireOptions.maxTracked or
+        not IsHandleValid(fuel.shape) then return false end
+
+    local tangent = Vec(-fuel.normal[3],0,fuel.normal[1])
+    tangent = VecLength(tangent)>.05 and VecNormalize(tangent) or Vec(1,0,0)
+    for index=pending.retries+1,#retryOffsets do
+        local offset = retryOffsets[index]
+        local surface = VecAdd(fuel.surface,VecScale(tangent,offset.side))
+        if burnableFace(fuel.shape,surface,fuel.normal) then
+            local point = VecAdd(surface,VecScale(fuel.normal,offset.depth))
+            if not IsPointInWater(point) then
+                SpawnFire(point)
+                pending.retries,pending.expires = index,clock+.72
+                if event.seeds==0 then event.fireStatus = "relighting" end
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function confirmIgnition(event)
     local pending = event.pending
     if not pending then return true end
-    local caught,position = QueryClosestFire(pending.point,.8)
+    local caught,position = QueryClosestFire(pending.fuel.surface,.8)
     if not caught and clock<pending.expires then return false end
+    if not caught and retryIgnition(event,pending) then return false end
     event.pending = nil
     if not caught then return true end
 
@@ -338,9 +363,9 @@ local function confirmIgnition(event)
     return true
 end
 
-local function tryIgnition(event,point,source)
-    SpawnFire(point)
-    event.pending = {point=point,source=source,expires=clock+.72}
+local function tryIgnition(event,fuel,source)
+    SpawnFire(VecAdd(fuel.surface,VecScale(fuel.normal,.025)))
+    event.pending = {fuel=fuel,source=source,retries=0,expires=clock+.72}
     if event.seeds==0 then event.fireStatus = "igniting" end
 end
 
@@ -571,6 +596,7 @@ local fireStatusText = {
     searching="Searching for burnable material",
     noFuel="Still searching for burnable material",
     igniting="Checking native ignition",
+    relighting="Retrying on a burnable surface",
     burning="Fire confirmed",
     atLimit="Native fire limit reached",
     out="Tracked fires are out",

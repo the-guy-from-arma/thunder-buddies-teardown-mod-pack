@@ -15,6 +15,7 @@ local surfaceMaterial = "wood"
 local pavedRadius = 0
 local ignitionDelay, failedAttempts, saturated = 0, 0, false
 local spawnedAt, pendingFire
+local spawnAttempts = {}
 local baseline = {
     rain={.15}, wetness={.12}, wind={1,0,0}, skybox={"day.dds"}, skyboxbrightness={.65},
     fogColor={.35,.45,.55}, fogParams={4,240,1,1.2}, sunBrightness={2}, ambience={"outdoor/wind.ogg"}
@@ -75,9 +76,11 @@ function GetShapeMaterialAtPosition(_,point)
     if VecLength(Vec(point[1],0,point[3]))<pavedRadius then return "masonry" end
     return surfaceMaterial
 end
+function IsHandleValid(shape) return shape==12 end
 function IsPointInWater() return false end
 function SpawnFire(point)
     spawnedAt=point
+    table.insert(spawnAttempts,point)
     if failedAttempts>0 then failedAttempts=failedAttempts-1; return end
     if ignitionDelay>0 then pendingFire={point=point,checks=ignitionDelay}; return end
     fires[#fires+1]=point
@@ -151,6 +154,7 @@ end
 
 local function startFire(level)
     fires,spawnedAt,pendingFire={},nil,nil
+    spawnAttempts={}
     server.weatherCommand(issuedKey,"start",4,level or 3,1)
     server.tick(.3)
     server.tick(.3)
@@ -165,8 +169,26 @@ assert(shared.weather.seeds==0 and spawnedAt)
 for _=1,26 do server.tick(.3) end
 assert(shared.weather.fireFronts>=4 and shared.weather.seeds>=4,
     "failed spawns are retried and delayed engine ignitions are confirmed")
+assert(spawnAttempts[1][1]==spawnAttempts[2][1] and spawnAttempts[1][3]==spawnAttempts[2][3] and
+    spawnAttempts[1][2]>0 and spawnAttempts[2][2]<0, "retry tries the same voxel just inside its face")
+assert(math.abs(VecLength(VecSub(spawnAttempts[3],spawnAttempts[1]))-.121)<.01,
+    "the next retry uses a nearby point on the same surface")
 clearFire()
 ignitionDelay=0
+failedAttempts=1
+startFire()
+surfaceMaterial="masonry"
+for _=1,9 do server.tick(.3) end
+assert(#spawnAttempts==1 and shared.weather.seeds==0, "retry revalidates the surface before spawning")
+clearFire()
+surfaceMaterial="wood"
+failedAttempts=1
+startFire()
+saturated=true
+for _=1,9 do server.tick(.3) end
+assert(#spawnAttempts==1 and shared.weather.fireStatus=="atLimit", "retry respects a fire cap reached mid-attempt")
+clearFire()
+saturated=false
 pavedRadius=32
 startFire()
 for _=1,65 do server.tick(.3) end

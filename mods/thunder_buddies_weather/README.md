@@ -17,7 +17,7 @@ Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Tear
 | Wildfire | The event searches around the host for trees and other combustible map surfaces. Severe starts up to eight separated areas, lets fires spread, and adds smoke near active fires. The HUD counts confirmed native ignitions and starting areas. |
 | Hurricane | Heavy rain and rotating gusts that quiet briefly during the eye. |
 
-Wildfire starts at Severe by default when selected. Choose a lighter intensity or a different duration before starting. If an ignition fails, the event continues searching and tries fresh fuel. **Clear weather** ends new ignitions and restores the map environment. Existing fires keep burning under Teardown's fire simulation. Hurricanes simulate wind and rain without changing the map's water level.
+Wildfire starts at Severe by default when selected. Choose a lighter intensity or a different duration before starting. If an ignition fails, the event checks the same burnable surface again and retries just inside the voxel or beside the first point. It searches for fresh fuel if those retries fail. **Clear weather** ends new ignitions and restores the map environment. Existing fires keep burning under Teardown's fire simulation. Hurricanes simulate wind and rain without changing the map's water level.
 
 ## Fire Spread
 

@@ -1,5 +1,13 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 6 · Mod pack v29
+
+The Lua tests force the first ignition attempts to fail, verify that the fallback tries points inside and beside the original burnable face, and confirm that only an engine-reported fire counts. Tests also cover the surface turning nonburnable and the fire cap being reached while an ignition is pending. The broader wildfire and weather regression suite passed.
+
+Steam accepted the update as Unlisted. The downloaded Workshop script, version metadata, and both preview images match this release.
+
+In a private Oak Street lobby, the host started a three-minute Severe Wildfire from the paved road without aiming at fuel. The HUD displayed **Retrying on a burnable surface** after the initial attempts. It showed two confirmed ignitions at 16 seconds, four starting areas by about 24 seconds, and 11 confirmed ignitions at about 32 seconds. Flames and smoke were visible on the roof of a nearby house. Guest synchronization was outside this host-only test.
+
 ## Dynamic Weather 5 · Mod pack v28
 
 The Lua suite exercises a host starting Severe Wildfire from a paved area, two failed engine ignitions followed by a delayed confirmation, eight separate starting areas and follow-on spread, a fuel-free map, and the native and tracked fire caps. It also checks host permissions, saved fire configuration, and that Auto cycle includes Severe Wildfire only after the host enables it.

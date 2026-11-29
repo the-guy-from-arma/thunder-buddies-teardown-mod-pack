@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v29
+
+- Dynamic Weather 6 retries each failed ignition at validated points on the same burnable voxel face before moving to a different area. Retries honor the existing fire limit and skip fuel that has been removed or is underwater.
+
 ## v28
 
 - Dynamic Weather 5 searches for fuel around the host, verifies native ignitions, and retries failed attempts across new surfaces. Severe Wildfire starts up to eight separate fire fronts, with wind-biased spread and smoke near active fires.
