@@ -49,6 +49,8 @@ local wildfirePreset, durationDraft, durationSaved
 local lastAlertId, alertUntil = nil, 0
 local fireMenu, fireSlider, fireSliderValue
 local skyDraft
+local menuReady = "level.thunderbuddies.weather.menu_ready"
+local menuRequest = "level.thunderbuddies.weather.open_menu"
 local fireMenuReady = "level.thunderbuddies.weather.fire_menu_ready"
 local fireMenuRequest = "level.thunderbuddies.weather.open_fire_menu"
 local environmentFields = {"rain","wetness","wind","skybox","skyboxbrightness","skyboxtint","skyboxrot",
@@ -906,16 +908,20 @@ function client.tick(dt)
     local player = GetLocalPlayer()
     local state = shared.weather
     if IsPlayerHost(player) and clientKey then
+        if not GetBool(menuReady) then SetBool(menuReady,true) end
         local shortcutVisible = state and state.showDispatchShortcut==true or false
         if GetBool(fireMenuReady)~=shortcutVisible then SetBool(fireMenuReady,shortcutVisible) end
         if GetBool(fireMenuRequest) then
             ClearKey(fireMenuRequest)
             if shortcutVisible then open,fireMenu,fireSlider,selected,skyDraft = true,true,nil,4,nil end
+        elseif GetBool(menuRequest) then
+            ClearKey(menuRequest)
+            open,fireMenu,fireSlider,skyDraft = true,false,nil,nil
         elseif InputPressed("f10") and not GetBool("proxchat.typing."..player) then
             open=not open
             fireMenu,fireSlider,skyDraft = false,nil,nil
         end
-        if PauseMenuButton("Thunder Buddies Weather","bottom_bar") then
+        if not GetBool("level.thunderbuddies.livingworld.fieldbook") and PauseMenuButton("Weather","bottom_bar") then
             open,fireMenu,skyDraft = true,false,nil
             SetPaused(false)
         end
@@ -924,6 +930,8 @@ function client.tick(dt)
         end
     else
         open,skyDraft = false,nil
+        if GetBool(menuReady) then ClearKey(menuReady) end
+        if GetBool(menuRequest) then ClearKey(menuRequest) end
         if GetBool(fireMenuReady) then ClearKey(fireMenuReady) end
         if GetBool(fireMenuRequest) then ClearKey(fireMenuRequest) end
     end

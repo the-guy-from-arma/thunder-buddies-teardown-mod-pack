@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v39
+
+- Dynamic Weather 12 and Fire Overhaul move their pause shortcuts into Fieldbook > City settings on Living World career maps. Other maps still offer the shortcuts in the native pause menu, and F10 and the Fire Overhaul key binding still open the mods.
+- Opened both settings panels from Fieldbook in Oak Street single-player at 1920 × 1080. The Dynamic Weather Lua regression suite passed, and the Fire Overhaul menu compiled.
+
 ## v38
 
 - Demolition Crew 28 uses the lobby's configured player limit for Dispatch and server-side vehicle requests. A 12-player lobby has 12 fleet slots and a 6-player lobby has 6, including when only the host is connected. Each worker can hold one machine.

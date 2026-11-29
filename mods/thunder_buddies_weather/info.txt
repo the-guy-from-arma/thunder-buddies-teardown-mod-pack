@@ -1,6 +1,6 @@
 name = Thunder Buddies - Dynamic Weather
 author = Thunder Buddies Studios
 description = Press F10 as host to set sky conditions, fog and time of day, or start weather events with radio warnings. Includes EF0–EF5 tornadoes, wildfires, thunderstorms, windstorms and hurricanes.
-version = 11
+version = 12
 tags = Gameplay
 preview = preview.png

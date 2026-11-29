@@ -208,9 +208,15 @@ end
 
 
 function Menu_GenerateGameMenuTick()
-    if PauseMenuButton("Fire Overhaul Settings") then
-		_Menu_UI = not _Menu_UI
-	end
+    local ready="level.thunderbuddies.fireoverhaul.menu_ready"
+    local request="level.thunderbuddies.fireoverhaul.open_menu"
+    if not GetBool(ready) then SetBool(ready,true) end
+    if GetBool(request) then
+        ClearKey(request)
+        _Menu_UI = true
+    elseif not GetBool("level.thunderbuddies.livingworld.fieldbook") and PauseMenuButton("Fire Overhaul") then
+        _Menu_UI = not _Menu_UI
+    end
 end
 
 function Menu_GenerateGameMenu()

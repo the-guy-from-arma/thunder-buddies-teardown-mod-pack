@@ -1,6 +1,6 @@
 name = Thunder Buddies Fire Overhaul
 author = Thunder Buddies Studios
-description = Single-player fire and smoke overhaul. Press U or open Fire Overhaul Settings in the pause menu. Tune fire spread, smoke, soot, lighting, particles, wind, and material behavior with adjustable presets. Enable one fire overhaul at a time. For multiplayer wildfire events use Thunder Buddies Dynamic Weather. [url=https://discord.gg/9Nq8yCPYhr]Thunder Buddies Discord[/url]
+description = Single-player fire and smoke overhaul. Press U or open Fire Overhaul in the pause menu. On Living World maps, open Fieldbook and select Fire Overhaul in City settings. Tune fire spread, smoke, soot, lighting, particles, wind, and material behavior with adjustable presets. Enable one fire overhaul at a time. For multiplayer wildfire events use Thunder Buddies Dynamic Weather. [url=https://discord.gg/9Nq8yCPYhr]Thunder Buddies Discord[/url]
 tags = Gameplay
 preview = preview.png
 preview_image = preview.png
