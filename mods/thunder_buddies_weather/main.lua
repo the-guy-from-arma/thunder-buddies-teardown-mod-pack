@@ -3,7 +3,7 @@
 local profiles = {
     {name="Thunderstorm", summary="Heavy rain, lightning and delayed thunder.", rain=.76, wind=8, sky=.22, visibility=125, wet=.72, thunder=true},
     {name="Windstorm", summary="Dry gusts scatter light debris.", rain=0, wind=18, sky=.65, visibility=210, wet=.02},
-    {name="Tornado", summary="A moving funnel tears into roofs and walls.", rain=.24, wind=15, sky=.25, visibility=130, wet=.36, thunder=true},
+    {name="Tornado", summary="A rotating funnel can tear into buildings and snap lines.", rain=.24, wind=15, sky=.25, visibility=145, wet=.36, thunder=true},
     {name="Wildfire", summary="Ignition favors combustible roofs and exterior walls.", rain=0, wind=9, sky=.37, visibility=104, wet=0},
     {name="Hurricane", summary="Driving rain and rotating gusts with a brief lull.", rain=1, wind=26, sky=.13, visibility=93, wet=1, thunder=true}
 }
@@ -20,10 +20,14 @@ local wildfireProfiles = {
     {fronts=4, searchRange=68, separation=7, radius=8, reaction=6, interval=1.0},
     {fronts=8, searchRange=104, separation=9, radius=15, reaction=3, interval=.65},
 }
+-- EF ratings are presets for this simulation. Start at EF2 by default.
 local tornadoProfiles = {
-    {radius=7, cuts=1, soft=.48, medium=.12, hard=0, mass=500},
-    {radius=12, cuts=2, soft=.95, medium=.58, hard=.10, mass=2000},
-    {radius=18, cuts=3, soft=1.45, medium=1.02, hard=.38, mass=4500},
+    {label="EF0", radius=6,  cuts=1, soft=.40, medium=.07, hard=0,   mass=250,  wires=0, height=19, width=4,  power=.55},
+    {label="EF1", radius=9,  cuts=1, soft=.65, medium=.28, hard=.06, mass=850,  wires=1, height=23, width=6,  power=.65},
+    {label="EF2", radius=13, cuts=2, soft=.95, medium=.58, hard=.15, mass=2300, wires=2, height=28, width=8,  power=.80},
+    {label="EF3", radius=18, cuts=3, soft=1.45,medium=1.02,hard=.38, mass=4500, wires=3, height=33, width=11, power=1},
+    {label="EF4", radius=23, cuts=4, soft=1.80,medium=1.28,hard=.65, mass=6500, wires=4, height=38, width=14, power=1.18},
+    {label="EF5", radius=28, cuts=5, soft=2.10,medium=1.55,hard=.90, mass=8500, wires=5, height=43, width=18, power=1.35},
 }
 local structuralMaterials = {wood=true,plaster=true,plastic=true,glass=true,brick=true,
     concrete=true,masonry=true,hardmasonry=true,metal=true,weakmetal=true,hardmetal=true}
@@ -36,7 +40,9 @@ local saved, current, host, hostKey
 local clock, nextCommand, serial = 0, 0, 0
 local auto, nextFront, autoIndex = false, nil, 0
 local autoStrength, autoDuration, autoWildfire = 2, durations[2], false
+local tornadoLevel, autoTornadoLevel = 3,3
 local open, clientKey, thunder, roar, lastFlash, thunderAt, dustAt, smokeAt
+local funnelCenter, funnelEvent, lastLineSnap
 local selected, strength, duration = 1, 2, 2
 local wildfireStrength, wildfireDuration = 3, nil
 local wildfirePreset, durationDraft, durationSaved
@@ -162,6 +168,9 @@ local function publish()
         state.fireFronts = #current.startingPoints
         state.structureIgnitions = current.structureIgnitions
         state.tornadoCuts = current.tornadoCuts
+        state.lineSnaps = current.lineSnaps
+        state.lastSnap = current.lastSnap
+        state.direction = current.direction
         state.plumes = current.plumes
     end
     shared.weather = state
@@ -230,10 +239,10 @@ local function startEvent(kind,level,length,player)
     if kind==3 then origin=tornadoGround(VecAdd(pos,VecScale(direction,16)))
     elseif kind~=4 then origin=groundNear(VecAdd(pos,VecScale(direction,36))) end
     current = {
-        id=serial,kind=kind,level=level,power=strengths[level],finish=clock+length,since=clock,
+        id=serial,kind=kind,level=level,power=kind==3 and tornadoProfiles[level].power or strengths[level],finish=clock+length,since=clock,
         origin=origin,center=origin,direction=direction,heading=math.atan2(direction[3],direction[1]),
         update=clock,lightning=clock+3,flash=0,seeds=0,structureIgnitions=0,fireAt=clock,impulseAt=clock,
-        player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},tornadoCuts=0,
+        player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},tornadoCuts=0,lineSnaps=0,
         searchAngle=kind==4 and math.random()*math.pi*2 or nil,fireStatus=kind==4 and "searching" or nil
     }
     nextFront = nil
@@ -257,7 +266,7 @@ local function readDuration(value)
     if minutes then return customSeconds(tonumber(minutes)*60+tonumber(seconds)) end
 end
 
-function server.weatherCommand(key,action,kind,level,length)
+function server.weatherCommand(key,action,kind,level,length,autoCategory)
     if not host or not IsPlayerHost(host) or key~=hostKey or clock<nextCommand then return end
     nextCommand = clock+.25
     local seconds = safeIndex(length,#durations) and durations[length] or customSeconds(length)
@@ -267,10 +276,15 @@ function server.weatherCommand(key,action,kind,level,length)
     elseif action=="auto" and safeIndex(level,#levels) and seconds then
         auto = not auto
         autoStrength,autoDuration = level,seconds
+        if safeIndex(autoCategory,#tornadoProfiles) then autoTornadoLevel=autoCategory end
         nextFront = auto and not current and clock+12 or nil
         publish()
-    elseif action=="start" and safeIndex(kind,#profiles) and safeIndex(level,#levels) and seconds then
+    elseif action=="start" and safeIndex(kind,#profiles)
+        and safeIndex(level,kind==3 and #tornadoProfiles or #levels) and seconds then
         startEvent(kind,level,seconds,host)
+    elseif action=="tornadoLevel" and current and current.kind==3 and safeIndex(level,#tornadoProfiles) then
+        current.level,current.power = level,tornadoProfiles[level].power
+        publish()
     elseif action=="wildfireDuration" and (kind==false or customSeconds(kind)) then
         wildfireDuration = customSeconds(kind)
         if wildfireDuration then SetInt(durationKey,wildfireDuration) else ClearKey(durationKey) end
@@ -315,7 +329,7 @@ end
 local function pushDebris(event,wind)
     local vortex = event.kind==3
     local center = event.center
-    local radius = vortex and 25 or 37
+    local radius = vortex and (tornadoProfiles[event.level].radius+7) or 37
     local lower = Vec(radius,7,radius)
     local upper = Vec(radius,vortex and 30 or 14,radius)
     QueryRequire("dynamic physical")
@@ -387,6 +401,89 @@ local function tearStructures(event,power)
                 cuts = cuts+1
                 event.tornadoCuts = event.tornadoCuts+1
                 if cuts>=profile.cuts then return end
+            end
+        end
+    end
+end
+
+local function findPowerLines()
+    -- Oak Street tags the crossarms, while the ropes themselves are untagged.
+    local poles,lines = {},{}
+    for _,shape in ipairs(FindShapes("elec",true)) do
+        local low,high = GetShapeBounds(shape)
+        if high[1]-low[1]<6 and high[3]-low[3]<6 then
+            poles[#poles+1] = {low=low,high=high}
+        end
+    end
+    local function nearPole(point)
+        for _,pole in ipairs(poles) do
+            local low,high = pole.low,pole.high
+            if point[1]>=low[1]-1.5 and point[1]<=high[1]+1.5 and
+                point[2]>=low[2]-1.5 and point[2]<=high[2]+1.5 and
+                point[3]>=low[3]-1.5 and point[3]<=high[3]+1.5 then return true end
+        end
+        return false
+    end
+    for _,joint in ipairs(FindJoints("",true)) do
+        if GetJointType(joint)=="rope" and not IsJointBroken(joint) and not HasTag(joint,"unbreakable") then
+            local points = GetRopeNumberOfPoints(joint)
+            if points>1 then
+                local first,last = GetRopePointPosition(joint,1),GetRopePointPosition(joint,points)
+                if first and last then
+                    local span = VecSub(last,first)
+                    local overhead = span[1]^2+span[3]^2>=81 and math.abs(span[2])<4
+                    if HasTag(joint,"powerline") or (overhead and nearPole(first) and nearPole(last)) then
+                        lines[#lines+1] = joint
+                    end
+                end
+            end
+        end
+    end
+    return lines
+end
+
+local function closestWirePoint(joint,count,center,radius)
+    local nearest,closest = nil,radius^2
+    local a = GetRopePointPosition(joint,1)
+    for i=2,count do
+        local b = GetRopePointPosition(joint,i)
+        if not a or not b then return nearest end
+        local d,c = VecSub(b,a),VecSub(center,a)
+        local t = math.max(0,math.min(1,(c[1]*d[1]+c[3]*d[3])/math.max(.001,d[1]^2+d[3]^2)))
+        local onRope = VecAdd(a,VecScale(d,t))
+        local x,y,z = onRope[1]-center[1],onRope[2]-center[2],onRope[3]-center[3]
+        local distance = x*x+z*z
+        if y>=3 and y<=21 and distance<closest then nearest,closest=onRope,distance end
+        a = b
+    end
+    return nearest
+end
+
+local function snapPowerLines(event,envelope)
+    local profile = tornadoProfiles[event.level]
+    if profile.wires==0 or envelope<.48 then return end
+    event.powerLines = event.powerLines or findPowerLines()
+    local center = event.center
+    local radius = profile.radius*(.34+.66*envelope)
+    local budget = profile.wires
+    for i=#event.powerLines,1,-1 do
+        local joint = event.powerLines[i]
+        if not IsHandleValid(joint) or IsJointBroken(joint) then
+            table.remove(event.powerLines,i)
+        else
+            local low,high = GetRopeBounds(joint)
+            if low and high and low[1]<center[1]+radius and high[1]>center[1]-radius and
+                low[3]<center[3]+radius and high[3]>center[3]-radius then
+                local count = GetRopeNumberOfPoints(joint)
+                local point = closestWirePoint(joint,count,center,radius)
+                if point then
+                    BreakRope(joint,point)
+                    table.remove(event.powerLines,i)
+                    event.lineSnaps = event.lineSnaps+1
+                    event.lastSnap = point
+                    budget = budget-1
+                    if budget==0 then break end
+                end
             end
         end
     end
@@ -575,7 +672,10 @@ local function updateFront(event)
         event.lightning = clock+math.random(7,16)/event.power
     end
     if (event.kind==2 or event.kind==3 or event.kind==5) and clock>=event.impulseAt then
-        if event.kind==3 then tearStructures(event,envelope) end
+        if event.kind==3 then
+            snapPowerLines(event,envelope)
+            tearStructures(event,envelope)
+        end
         pushDebris(event,wind)
         event.impulseAt = clock+.40
     end
@@ -601,7 +701,8 @@ function server.tick(dt)
     elseif not current and auto and nextFront and host and clock>=nextFront then
         repeat autoIndex = autoIndex%#AUTO+1 until AUTO[autoIndex]~=4 or autoWildfire
         local kind = AUTO[autoIndex]
-        startEvent(kind,kind==4 and 3 or autoStrength,(kind==4 and wildfireDuration) or autoDuration,host)
+        local level = (kind==3 and autoTornadoLevel) or (kind==4 and 3) or autoStrength
+        startEvent(kind,level,(kind==4 and wildfireDuration) or autoDuration,host)
     elseif not current and auto and math.floor(clock)~=math.floor(clock-dt) then
         publish()
     end
@@ -636,25 +737,69 @@ local function wildfireSmoke(plumes,camera)
     end
 end
 
-local function funnel(center)
+local function funnel(center,direction,category,now,distant)
+    local profile = tornadoProfiles[category]
+    local height,width = profile.height,profile.width
+    local rings = distant and 13 or 17+category*2
+    local spin = now*(2.7+.22*category)
     ParticleReset()
     ParticleType("smoke")
-    ParticleColor(.32,.30,.27,.18,.18,.19)
-    ParticleAlpha(.60,0,"easein",.1,.35)
-    ParticleRadius(1.7,4.6,"linear")
-    ParticleDrag(.18)
-    local now = GetTime()
-    for i=1,23 do
-        local height = i*.92
-        local angle = now*6+i*.9
-        local radius = 1.3+height*.22
+    ParticleColor(.36,.36,.39,.19,.21,.26)
+    ParticleAlpha(.80,0,"smooth",.04,.45)
+    ParticleDrag(.65)
+    for i=1,rings do
+        local t = (i-.5)/rings
+        local y = t*height
+        local bend = -.34*width*t*t
+        local base = VecAdd(center,Vec(direction[1]*bend+width*.10*math.sin(t*5+now*.8)*t,
+            y,direction[3]*bend+width*.08*math.cos(t*5+now*.8)*t))
+        local radius = width*(.16+.67*t^1.4+.17*t^6)
+        local angle = spin-t*8
+        ParticleRadius(1+radius*.31,1.8+radius*.43,"linear")
+        for j=0,1 do
+            local x,z = math.cos(angle+j*math.pi),math.sin(angle+j*math.pi)
+            SpawnParticle(VecAdd(base,Vec(x*radius,0,z*radius)),Vec(-z*2.6,1.8,x*2.6),1.42)
+        end
+        if i%4==0 then SpawnParticle(base,Vec(0,2.2,0),1.70) end
+    end
+
+    -- Broad low cloud at the top and a separate skirt where the funnel touches down.
+    ParticleColor(.30,.32,.37,.23,.25,.30)
+    ParticleAlpha(.58,0,"smooth",.07,.42)
+    ParticleRadius(2.1+width*.28,3.2+width*.36,"linear")
+    for i=1,(distant and 5 or 9) do
+        local angle = spin*.32+i*2.39996
         local x,z = math.cos(angle),math.sin(angle)
-        local pos = VecAdd(center,Vec(x*radius,height,z*radius))
-        SpawnParticle(pos,Vec(-z*5.6,2.7,x*5.6),1.40)
+        local radius = width*(.85+.11*(i%5))
+        local base = VecAdd(center,Vec(x*radius-direction[1]*width*.34,height+i%3,z*radius-direction[3]*width*.34))
+        SpawnParticle(base,Vec(-z*2.1,.6,x*2.1),2.35)
+    end
+    ParticleColor(.36,.26,.19,.27,.23,.21)
+    ParticleAlpha(.68,0,"smooth",.03,.35)
+    ParticleRadius(1.1+width*.12,2.1+width*.18,"linear")
+    for i=1,(distant and 6 or 10) do
+        local angle = spin*1.5+i*2.39996
+        local x,z = math.cos(angle),math.sin(angle)
+        local radius = width*(.23+.09*(i%5))
+        SpawnParticle(VecAdd(center,Vec(x*radius,.75+(i%3)*.65,z*radius)),Vec(-z*5,1.1+i%3,x*5),1.3)
     end
 end
 
-function client.tick()
+local function lineFlash(point)
+    PointLight(point,.47,.72,1,1.8)
+    ParticleReset()
+    ParticleColor(.56,.81,1,1,.67,.25)
+    ParticleRadius(.05,.015)
+    ParticleEmissive(8,2)
+    ParticleGravity(-9)
+    ParticleStretch(2)
+    for i=1,12 do
+        local angle = i*2.39996
+        SpawnParticle(point,Vec(math.cos(angle)*3.5,1+i%3,math.sin(angle)*3.5),.30+i%3*.08)
+    end
+end
+
+function client.tick(dt)
     local player = GetLocalPlayer()
     local state = shared.weather
     if IsPlayerHost(player) and clientKey then
@@ -676,7 +821,7 @@ function client.tick()
         if GetBool(fireMenuReady) then ClearKey(fireMenuReady) end
         if GetBool(fireMenuRequest) then ClearKey(fireMenuRequest) end
     end
-    if not state or not state.kind then thunderAt=nil; return end
+    if not state or not state.kind then thunderAt,funnelEvent=nil,nil; return end
     local now = GetTime()
     local center, camera = state.center, GetCameraTransform().pos
     local distance = VecLength(VecSub(center,camera))
@@ -696,9 +841,21 @@ function client.tick()
         PlaySound(thunder,camera,.36)
         thunderAt=nil
     end
-    if state.kind==3 and distance<125 then
-        if now>=dustAt then funnel(center); dustAt=now+.12 end
-        PlayLoop(roar,center,.38)
+    if state.kind==3 then
+        if funnelEvent~=state.id then
+            funnelEvent,funnelCenter,lastLineSnap,dustAt = state.id,center,state.lineSnaps,now
+        end
+        funnelCenter = VecAdd(funnelCenter,VecScale(VecSub(center,funnelCenter),math.min(1,(dt or .016)*10)))
+        if distance<170 and now>=dustAt then
+            local distant = distance>86
+            funnel(funnelCenter,state.direction,state.level,now,distant)
+            dustAt = now+(distant and .20 or .14)
+        end
+        if distance<125 then PlayLoop(roar,funnelCenter,.38) end
+        if state.lineSnaps~=lastLineSnap then
+            lastLineSnap = state.lineSnaps
+            if state.lastSnap and VecLength(VecSub(state.lastSnap,camera))<100 then lineFlash(state.lastSnap) end
+        end
     end
 end
 
@@ -860,16 +1017,22 @@ local function drawBroadcast(state)
     UiText(alert.guidance); UiPop()
 end
 
+local function eventName(kind,level)
+    return kind==3 and (tornadoProfiles[level].label.." Tornado") or profiles[kind].name
+end
+
 function client.draw()
     local state = shared.weather or {}
     drawBroadcast(state)
     if not open then
         if not state.kind then return end
-        local profile = profiles[state.kind]
-        local label = profile.name .. "   " .. string.format("%d:%02d",math.floor(state.left/60),state.left%60)
+        local label = eventName(state.kind,state.level) .. "   " .. formatTime(state.left)
         if state.eye then label = label .. "   ·   Eye passing" end
         if state.kind==3 and state.tornadoCuts and state.tornadoCuts>0 then
-            label = label .. "   ·   " .. state.tornadoCuts .. " structural breaks"
+            label = label .. "   ·   " .. state.tornadoCuts .. (state.tornadoCuts==1 and " structural break" or " structural breaks")
+        end
+        if state.kind==3 and state.lineSnaps>0 then
+            label = label .. "   ·   " .. state.lineSnaps .. (state.lineSnaps==1 and " line snapped" or " lines snapped")
         end
         if state.kind==4 then
             local status = fireStatusText[state.fireStatus]
@@ -895,7 +1058,7 @@ function client.draw()
     UiColor(.26,.62,.90); UiRect(720,3)
     at(24,19,"THUNDER BUDDIES STUDIOS",14,true)
     at(24,43,"Weather Control",31)
-    at(24,91,state.kind and ("Active · "..profiles[state.kind].name.." · "..state.left.."s left") or
+    at(24,91,state.kind and ("Active · "..eventName(state.kind,state.level).." · "..state.left.."s left") or
         (state.auto and ("Next front in "..(state.wait or 0).."s") or "Weather follows the map"),17,true)
     for i,profile in ipairs(profiles) do
         UiPush(); UiTranslate(24,124+(i-1)*49); UiFont("bold.ttf",17); UiColor(1,1,1)
@@ -909,12 +1072,20 @@ function client.draw()
     elseif selected==3 then
         at(254,193,"Face the street or building you want it to cross.",16,true)
     end
-    at(254,231,"Intensity",16,true)
+    local tornadoSelected = selected==3
+    at(254,231,tornadoSelected and "Tornado category" or "Intensity",16,true)
     at(254,309,"Duration",16,true)
     local length = (selected==4 and (wildfirePreset or state.wildfireDuration)) or duration
+    if tornadoSelected then
+        for i,profile in ipairs(tornadoProfiles) do
+            UiPush(); UiTranslate(254+(i-1)*66,252); UiFont("bold.ttf",17); UiColor(1,1,1)
+            if button(profile.label,56,35,tornadoLevel==i) then tornadoLevel=i end
+            UiPop()
+        end
+    end
     for i=1,3 do
         UiPush(); UiTranslate(254+(i-1)*133,252); UiFont("bold.ttf",17); UiColor(1,1,1)
-        if button(levels[i],122,35,(selected==4 and wildfireStrength or strength)==i) then
+        if not tornadoSelected and button(levels[i],122,35,(selected==4 and wildfireStrength or strength)==i) then
             if selected==4 then wildfireStrength=i else strength=i end
         end
         UiTranslate(0,77)
@@ -934,15 +1105,27 @@ function client.draw()
         end
     end
     UiPush(); UiTranslate(254,388); UiFont("bold.ttf",17); UiColor(1,1,1)
-    if button("Start "..profiles[selected].name.."  ·  "..formatTime(durations[length] or length),388,44,true) then
-        ServerCall("server.weatherCommand",clientKey,"start",selected,selected==4 and wildfireStrength or strength,length)
+    local level = (tornadoSelected and tornadoLevel) or (selected==4 and wildfireStrength) or strength
+    local liveTornado = tornadoSelected and state.kind==3
+    local startLabel = liveTornado and ("Restart "..tornadoProfiles[level].label) or ("Start "..eventName(selected,level))
+    if button(startLabel.."  ·  "..formatTime(durations[length] or length),liveTornado and 228 or 388,44,true) then
+        ServerCall("server.weatherCommand",clientKey,"start",selected,level,length)
         open=false
         wildfirePreset=nil
+    end
+    if liveTornado then
+        UiTranslate(240,0)
+        local changing = state.level~=tornadoLevel
+        local label = (changing and "Apply " or "Running ")..tornadoProfiles[tornadoLevel].label
+        if button(label,148,44,changing) and changing then
+            ServerCall("server.weatherCommand",clientKey,"tornadoLevel",0,tornadoLevel)
+            open=false
+        end
     end
     UiPop()
     UiPush(); UiTranslate(24,462); UiFont("bold.ttf",16); UiColor(1,1,1)
     if button(state.auto and "Auto cycle on" or "Auto cycle off",158,33,state.auto) then
-        ServerCall("server.weatherCommand",clientKey,"auto",0,strength,duration)
+        ServerCall("server.weatherCommand",clientKey,"auto",0,strength,duration,tornadoLevel)
     end
     UiTranslate(172,0)
     if button("Clear weather",152,33,false) then ServerCall("server.weatherCommand",clientKey,"clear") end

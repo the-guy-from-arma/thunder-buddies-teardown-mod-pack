@@ -4,7 +4,7 @@ Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Tear
 
 1. For multiplayer, subscribe to the separate Unlisted **Thunder Buddies - Dynamic Weather** item. For local sandbox, copy this folder to `Documents/Teardown/mods/` and enable it in Mod Manager. [Steam Workshop download](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254)
 2. Load Oak Street [MP], Frustrum, or another sandbox map. In multiplayer, enable the subscribed Weather item in **Global mods** when creating the lobby. The Crew game mode is optional.
-3. Press **F10** as host to open **Weather Control**. It is also available in the pause menu. Choose a weather event, intensity, and duration, then select **Start selected event**.
+3. Press **F10** as host to open **Weather Control**. It is also available in the pause menu. Choose an event, intensity or tornado category, and duration, then select **Start**.
 4. Use **Auto cycle** to rotate storms. After an initial 12-second delay, events are separated by 35 seconds of the map's original weather. To let it start Severe Wildfire automatically, turn on **Auto Wildfire** in **Fire Settings** for the session. Select **Clear weather** to cancel the event and stop the cycle.
 
 ## Events
@@ -13,13 +13,15 @@ Controls thunderstorms, windstorms, tornadoes, wildfires, and hurricanes in Tear
 | --- | --- |
 | Thunderstorm | Rain, wet surfaces, lightning and delayed thunder. |
 | Windstorm | Wind gusts that move nearby loose objects. |
-| Tornado | A visible funnel moves in the direction the host is facing. The funnel tears through nearby roofs and walls and lifts detached debris. Severe reaches up to 18 m from the funnel and makes up to three cuts per damage update. The HUD counts confirmed structural break points. |
+| Tornado | Rotating cloud bands flare toward the top and kick up dust at ground level. The funnel tears through roofs and walls, lifts debris, and can snap overhead lines in its path. The HUD shows the EF category, structural breaks, and line snaps. |
 | Wildfire | The event searches around the host and favors combustible roofs and exterior walls. Severe starts up to eight separated areas, lets fires spread, and adds smoke near active fires. The HUD counts confirmed native ignitions, starting areas, and structure ignitions. |
 | Hurricane | Heavy rain and rotating gusts that quiet briefly during the eye. |
 
 Each event starts with a fictional Thunder Buddies National Weather Broadcast. All players receive the caption and the same original two-tone radio cue, brief squelch, and radio-filtered voice bulletin. The five Ogg Vorbis clips in `audio/` are mastered at roughly −14 LUFS and play at full Teardown UI volume. The American English narration was generated with the `af_heart` voice from Kokoro 82M. Only the finished audio ships with the mod. [Kokoro model and license](https://huggingface.co/hexgrad/Kokoro-82M) · [Kokoro ONNX release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)
 
-For a deliberate tornado path, stand on the ground and face the street or building you want the funnel to cross before opening F10. The funnel starts about 16 m ahead and drifts sideways as it advances. Damage to the map persists after clearing the weather.
+To aim a tornado, stand on the ground and face the street or building you want the funnel to cross before opening **F10 → Tornado**. It starts about 16 m ahead and drifts sideways as it advances. Select **EF0–EF5** before starting, or choose a new category while it is running and select **Apply EF…**. The remaining time and path continue. Auto cycle uses the category selected when enabled. Map damage persists after clearing the weather.
+
+EF0 leaves overhead lines intact and limits structural damage to a 6 m radius. EF3 reaches 18 m and EF5 reaches 28 m. Higher presets increase the size of the funnel, the number and size of cuts, and the weight of debris the wind can lift. Line snapping uses native Teardown rope joints. The mod recognizes lines spanning Oak Street's tagged utility crossarms and maps with `powerline`-tagged ropes. [Teardown rope API](https://teardowngame.com/modding/api.html#BreakRope) · [National Weather Service Enhanced Fujita scale](https://www.weather.gov/oun/efscale)
 
 Wildfire starts at Severe by default when selected. The event favors roofs and exterior walls in its search area and uses vegetation or other fuel when suitable building surfaces are scarce. If an ignition fails, the event checks the same burnable surface again and retries just inside the voxel or beside the first point. It searches for fresh fuel if those retries fail. **Clear weather** ends new ignitions and restores the map environment. Existing fires keep burning under Teardown's fire simulation. Hurricanes simulate wind and rain without changing the map's water level.
 

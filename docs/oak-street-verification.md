@@ -1,5 +1,11 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 10 · Mod pack v33
+
+With Oak Street's **Utility Poles** option enabled, the overhead wires stayed intact when the one-minute event started at EF0. Selecting EF5 and **Apply EF5** during the event kept its countdown and path. At 0:43 remaining, the HUD showed 88 structural breaks and 18 lines snapped. Several severed ends hung from the first crossarm and dropped into the street while the expanded funnel moved into the neighborhood. The Lua suite also checked category bounds, host permission, and that unrelated and out-of-range ropes stayed intact.
+
+Steam accepted the update as Unlisted. The subscribed script, metadata, readme, and both preview images matched the release files. In a private Oak Street lobby with Demolition Crew on Teardown 2.2.0, a fresh EF5 start showed 14 line snaps and 60 structural breaks at 0:55 remaining. The wire ends visibly swung down past the crossarm and remained down after **Clear weather**. The test used one host. Guest synchronization remains unverified.
+
 ## Dynamic Weather 9 and Admin Tools 11 · Mod pack v32
 
 Tested the downloaded Unlisted Workshop builds in a private, host-only Oak Street lobby in Teardown 2.2.0. The downloaded scripts and metadata for both mods and all five weather audio files matched the release files.

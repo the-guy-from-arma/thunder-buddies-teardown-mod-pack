@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v33
+
+- Dynamic Weather 10 adds EF0–EF5 tornado presets and lets the host change the category while a tornado is running. Category affects funnel size, structural damage, debris lift, and the number of power lines that can snap.
+- The tornado has two twisting cloud bands, a broad cloud cap, and a rotating dust skirt. It can sever Oak Street's overhead wires as it moves past them. The HUD shows the category and counts structural breaks and line snaps.
+
 ## v32
 
 - Dynamic Weather 9 sends the tornado in the direction the host is facing. It tears through nearby roofs and walls, then lifts the detached debris. Intensity controls how wide and destructive the funnel is.

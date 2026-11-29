@@ -27,6 +27,14 @@ local tornadoShapes = {
     [27] = {low={-5,0,-17},high={-4,4,-10},height=2,offset=-5,material="masonry"},
 }
 local structuralHits, liftedPanels = {}, 0
+local wires = {
+    [51]={{-16,7,-21},{0,6,-21},{16,7,-21}},
+    [52]={{-16,8,-22},{0,7,-22},{16,8,-22}},
+    [53]={{-16,2,-21},{16,2,-21}},
+    [54]={{-16,7,70},{16,7,70}},
+    [55]={{-16,7,-21},{16,7,-21}},
+}
+local severedWires = {}
 local baseline = {
     rain={.15}, wetness={.12}, wind={1,0,0}, skybox={"day.dds"}, skyboxbrightness={.65},
     fogColor={.35,.45,.55}, fogParams={4,240,1,1.2}, sunBrightness={2}, ambience={"outdoor/wind.ogg"}
@@ -95,10 +103,15 @@ function GetShapeMaterialAtPosition(shape,point)
     if VecLength(Vec(point[1],0,point[3]))<pavedRadius then return "masonry" end
     return shape==13 and "foliage" or surfaceMaterial
 end
-function HasTag(shape,tag) return tag=="unbreakable" and tornadoShapes[shape] and tornadoShapes[shape].unbreakable end
+function HasTag(shape,tag)
+    if tag=="powerline" then return shape==54 end
+    return tag=="unbreakable" and (shape==55 or (tornadoShapes[shape] and tornadoShapes[shape].unbreakable))
+end
 function GetShapeBounds(shape)
     local object=tornadoShapes[shape]
     if object then return object.low,object.high end
+    if shape==56 then return Vec(-16.4,6.8,-22),Vec(-15.6,8.2,-21) end
+    if shape==57 then return Vec(15.6,6.8,-22),Vec(16.4,8.2,-21) end
     assert(shape==12); return Vec(),Vec(7,1,5)
 end
 function GetShapeBody(shape) return shape end
@@ -113,7 +126,22 @@ function MakeHole(point,soft,medium,hard)
     structuralHits[#structuralHits+1]=medium
     return 8
 end
-function IsHandleValid(shape) return shape==12 or shape==13 or tornadoShapes[shape]~=nil end
+function IsHandleValid(shape) return shape==12 or shape==13 or tornadoShapes[shape]~=nil or wires[shape]~=nil end
+function FindShapes(tag,global) assert(tag=="elec" and global); return {56,57} end
+function FindJoints(tag,global) assert(tag=="" and global); return {51,52,53,54,55,58} end
+function GetJointType(joint) return wires[joint] and "rope" or "hinge" end
+function IsJointBroken(joint) return severedWires[joint]~=nil end
+function GetRopeNumberOfPoints(joint) return #wires[joint] end
+function GetRopePointPosition(joint,index) return wires[joint][index] end
+function GetRopeBounds(joint)
+    local a,b=wires[joint][1],wires[joint][#wires[joint]]
+    return Vec(a[1],a[2]-1,a[3]),b
+end
+function BreakRope(joint,point)
+    assert((joint==51 or joint==52) and not severedWires[joint],"only nearby eligible spans break, once each")
+    assert(math.abs(point[1])<9 and point[3]==wires[joint][1][3],"the break lies on the rope inside the funnel")
+    severedWires[joint]=point
+end
 function IsPointInWater() return false end
 function SpawnFire(point)
     spawnedAt=point
@@ -163,7 +191,7 @@ server.tick(.3)
 server.weatherCommand("invalid","start",1,2,2)
 assert(not shared.weather.kind and next(writes)==nil)
 for kind=1,5 do
-    server.weatherCommand(issuedKey,"start",kind,3,1)
+    server.weatherCommand(issuedKey,"start",kind,kind==3 and 4 or 3,1)
     assert(shared.weather.kind==kind and shared.weather.left==60)
     local previous=shared.weather.center
     for _=1,16 do server.tick(.3) end
@@ -173,7 +201,8 @@ for kind=1,5 do
     if kind==3 then
         assert(shared.weather.center[3]<previous[3] and shared.weather.tornadoCuts==#structuralHits)
         assert(#structuralHits>=8 and #structuralHits<=24 and liftedPanels>0,
-            "Severe Tornado follows the view, cuts the nearby roof and wall within budget, and lifts detached panels")
+            "EF3 follows the view, cuts the nearby roof and wall within budget, and lifts detached panels")
+        assert(shared.weather.lineSnaps==2 and severedWires[51] and severedWires[52])
     end
     if kind==4 then
         assert(#fires>=4 and shared.weather.fireFronts>=4 and shared.weather.fireStatus=="burning" and writes.rain[1]==0,
@@ -192,6 +221,25 @@ for kind=1,5 do
     end
     server.tick(.3)
 end
+
+severedWires={}
+server.weatherCommand(issuedKey,"start",3,7,1)
+assert(not shared.weather.kind,"invalid EF rank is rejected")
+server.tick(.3)
+server.weatherCommand(issuedKey,"start",3,1,1)
+local tornadoId = shared.weather.id
+for _=1,12 do server.tick(.3) end
+assert(shared.weather.level==1 and shared.weather.lineSnaps==0 and not next(severedWires),"EF0 leaves power lines intact")
+local timeLeft = shared.weather.left
+server.weatherCommand("invalid","tornadoLevel",0,6)
+assert(shared.weather.level==1,"only the verified host can adjust the category")
+server.weatherCommand(issuedKey,"tornadoLevel",0,6)
+assert(shared.weather.id==tornadoId and shared.weather.left==timeLeft and shared.weather.level==6)
+for _=1,8 do server.tick(.3) end
+assert(shared.weather.lineSnaps==2 and shared.weather.lastSnap and shared.weather.left<timeLeft,
+    "switching to EF5 increases damage without restarting the event")
+server.weatherCommand(issuedKey,"clear")
+server.tick(.3)
 
 local function startFire(level)
     fires,spawnedAt,pendingFire={},nil,nil
@@ -356,9 +404,9 @@ function UiWidth() return 1280 end
 function UiGetTextSize() return 50 end
 localPlayer=2
 for kind,file in ipairs({"thunderstorm","windstorm","tornado","wildfire","hurricane"}) do
-    shared.weather={id=kind,kind=kind,left=50}
+    shared.weather={id=kind,kind=kind,level=3,left=50,lineSnaps=0}
     client.draw()
     client.draw()
     assert(#played==kind and played[kind]=="MOD/audio/"..file..".ogg", "each warning plays once on guests")
 end
-print("PASS: Tornado damage path and debris lift, wildfire priority and spread, fire limits, custom duration, auto rotation, restoration, and guest alerts")
+print("PASS: EF0 and EF5 live adjustment, power-line snaps, tornado damage, wildfire spread, auto rotation, restoration, and guest alerts")
