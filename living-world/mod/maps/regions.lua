@@ -48,10 +48,31 @@ Regions.register("detailedhouses", {
     name="Destructible Houses",
     localFolder="thunder_buddies_living_houses",
     hint="Walk up to a house to open a demolition contract.",
-    buildingLabels={"Property One","Gram's House"},
+    buildingLabels={"Property One","Grandma's House"},
     matches=function(id,path)
         return isLocal(id,path,"thunder_buddies_living_houses")
             and (path:match("/semistatic%.xml$") or path:match("/dynamic%.xml$"))~=nil
+    end
+})
+
+Regions.register("acacia", {
+    name="Acacia Apartments",
+    localFolder="thunder_buddies_acacia_apartments",
+    hint="Walk up to the base of a tower to quote demolition.",
+    buildingLabels={"Tower 1 · Wood","Tower 2 · Cladding","Tower 3 · Brick"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_acacia_apartments") and path:match("/map%.xml$")~=nil
+    end
+})
+
+Regions.register("soviet", {
+    name="The Soviet Yard",
+    localFolder="thunder_buddies_soviet_yard",
+    hint="Approach an apartment block from the courtyard to open its contract.",
+    buildingLabels={"Furnished apartment block","Secondary apartment block"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_soviet_yard")
+            and (path:match("/main_map%.xml$") or path:match("/main_lite%.xml$"))~=nil
     end
 })
 

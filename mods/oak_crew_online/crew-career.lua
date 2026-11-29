@@ -15,22 +15,46 @@ local oakProperties={
     {27,2,29,-68,-39}, {28,63,88,-83,-52}, {0,-82,-24,-91,-40},
 }
 
+local districts={
+    {name="Oak Street", workshop="3681291029", scene="2025.xml", prefix="o", minimum=10, bottom=-3, top=21, standing=3, properties=oakProperties},
+    {name="Acacia Apartments", workshop="2498343049", scene="map.xml", prefix="a", minimum=1, bottom=1, top=110, standing=3, properties={
+        {1,-26,0,-21,5,"Tower 1 · Wood"},
+        {2,14,44,-23,7,"Tower 2 · Cladding"},
+        {3,-10,20,19,49,"Tower 3 · Brick"},
+    }},
+    {name="The Soviet Yard", workshop="3714829395", scene="main.xml", prefix="y", minimum=2, bottom=1, top=29, standing=4, properties={
+        {1,5,73,15,38,"Furnished apartment block"},
+        {2,74,100,-64,7,"Secondary apartment block"},
+    }},
+}
+
 local world,lots,byShape,ordered
 local readOnly,region
 local sampleTime,saveTime,cursor=0,0,1
 
-local function oakLots()
+local function districtFor(path,id)
+    local scene=path:match("([^/:]+)$")
+    for _,district in ipairs(districts) do
+        if scene==district.scene and (id=="steam-"..district.workshop or path:find(district.workshop,1,true)
+            or (district.prefix=="o" and HasKey("mods.available.steam-"..district.workshop))) then
+            return district
+        end
+    end
+end
+
+local function surveyedLots(district)
     local result={}
-    for _,box in ipairs(oakProperties) do
-        local number,x0,x1,z0,z1=unpack(box)
-        local id=string.format("o%010x",number)
-        local label=number==0 and "Gas station" or number.." Oak St."
+    local count=0
+    for _,box in ipairs(district.properties) do
+        local number,x0,x1,z0,z1,label=unpack(box)
+        local id=string.format("%s%010x",district.prefix,number)
+        label=label or (number==0 and "Gas station" or number.." Oak St.")
         local lot={id=id,label=label,total=0,parts={}}
         QueryRequire("physical")
-        for _,shape in ipairs(QueryAabbShapes(Vec(x0,-3,z0),Vec(x1,21,z1))) do
+        for _,shape in ipairs(QueryAabbShapes(Vec(x0,district.bottom,z0),Vec(x1,district.top,z1))) do
             local a,b=GetShapeBounds(shape)
             local inside=a[1]>=x0 and b[1]<=x1 and a[3]>=z0 and b[3]<=z1
-            if inside and b[2]>3 and a[2]<20 and not IsBodyDynamic(GetShapeBody(shape)) then
+            if inside and b[2]>district.standing and a[2]<district.top-1 and not IsBodyDynamic(GetShapeBody(shape)) then
                 local voxels=GetShapeVoxelCount(shape)
                 if voxels>0 then
                     lot.total=lot.total+voxels
@@ -41,9 +65,10 @@ local function oakLots()
         if #lot.parts>=8 and lot.total>=1000 then
             lot.point=Vec((x0+x1)*.5,5,(z0+z1)*.5)
             result[id]=lot
+            count=count+1
         end
     end
-    return result
+    return count>=district.minimum and result or {}
 end
 
 local function save()
@@ -71,17 +96,11 @@ end
 function CrewCareer.init()
     local path=GetString("game.levelpath"):lower():gsub("\\","/")
     local id=GetString("game.levelid"):lower()
+    local district=districtFor(path,id)
     lots=Buildings.index()
-    local oak=path:match("2025%.xml$") and (id:find("3681291029",1,true)
-        or path:find("3681291029",1,true) or HasKey("mods.available.steam-3681291029"))
-    if oak and not next(lots) then
-        local surveyed=oakLots()
-        local count=0
-        for _ in pairs(surveyed) do count=count+1 end
-        if count>=10 then lots=surveyed end
-    end
+    if district and not next(lots) then lots=surveyedLots(district) end
     if not next(lots) then return end
-    region=oak and "Oak Street" or "Demolition district"
+    region=district and district.name or "Demolition district"
     ordered,byShape={},{}
     for _,lot in pairs(lots) do
         ordered[#ordered+1]=lot

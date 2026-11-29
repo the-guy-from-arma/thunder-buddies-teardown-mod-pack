@@ -1,4 +1,15 @@
-# Oak Street multiplayer verification
+# Multiplayer verification
+
+## Demolition Crew 30 · Mod pack v41
+
+Steam confirmed the Unlisted upload. The subscribed scripts and metadata matched the release. Both original maps appeared in **Multiplayer → Create → Custom Game → Subscribed**. The following checks used a private lobby with one host in Teardown 2.2.0.
+
+| Worksite | Result |
+| --- | --- |
+| Acacia Apartments | Entered with all three towers furnished. Crew career listed Wood, Cladding, and Brick. The Wood tower work-order panel opened from the ledger. K reopened Equipment Dispatch. Requested and returned the PC-350-B, taking fleet capacity from 0 / 6 to 1 / 6 and back. |
+| The Soviet Yard [MP] | Loaded into the station interior. The ledger listed both apartment blocks. The furnished block's work-order panel required going to the site before signing. The game logs show that Teardown skips some of the original single-player interior scripts online. |
+
+A Lua simulation verified the three Acacia towers, a disabled tower, both Soviet Yard blocks, the shared wallet across districts, and rejection of unrelated maps. The Oak Street simulation still passed shared signing, proximity, clearance, single payout, and saving. A guest and an end-to-end live demolition payout remain unverified. [Unlisted Demolition Crew Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870)
 
 ## Demolition Crew v29 · November 29, 2026
 

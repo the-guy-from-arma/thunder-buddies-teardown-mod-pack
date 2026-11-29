@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5-alpha
+
+- Added Acacia Apartments and The Soviet Yard career editions with live flyovers, original interiors, and walk-up work orders for the existing buildings.
+- Acacia lets you set furnishings and availability for each tower. The Soviet Yard offers the original Full, Full + extras, and Lite layouts and independent apartment block toggles.
+- Corrected an Acacia elevator motor asset path. Made the original Soviet Yard parked vehicles optional.
+- The houses launcher now calls out Grandma's House by name. Existing saves keep their lot IDs.
+
 ## 0.6.4-alpha
 
 - Site setup now starts a live flyover on all five Living World editions. Pause or resume the camera, configure the site, then enter at street level.

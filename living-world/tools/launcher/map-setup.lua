@@ -35,14 +35,45 @@ MapSetup.maps={
         },
     },
     houses={
-        name="Semi-Realistic Destructible Houses",
+        name="Grandma's House & Property One",
         flyover={center={26,4,11}, angle=37, sweep=110, radius=66, height=53, approach=12, descent=13},
         description="Two furnished homes with modeled framing, basements, and working electrical systems.",
         pages={{name="Site setup",options={
             option("Building physics","Light mode uses less CPU during large collapses.",{{"Lighter","semistatic.xml"},{"Fully dynamic","dynamic.xml"}}),
             toggle("Property One","Include the first furnished house.","house1","nothouse1"),
-            toggle("Gram's House","Include the second furnished house.","grams","notgrams"),
+            toggle("Grandma's House","Include the furnished house with a basement and garage.","grams","notgrams"),
             toggle("Gas line","Include the map's original gas-line simulation.","gasline",""),
+        }}},
+    },
+    acacia={
+        name="Acacia Apartments",
+        scene="map.xml",
+        flyover={center={4,32,11}, angle=-121, sweep=100, radius=112, height=99, approach=14, descent=18},
+        description="Three apartment towers with working elevators, furnished floors, and underground parking.",
+        pages={{name="Apartment towers",options={
+            option("Tower 1 · Wood","Choose the tower and its furnishings.",{
+                {"Furnished","tower-wood tower-wood-furniture"},{"Empty","tower-wood"},{"Closed",""},
+            }),
+            option("Tower 2 · Cladding","Choose the tower and its furnishings.",{
+                {"Furnished","tower-cladding tower-cladding-furniture"},{"Empty","tower-cladding"},{"Closed",""},
+            }),
+            option("Tower 3 · Brick","Choose the tower and its furnishings.",{
+                {"Furnished","tower-brick tower-brick-furniture"},{"Empty","tower-brick"},{"Closed",""},
+            }),
+        }}},
+    },
+    soviet={
+        name="The Soviet Yard",
+        flyover={center={53,8,0}, angle=-107, sweep=100, radius=91, height=57, approach=13, descent=11},
+        description="A residential courtyard with furnished flats, working lights, garages, and a playground.",
+        layers="FIRE GARAGES GAS HEAT STATION TRANSFORM VILLAGE WATER",
+        pages={{name="Site setup",options={
+            option("Map detail","Choose the author's original map preset.",{
+                {"Full","main_MAP.xml"},{"Full + extras","main_MAP.xml","EXTRA"},{"Lite","main_LITE.xml"},
+            }),
+            toggle("Furnished apartment block","Open the main block with its original interiors.","KHRUSHEVKA",""),
+            toggle("Secondary apartment block","Include the block along the other side of the courtyard.","KHRUSHEVKA_EMPTY",""),
+            option("Parked vehicles","Load the original drivable vehicles.",{{"Off",""},{"On","CARS"}}),
         }}},
     },
     downtown={
@@ -97,7 +128,9 @@ function MapSetup.destination(map,selection)
             local key=tonumber(selection:sub(index,index),16)
             local choice=key and field.choices[key]
             if not choice then return end
-            if not scene then scene=choice[2]
+            if not scene then
+                scene=choice[2]
+                if choice[3] then layers[#layers+1]=choice[3] end
             elseif choice[2]~="" then layers[#layers+1]=choice[2] end
         end
     end

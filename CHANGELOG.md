@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v41
+
+- Living World 0.6.5-alpha adds local career launchers for Acacia Apartments and The Soviet Yard. Both have live flyovers, map-specific settings, and work orders for existing structures. The houses launcher now identifies Grandma's House by name.
+- Demolition Crew 30 adds Acacia Apartments and the original Soviet Yard [MP] Workshop edition to the shared career. The Oak Street [MP] work orders keep their existing IDs and save data.
+- Published Demolition Crew 30 to the existing Unlisted Workshop item and verified the downloaded copy against the release files.
+
 ## v40
 
 - Added Living World 0.6.4-alpha and five live map launchers to the GitHub pack. The local installer uses the original Workshop subscriptions, and Fernway City and Downtown keep their original terrain generators in setup.

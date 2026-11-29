@@ -1,4 +1,4 @@
 [Thunder Buddies Demolition Crew]
-description = "Town demolition on Frustrum or Oak Street [MP]. Accept site rules and press K for equipment. Walk up to properties on modern Oak Street to sign work orders for the crew."
+description = "Demolition work orders on Oak Street [MP], Acacia Apartments, and Soviet Yard [MP]. Frustrum is freeform. Accept site rules and press K for Equipment Dispatch."
 path = crew.lua
 restart = false

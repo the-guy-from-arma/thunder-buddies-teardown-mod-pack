@@ -53,6 +53,60 @@ function Add-LivingWorldDetailedHouses($Xml) {
     }
 }
 
+function Add-LivingWorldAcaciaPrefab($Instance, $Folder, $Id, $Number, $Copies) {
+    $file = $Instance.GetAttribute('file')
+    if ($file -notmatch '^MOD/prefab/(.+\.xml)$' -or $file -match '/furniture\d+\.xml$') { return }
+    $relative = $Matches[1]
+    if ($relative.StartsWith("lw-$Id-")) { return }
+    if (!$Copies.ContainsKey($relative)) {
+        $generated = "lw-$Id-" + $relative.Replace('/','-')
+        $Copies[$relative] = $generated
+        $prefab = Get-Scene (Join-Path $Folder "prefab/$relative")
+        if ($prefab.SelectSingleNode('//vox|//voxbox')) {
+            Add-LivingWorldBuilding $prefab.DocumentElement $Id $Number
+        }
+        foreach ($child in $prefab.SelectNodes('//instance')) {
+            Add-LivingWorldAcaciaPrefab $child $Folder $Id $Number $Copies
+        }
+        Save-Scene $prefab (Join-Path $Folder "prefab/$generated")
+    }
+    $Instance.SetAttribute('file',"MOD/prefab/$($Copies[$relative])")
+}
+
+function Add-LivingWorldAcaciaTowers($Xml, $Folder) {
+    $number = 0
+    foreach ($name in 'Tower Wood','Tower Cladding','Tower Brick') {
+        $number++
+        $tower = $Xml.SelectSingleNode("/scene/group[@name='Scene']/group[@name='$name']")
+        if (!$tower) { throw "Acacia structure $name could not be located." }
+        $id = Get-LivingWorldBuildingId 'a' $name
+        foreach ($root in $tower.SelectNodes('./group[@name="roof"]|./group[@name="floors"]/script/group[@name="ground floor"]')) {
+            Add-LivingWorldBuilding $root $id $number
+        }
+        $copies = @{}
+        foreach ($instance in $tower.SelectNodes('./group[@name="stairwell"]//instance|./group[@name="floors"]/script/instance')) {
+            Add-LivingWorldAcaciaPrefab $instance $Folder $id $number $copies
+        }
+    }
+}
+
+function Add-LivingWorldSovietYardBuildings($Xml) {
+    $number = 0
+    foreach ($layer in 'KHRUSHEVKA','KHRUSHEVKA_EMPTY') {
+        $number++
+        $block = $Xml.SelectSingleNode("/scene/script/group[@layer='$layer']")
+        if (!$block) { throw "Soviet Yard block $layer could not be located." }
+        $id = Get-LivingWorldBuildingId 'y' $layer
+        $structure = $block.SelectNodes('./group[@name="Roof"]|./group/group[@name="walls out" or @name="walls in" or @name="Floor" or @name="Stair"]')
+        if (!$structure.Count) { throw "Soviet Yard block $layer has no structural groups." }
+        foreach ($part in $structure) {
+            if ($part.SelectSingleNode('.//vox|.//voxbox')) {
+                Add-LivingWorldBuilding $part $id $number
+            }
+        }
+    }
+}
+
 function Add-LivingWorldFernwayPresets($Xml) {
     $environment = $Xml.SelectSingleNode('/scene/group[@name="city"]/environment')
     if (!$environment) { throw 'Fernway City base environment could not be located.' }

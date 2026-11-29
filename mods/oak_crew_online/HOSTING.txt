@@ -6,18 +6,20 @@ Bulldozers: https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166
 Plows: https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477
 Admin Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543
 Optional Oak Street [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029
+Optional Acacia Apartments: https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049
+Optional Soviet Yard [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3714829395
 Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254
 
 1. Subscribe to Crew, Excavators MP, Bulldozers, Plows, and optionally Admin Tools. Use downloaded Workshop copies unchanged.
 2. Multiplayer > Create > Custom Game. For a vanilla town choose Built-In > Frustrum.
-   Oak Street [MP] remains an optional Workshop map.
+   For career contracts, choose modern Oak Street [MP], Acacia Apartments, or Soviet Yard [MP].
 3. Enable Demolition Crew and the subscribed equipment packs under Global mods. Enable Admin Tools for host commands.
 4. Disable weapon/tool mods. For proximity chat, enable Proximity Comms (3812301496) in Global mods.
    Turn off In-Game Chat [Multiplayer], Easy Chat and any other text chat mod in that lobby.
    Keep your subscriptions if you want to switch back. In-Game Chat [Multiplayer] uses T.
 5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
-6. Accept the crew rules, then choose your machine. On Oak Street only, also use
-   its map menu picture and START. Frustrum loads directly.
+6. On Oak Street and Acacia, complete the original map's settings and start the worksite.
+   Soviet Yard [MP] and Frustrum load directly. Accept the crew rules and choose your machine.
 7. J opens the order. K or R3 + D-pad Down opens Equipment Dispatch. Nearby clear level ground is
    searched within 22 m. The Keybinds button shows the keyboard, mouse, and default controller controls.
    Crew controls pause while either supported chat mod owns the player's input.
@@ -28,8 +30,8 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
    Occupied machines cannot be returned. Disconnected players' vehicles retire when empty.
 9. Share the current lobby invite code with a second Teardown player to verify joining, delivery, and independent controls.
 
-CREW CAREER (DEMOLITION CREW 29)
-1. Load the modern Oak Street [MP] layout and accept the crew rules.
+CREW CAREER (DEMOLITION CREW 30)
+1. Load the modern Oak Street [MP] layout, Acacia Apartments, or Soviet Yard [MP] and accept the crew rules.
 2. Press K and select Crew career to see the property ledger and team wallet.
 3. Walk to the chosen building and use the displayed Interact control. Sign a partial
    (40% clearance) or full (90% clearance) demolition work order before starting.

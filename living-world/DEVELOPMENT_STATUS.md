@@ -1,3 +1,15 @@
+## Living World 0.6.5-alpha
+
+Tested in Teardown 2.2.0 at 1920 × 1080. Both new maps opened their flyover and site setup, loaded into gameplay, and showed their map names in F6 Fieldbook.
+
+| Edition | Live check |
+| --- | --- |
+| Acacia Apartments | Closed the brick tower in setup and entered with the wood and cladding towers furnished. The original scene had one broken elevator motor path, which the installer now points to the supplied asset. Elevator operation still needs a dedicated play test. |
+| The Soviet Yard | Chose Lite and entered the furnished station interior. Initial level load took about 42 seconds and the original vehicle scripts reported missing assets. Parked vehicles are now a separate setting, off by default. |
+| Grandma's House & Property One | The local edition and in-menu name identify Grandma's House. Existing scene and lot IDs are unchanged. |
+
+The runtime compiled, and all career, building, camera, and launcher checks passed. The installer tags three Acacia towers and two Soviet Yard apartment blocks. Full demolition and collection on the two new editions still need live play tests.
+
 ## Living World 0.6.4-alpha
 
 Verified locally in Teardown 2.2.0 at 1920×1080.

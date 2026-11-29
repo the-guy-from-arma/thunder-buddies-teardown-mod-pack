@@ -2,13 +2,13 @@
 
 ![Thunder Buddies Studios](mods/oak_crew_online/crew-preview.png)
 
-Multiplayer demolition roleplay for Oak Street and Frustrum, with Equipment Dispatch, excavators, bulldozer and snowplow blades, and host moderation tools.
+Multiplayer demolition roleplay, with property work orders, Equipment Dispatch, excavators, bulldozers, snowplows, and host moderation tools.
 
 ## Play on Steam
 
 1. Subscribe to Demolition Crew and the vehicle packs you want in Dispatch. Admin Tools adds optional moderation. For Oak Street, subscribe to the multiplayer map. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Excavators MP](https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022) · [Bulldozers](https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166) · [Plows](https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Oak Street [MP] by Salad Fries](https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029)
-2. Host via **Multiplayer → Create → Custom Game**. Choose **Oak Street [MP]** or the built-in **Frustrum** map. Enable Demolition Crew and the subscribed vehicle packs in **Global mods**.
-3. Select **Thunder Buddies Demolition Crew** as the starting mode and hit **Play**. On Oak Street, click the map picture, choose your map options, then click **START**.
+2. Host via **Multiplayer → Create → Custom Game**. Under **Subscribed**, choose **Oak Street [MP]**, **Acacia Apartments**, or **Soviet Yard [MP]** for a crew career. Built-in **Frustrum** is freeform. Enable Demolition Crew and your vehicle packs in **Global mods**. [Acacia Apartments](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) · [Soviet Yard [MP]](https://steamcommunity.com/sharedfiles/filedetails/?id=3714829395)
+3. Select **Thunder Buddies Demolition Crew** as the starting mode and hit **Play**. On Oak Street and Acacia, complete the map's setup screen and start the worksite. If the crew briefing opens over site setup, continue through the rules and close Equipment Dispatch to reach the map controls. The briefing opens again when the worksite loads.
 4. Read the early beta notice and accept the site rules. Press **K** or **R3 + D-pad Down** to open Equipment Dispatch. Open **Excavators**, **Bulldozers**, or **Plows**, pick a machine, and click **Request**. Choose **Enter cab** to drive it. Fleet capacity matches **Number of Players** in the lobby setup. Each worker can hold one assigned machine.
 5. Click **Keybinds** in Dispatch for keyboard, mouse, and default controller controls. **LMB / RMB** or **RB / LB** raise and lower the blade. **Z / X** or **D-pad Left / Right** angle either plow. The cab HUD shows blade position.
 
@@ -20,13 +20,13 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-The pack includes the [Living World career and map installers](living-world/README.md). Subscribe to the original Workshop maps and run the installer to create local career editions. Oak Street, Downtown, Fernway City, Voxel Plaza, and Semi-Realistic Destructible Houses have live setup flyovers. See [map sources and installation](living-world/README.md).
+The pack includes the Living World career and installers for seven local editions. Acacia Apartments, The Soviet Yard, and Grandma's House have branded site setup screens with live flyovers. Subscribe to each original Workshop map and run the installer to create its local career edition. [Map sources and installation](living-world/README.md) · [Living World 0.6.5 Alpha release](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.5-alpha)
 
 ## Crew career beta
 
-Version 29 is the source build in this pack. Guest play requires an updated Workshop build. See the [Oak Street verification record](docs/oak-street-verification.md) for the current test results.
+Version 30 is available on the existing Unlisted Workshop item. Use the original map subscriptions when hosting. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Live verification record](docs/oak-street-verification.md)
 
-Demolition Crew 29 adds co-op work orders to the modern Oak Street [MP] district. In the updated mode, accept the rules, then open **K → Crew career** in Equipment Dispatch. The ledger shows available, signed, ready, and paid properties. Walk to a property and use your bound **Interact** action to open the same work-order panel used in Living World.
+Accept the rules, then open **K → Crew career** in Equipment Dispatch. The ledger shows available, signed, ready, and paid properties. Walk to a property and use your bound **Interact** action to open the same work-order panel used in Living World.
 
 Sign a partial or full contract before demolition. The crew shares the clearance threshold, payout, clock, and balance. Any crewmate can return to the signing location to collect an inspected job once for the team. The host retains the career between sessions. Reloading the map restores physical structures. Frustrum remains available for freeform demolition.
 
@@ -49,7 +49,7 @@ Enable Proximity Comms as the only chat mod in the lobby. **Enter** opens in-gam
 | Project | Where to find it |
 | --- | --- |
 | Demolition Crew, Equipment Dispatch, keybinds, and co-op work orders | [mods/oak_crew_online](mods/oak_crew_online) |
-| Single-player career, all five launchers, and their installers | [living-world](living-world) |
+| Single-player career, seven launchers, and their installers | [living-world](living-world) |
 | Compact Dozer and Armored Dozer | [Thunder Buddies Bulldozers](mods/thunder_buddies_bulldozers) |
 | Municipal Plow and Pickup Plow | [Thunder Buddies Plows](mods/thunder_buddies_plows) |
 | Admin Tools, Game Master camera, player roster, help pings and government orders | [mods/oak_admin_tools](mods/oak_admin_tools) |

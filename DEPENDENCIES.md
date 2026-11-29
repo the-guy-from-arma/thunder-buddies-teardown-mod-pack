@@ -3,6 +3,9 @@
 | Content | Source and author |
 | --- | --- |
 | Oak Street [MP] | [Salad Fries on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029) |
+| Acacia Apartments | [David and Deffcolony on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) |
+| The Soviet Yard | [Single-player original by =HammeR=](https://steamcommunity.com/sharedfiles/filedetails/?id=3147816419) · [Separate multiplayer edition](https://steamcommunity.com/sharedfiles/filedetails/?id=3714829395) |
+| Grandma's House & Property One | [Semi-Realistic Destructible Houses on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716) |
 | Frustrum, pickup and plow chassis and wheels | Built-in content loaded from the player's Teardown installation. Created by Tuxedo Labs. |
 | Dynamic Weather | Optional standalone Thunder Buddies Studios mod and Unlisted Workshop item. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) |
 | Fire Spread settings reference | The original seven controls and presets were recovered from ThiccSmoke & ThiccFire v9. The Weather release implements them with Teardown's native multiplayer fire API. [Original Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=2593750226) · [Reference source](https://github.com/EldinZenderink/ThiccSmoke-ThiccFire) |

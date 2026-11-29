@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)] [string] $WorkshopRoot,
     [string] $ModRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'),
-    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses')] [string[]] $Map,
+    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard')] [string[]] $Map,
     [switch] $RefreshWorkshop
 )
 
@@ -17,7 +17,9 @@ $cities = @(
 )
 $optional = @(
     @{ Id='3309314451'; Key='oak'; Folder='thunder_buddies_living_oak_street'; Name='Oak Street'; Credit='Salad Fries'; Scene='2025.xml'; Preview='Script/menu-15.png' }
-    @{ Id='3520589716'; Key='houses'; Folder='thunder_buddies_living_houses'; Name='Semi-Realistic Destructible Houses'; Credit='Turtlemoose, with electrical assets and scripts by Salad Fries and garage doors by YuLun'; Preview='Script/menu main.png' }
+    @{ Id='3520589716'; Key='houses'; Folder='thunder_buddies_living_houses'; Name='Semi-Realistic Destructible Houses'; DisplayName="Grandma's House & Property One"; Credit='Turtlemoose, with electrical assets and scripts by Salad Fries and garage doors by YuLun'; Preview='Script/menu main.png' }
+    @{ Id='2498343049'; Key='acacia'; Folder='thunder_buddies_acacia_apartments'; Name='Acacia Apartments'; Credit='David and Deffcolony'; Scene='map.xml'; Preview='teardown_preview.jpg' }
+    @{ Id='3147816419'; Key='soviet'; Folder='thunder_buddies_soviet_yard'; Name='The Soviet Yard'; Credit='=HammeR='; Scene='main_MAP.xml' }
 )
 $cities += @($optional | Where-Object {
     $_.Name -in $Map -or (Test-Path -LiteralPath (Join-Path $workshop.FullName "$($_.Id)/info.txt"))
@@ -203,14 +205,35 @@ foreach ($city in $cities) {
             }
             Write-Host 'Semi-Realistic Destructible Houses has two properties in both physics modes.'
         }
+        '2498343049' {
+            $xml = Get-Scene $scene
+            if (Test-Path -LiteralPath (Join-Path $stage 'elevator/misc.vox') -PathType Leaf) {
+                foreach ($motor in $xml.SelectNodes("//vox[@file='MOD/vox/elevator/misc.vox']")) {
+                    $motor.SetAttribute('file','MOD/elevator/misc.vox')
+                }
+            }
+            Add-LivingWorldAcaciaTowers $xml $stage
+            Save-Scene $xml $scene
+            Write-Host 'Acacia Apartments has three tower contracts and per-tower furnishings.'
+        }
+        '3147816419' {
+            foreach ($variant in 'main_MAP.xml','main_LITE.xml') {
+                $variantPath = Join-Path $stage $variant
+                $xml = Get-Scene $variantPath
+                Add-LivingWorldSovietYardBuildings $xml
+                Save-Scene $xml $variantPath
+            }
+            Write-Host 'The Soviet Yard has two apartment block contracts in Full and Lite.'
+        }
     }
     $options = Join-Path $stage 'options.lua'
     if (Test-Path -LiteralPath $options) {
         Move-Item -LiteralPath $options -Destination (Join-Path $stage 'original-map-options.lua')
     }
     Install-Launcher $stage $city
+    $displayName = if ($city.DisplayName) { $city.DisplayName } else { $city.Name }
     @"
-name = Thunder Buddies: Living World - $($city.Name)
+name = Thunder Buddies: Living World - $displayName
 author = Thunder Buddies Studios
 description = Thunder Buddies single-player city edition. Open F6 for contracts, settings, and Survey Camera. Original map by $($city.Credit)
 tags = map

@@ -5,14 +5,14 @@ Thunder Buddies Studios’ standalone single-player Teardown career. Meet proper
 ## Install and play
 
 1. Extract the Windows release and copy `thunder_buddies_living_world` into the Teardown `mods` folder under Documents. Source checkouts use the contents of `mod/` in the same folder.
-2. Install the maps through Steam Workshop. [Downtown](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335), [Voxel Plaza](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153), [Fernway City](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387), [Oak Street](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451).
+2. Subscribe to the original Workshop maps you want to play. [Downtown](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335), [Voxel Plaza](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153), [Fernway City](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387), [Oak Street](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451), [Acacia Apartments](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049), [The Soviet Yard](https://steamcommunity.com/sharedfiles/filedetails/?id=3147816419), [Semi-Realistic Destructible Houses](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716).
 3. With Teardown closed, run the installer below from the extracted release or source checkout. Use the Workshop path for your own Steam library. Existing local editions are backed up beside the `mods` folder.
 
 ```powershell
 ./tools/Install-LivingWorldCities.ps1 -WorkshopRoot 'D:/SteamLibrary/steamapps/workshop/content/1167630'
 ```
 
-4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. The installer adds Oak Street and Semi-Realistic Destructible Houses when their Workshop sources are present. Use `-Map 'Voxel Plaza','Oak Street'` to update just those editions.
+4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Use `-Map 'Acacia Apartments','The Soviet Yard'` to update just those two editions.
 5. Press **F6** to open the Contractor Fieldbook, then choose or create a career. Open **Fleet** to dispatch excavators, bulldozers, and plows. Face a local and press **E** or your bound **Interact** action. The conversation adds them to **People** and records the work lead.
 
 The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Run the installer without `-Map` to update all supported editions in one pass. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
@@ -23,7 +23,11 @@ The GitHub ZIP includes the shared career mod and the city installer. Replace th
 | Voxel Plaza | `level.xml`, furnished and exterior variants | 23 |
 | Fernway City | `city.xml` | 35 |
 | Oak Street | `2025.xml` | 12 |
-| Semi-Realistic Destructible Houses | `semistatic.xml` and `dynamic.xml` | 2 |
+| Grandma's House & Property One | `semistatic.xml` and `dynamic.xml` | 2 |
+| Acacia Apartments | `map.xml` | 3 |
+| The Soviet Yard | `main_MAP.xml` and `main_LITE.xml` | 2 |
+
+Find the new editions under `thunder_buddies_acacia_apartments` and `thunder_buddies_soviet_yard`. Grandma's House is under `thunder_buddies_living_houses`. On its setup screen, turn off **Property One** to play with Grandma's House alone.
 
 Each edition opens with a live aerial view and a compact site setup panel in the lower right. **Pause flyover** holds the camera while you configure the site. Select a weather, season, or layout field to see its presets. **Reset** restores the defaults, and **Enter worksite** loads your chosen setup at street level. [Semi-Realistic Destructible Houses Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716).
 
@@ -33,7 +37,9 @@ Each edition opens with a live aerial view and a compact site setup panel in the
 | Voxel Plaza | Furnished or exterior layout, weather and light, street props, and underground cleanup. |
 | Fernway City | Full city or apartments, plus map default, clear day, clear night, rainy day, and rainy night. Apartment mode can hide some properties. |
 | Oak Street | Interior wiring, overhead utility wires, traffic lights, and season. The **Furnishings** tab sets each home and the gas station individually. Site setup opens over a live aerial preview. Use **Pause flyover** to hold the camera in place. The **Street life** tab sets whether traffic and pedestrians appear in the playable map. |
-| Semi-Realistic Destructible Houses | Lighter or fully dynamic physics, both individual houses, and the gas line. |
+| Grandma's House & Property One | Lighter or fully dynamic physics, both individual houses, and the gas line. |
+| Acacia Apartments | Set the wood, cladding, and brick towers to **Furnished**, **Empty**, or **Closed** independently. |
+| The Soviet Yard | **Full**, **Full + extras**, or **Lite** layout. Toggle the furnished and empty apartment blocks independently. Parked vehicles are off by default. The original vehicle assets can be enabled in Site setup. |
 
 ## Work orders
 

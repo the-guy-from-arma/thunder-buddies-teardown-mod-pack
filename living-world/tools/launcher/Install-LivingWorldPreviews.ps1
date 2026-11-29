@@ -4,6 +4,8 @@ $livingWorldPreviewLayers=@{
     downtown='default summer'
     fernway=''
     voxel='buildFree street_props trees'
+    acacia='tower-wood tower-cladding tower-brick'
+    soviet='CARS FIRE GARAGES GAS HEAT KHRUSHEVKA KHRUSHEVKA_EMPTY STATION TRANSFORM VILLAGE WATER'
 }
 
 function Read-LivingWorldPreviewScene($Path) {
@@ -13,7 +15,7 @@ function Read-LivingWorldPreviewScene($Path) {
     $raw=[IO.File]::ReadAllText($Path)
     $raw=[regex]::Replace($raw,'<voxscript\b[^>]*(?:/>|>(?s:.*?)</voxscript>)',{
         param($match)
-        if ($match.Value -match '^<voxscript\b[^>]*\bfile="MOD/(main/script/height\.lua|scripts/ground/ground\.lua)"') {
+        if ($match.Value -match '^<voxscript\b[^>]*\bfile="MOD/(main/script/height\.lua|scripts/ground/ground\.lua|ground(_2)?\.lua)"') {
             return $match.Value
         }
         return ''
@@ -88,6 +90,7 @@ function Copy-LivingWorldPreviewNode($Source, $Parent, $Context) {
 function Add-LivingWorldPreview($Launcher, $Folder, $City) {
     $scene=if ($City.Scene) {$City.Scene} else {'semistatic.xml'}
     if ($City.Key -eq 'downtown') {$scene='holovnaLITE.xml'}
+    if ($City.Key -eq 'soviet') {$scene='main_LITE.xml'}
     $source=Read-LivingWorldPreviewScene (Join-Path $Folder $scene)
     $layers=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($layer in ($livingWorldPreviewLayers[$City.Key] -split ' ')) {[void]$layers.Add($layer)}
