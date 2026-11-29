@@ -1,5 +1,11 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 4 · Mod pack v27
+
+The Unlisted Workshop download matched the release script, metadata, and previews. In a private Oak Street lobby, Equipment Dispatch opened with the Wildfire settings button hidden by default. Script checks passed for host opt-in, saved visibility, hiding the shortcut, and rejecting guest requests.
+
+On the playable map, **Show Dispatch shortcut** revealed the button in the host's Dispatch menu. Clicking the button opened Fire Settings. **Hide Dispatch shortcut** removed it again. The host's shortcut was left hidden. A Dispatch rendering check confirmed that the guest's menu omits the button even when the host has opted in. No guest client joined this test.
+
 ## Demolition Crew v26 and Dynamic Weather 3
 
 Steam accepted both updates as Unlisted. The installed Workshop scripts, package metadata, and branding assets matched their release files. The v26 briefing in a private Oak Street lobby showed the **K → Wildfire settings** path under **Included in this session**.

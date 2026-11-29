@@ -20,7 +20,7 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Dynamic Weather
 
-Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. Aim at a tree or wooden surface before starting Wildfire. Open **K → Wildfire settings** from Demolition Crew Dispatch or **F10 → Fire Settings** to tune native fire limits and additional spread during the event. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
+Subscribe to the separate Unlisted Workshop item and enable **Thunder Buddies - Dynamic Weather** in **Global mods**. Press **F10** as host. Choose a thunderstorm, windstorm, tornado, wildfire, or hurricane. Aim at a tree or wooden surface before starting Wildfire. Use **F10 → Fire Settings** to tune native fire limits and additional spread during the event. Select **Show Dispatch shortcut** there to add **Wildfire settings** to the host's Equipment Dispatch. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) · [Installation and event details](mods/thunder_buddies_weather/README.md)
 
 ## Fire Overhaul
 

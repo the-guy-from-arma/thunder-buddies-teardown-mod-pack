@@ -40,8 +40,10 @@ local fireFields = {
         help="Add new native fires near burning fuel during an active Wildfire."},
 }
 local fireOptions = {}
+local showDispatchShortcut = false
 local highPreset = {maxTracked=200,reaction=20}
 local firePrefix = "savegame.mod.wildfire."
+local dispatchShortcutKey = firePrefix.."showDispatchShortcut"
 local fireRegistry = {maxNative="game.fire.maxcount", nativeSpread="game.fire.spread"}
 local externalFireMods = {"2593750226","2632228837","2621950566","2622040244","2616643931"}
 local originalFire
@@ -109,7 +111,7 @@ end
 
 local function publish()
     local state = {auto=auto,wait=nextFront and math.max(0,math.ceil(nextFront-clock)),
-        fireOptions=fireOptions,fireConflict=otherFireController()}
+        fireOptions=fireOptions,fireConflict=otherFireController(),showDispatchShortcut=showDispatchShortcut}
     if current then
         state.id = current.id
         state.kind = current.kind
@@ -200,6 +202,10 @@ function server.weatherCommand(key,action,kind,level,length)
         publish()
     elseif action=="start" and safeIndex(kind,#profiles) and safeIndex(level,#levels) and safeIndex(length,#durations) then
         startEvent(kind,level,length,host)
+    elseif action=="dispatchShortcut" and type(kind)=="boolean" then
+        showDispatchShortcut = kind
+        SetBool(dispatchShortcutKey,showDispatchShortcut)
+        publish()
     elseif action=="resetFire" or action=="highFire" then
         for _,field in ipairs(fireFields) do
             local value = field.default
@@ -382,6 +388,7 @@ end
 
 function server.init()
     loadFireOptions()
+    showDispatchShortcut = GetBool(dispatchShortcutKey)
     publish()
 end
 
@@ -407,10 +414,7 @@ function server.destroy()
 end
 
 function client.weatherKey(key)
-    if IsPlayerHost(GetLocalPlayer()) then
-        clientKey = key
-        SetBool(fireMenuReady,true)
-    end
+    if IsPlayerHost(GetLocalPlayer()) then clientKey = key end
 end
 
 function client.init()
@@ -440,9 +444,11 @@ function client.tick()
     local player = GetLocalPlayer()
     local state = shared.weather
     if IsPlayerHost(player) and clientKey then
+        local shortcutVisible = state and state.showDispatchShortcut==true or false
+        if GetBool(fireMenuReady)~=shortcutVisible then SetBool(fireMenuReady,shortcutVisible) end
         if GetBool(fireMenuRequest) then
             ClearKey(fireMenuRequest)
-            open,fireMenu,fireSlider,selected = true,true,nil,4
+            if shortcutVisible then open,fireMenu,fireSlider,selected = true,true,nil,4 end
         elseif InputPressed("f10") and not GetBool("proxchat.typing."..player) then
             open=not open
             fireMenu,fireSlider = false,nil
@@ -555,6 +561,13 @@ local function drawFireOptions(state)
     UiPush(); UiTranslate(176,216)
     if legacyButton("Weather Control",false) then fireMenu,fireSlider=false,nil end
     UiTranslate(0,44); legacyButton("Fire Settings",true)
+    if GetBool("mods.available.steam-3847418870.active") or GetBool("mods.available.local-oak-crew-online.active") then
+        UiTranslate(0,88)
+        local visible = state.showDispatchShortcut==true
+        if legacyButton(visible and "Hide Dispatch shortcut" or "Show Dispatch shortcut",false) then
+            ServerCall("server.weatherCommand",clientKey,"dispatchShortcut",not visible)
+        end
+    end
     UiPop()
     UiPush(); UiTranslate(576,216)
     legacyButton("Fire Spread",true)

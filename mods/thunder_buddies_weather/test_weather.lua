@@ -9,6 +9,7 @@ end
 server,client,shared = {},{},{}
 local issuedKey, writes, blasts, fires = nil, {}, 0, {}
 local registry = {["game.fire.maxcount"]=100,["game.fire.spread"]=3}
+local localPlayer = 1
 local aimMaterial, otherMaterial = "wood", "wood"
 local ignitionWorks, saturated = true, false
 local spawnedAt
@@ -23,6 +24,9 @@ function SetEnvironmentProperty(key,...) writes[key]={...} end
 function IsPlayerValid(p) return p==1 or p==2 end
 function IsPlayerHost(p) return p==1 end
 function GetAllPlayers() return {1,2} end
+function GetLocalPlayer() return localPlayer end
+function InputPressed() return false end
+function PauseMenuButton() return false end
 function ClientCall(p,fn,key)
     assert(p==1 and fn=="client.weatherKey")
     issuedKey=key
@@ -77,6 +81,31 @@ loadWeather()
 server.init()
 server.tick(.3)
 assert(issuedKey and not shared.weather.kind)
+local ready = "level.thunderbuddies.weather.fire_menu_ready"
+local request = "level.thunderbuddies.weather.open_fire_menu"
+local preference = "savegame.mod.wildfire.showDispatchShortcut"
+client.weatherKey(issuedKey)
+SetBool(request,true)
+client.tick()
+assert(not GetBool(ready) and not HasKey(request))
+server.weatherCommand("invalid","dispatchShortcut",true)
+assert(not shared.weather.showDispatchShortcut)
+server.weatherCommand(issuedKey,"dispatchShortcut",true)
+assert(shared.weather.showDispatchShortcut and GetBool(preference))
+client.tick()
+assert(GetBool(ready))
+localPlayer=2
+SetBool(request,true)
+client.tick()
+assert(not GetBool(ready) and not HasKey(request))
+localPlayer=1
+server.tick(.3)
+server.init()
+assert(shared.weather.showDispatchShortcut)
+server.weatherCommand(issuedKey,"dispatchShortcut",false)
+client.tick()
+assert(not GetBool(ready) and not GetBool(preference))
+server.tick(.3)
 server.weatherCommand("invalid","start",1,2,2)
 assert(not shared.weather.kind and next(writes)==nil)
 for kind=1,5 do

@@ -21,7 +21,9 @@ The host starts wildfires manually. **Clear weather** ends new ignitions and res
 
 ## Fire Spread
 
-As the host, open **K → Wildfire settings** in Demolition Crew 26 or **F10 → Fire Settings** in any mode. **Set Default** restores the seven Fire Spread defaults from ThiccSmoke & ThiccFire v9. **Apply High preset** matches the saved High spread values. The host's choices persist between runs. From the Dispatch shortcut, **Weather Control** returns to the event list with Wildfire selected.
+As the host, open **F10 → Fire Settings**. With Demolition Crew 26 loaded, select **Show Dispatch shortcut** to reveal **K → Wildfire settings** for the host. The shortcut starts hidden and the chosen visibility is saved. Use **Hide Dispatch shortcut** to hide it again. From the shortcut, **Weather Control** returns to the event list with Wildfire selected.
+
+**Set Default** restores the seven Fire Spread defaults from ThiccSmoke & ThiccFire v9. **Apply High preset** matches the saved High spread values. The host's choices persist between runs.
 
 | Control | Default | High |
 | --- | --- | --- |

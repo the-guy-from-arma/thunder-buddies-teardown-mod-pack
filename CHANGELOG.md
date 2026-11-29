@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v27
+
+- Dynamic Weather 4 keeps **Wildfire settings** hidden in Dispatch until the host selects **Show Dispatch shortcut** in **F10 → Fire Settings**. The host can hide it again from the same screen. Guests have no Dispatch shortcut, even when the host shows it.
+
 ## v26
 
 - Added a host-only **Wildfire settings** button to Equipment Dispatch when Dynamic Weather 3 is loaded. It opens the existing Fire Spread panel and selects Wildfire in Weather Control.
