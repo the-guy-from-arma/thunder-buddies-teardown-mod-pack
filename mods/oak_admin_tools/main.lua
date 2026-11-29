@@ -406,7 +406,16 @@ local function kickMember()
     kickPending={id=target.id,name=target.name,untilTime=GetTime()+5}
     client.notice('Kick requested for '..target.name..'; checking connection status.')
 end
+local oakStreetSetup=false
+local function worksiteMenuOpen()
+    return oakStreetSetup or GetBool('level.thunderbuddies.crew.ui_active')
+end
+
 function client.init()
+    local levelPath=GetString('game.levelpath'):lower():gsub('\\','/')
+    local oakStreet=levelPath:find('/3681291029/',1,true)
+        or GetString('game.levelid'):find('steam-3681291029',1,true)
+    oakStreetSetup=oakStreet and levelPath:match('/main%.xml$')~=nil
     if HasKey('savegame.mod.padgain') then
         padGain=math.max(.25,math.min(3,GetFloat('savegame.mod.padgain')))
         padDeadzone=math.max(.05,math.min(.4,GetFloat('savegame.mod.paddeadzone')))
@@ -423,22 +432,24 @@ local function padAxis(a,b)
     return n<=padDeadzone and 0 or (v<0 and -1 or 1)*math.min(1,(n-padDeadzone)/(1-padDeadzone))
 end
 function client.tick(dt)
-    if helpToken and InputPressed('f4') and not uiOpen and not cameraChat and not GetBool('game.paused') then
+    local menuOpen=worksiteMenuOpen()
+    if menuOpen and uiOpen then uiOpen=false; send('close') end
+    if helpToken and InputPressed('f4') and not uiOpen and not cameraChat and not menuOpen and not GetBool('game.paused') then
         ServerCall('server.requestHelp',GetLocalPlayer(),helpToken)
     end
     if InputPressed('f6') and shared.governmentOrder then dismissedOrder=shared.governmentOrder.id end
     local pad=padEnabled and LastInputDevice()==2
     local modifier=pad and InputDown('grab')
     local chord=modifier and (InputDown('scoreboard') or InputDown('flashlight'))
-    if token and not cameraChat and not GetBool('game.paused') and chord and not padChord then
+    if token and not cameraChat and not menuOpen and not GetBool('game.paused') and chord and not padChord then
         if InputDown('scoreboard') then send('overview')
         else uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
     end
     padChord=chord
     if token and GetTime()>=rosterRefresh then refreshRoster(); rosterRefresh=GetTime()+.5 end
     if token and InputPressed('f7') then send('releaseEscort') end
-    if token and InputPressed('f8') then send('overview') end
-    if token and InputPressed('f9') then uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
+    if token and not menuOpen and InputPressed('f8') then send('overview') end
+    if token and not menuOpen and InputPressed('f9') then uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
     if uiOpen and InputPressed('esc') then uiOpen=false; send('close') end
     if HasKey('mods.available.steam-3620875552') then
         if InputPressed('t') then cameraChat=true end
@@ -446,7 +457,7 @@ function client.tick(dt)
     else cameraChat=false end
     if overview and camera then
         dt=math.max(0,math.min(dt or GetTimeStep(),.05))
-        if uiOpen or cameraChat or GetBool('game.paused') then cameraVelocity=Vec(); orbitPoint=nil; return end
+        if uiOpen or cameraChat or menuOpen or GetBool('game.paused') then cameraVelocity=Vec(); orbitPoint=nil; return end
         if InputPressed('r') or (pad and InputPressed('interact') and not modifier) then resetCamera() end
         local orbit=InputDown('mmb') or (InputDown('alt') and InputDown('rmb')) or (modifier and not chord)
         if orbit and not orbitPoint then
@@ -491,8 +502,8 @@ function client.render()
     end
 end
 local white={.94,.96,.98}; local muted={.59,.66,.72}; local accent={.28,.50,.67}
-local function txt(x,y,s,size,c,font)
-    UiPush(); UiTranslate(x,y); UiAlign('left top'); UiFont(font or 'regular.ttf',size or 18)
+local function txt(x,y,s,size,c,font,alignment)
+    UiPush(); UiTranslate(x,y); UiAlign(alignment or 'left top'); UiFont(font or 'regular.ttf',size or 18)
     c=c or white; UiColor(c[1],c[2],c[3]); UiText(s); UiPop()
 end
 local function box(x,y,w,h,c,a)
@@ -510,9 +521,11 @@ local function sensitive(action)
     else confirmAction=action..':'..tostring(selected); confirmUntil=GetTime()+4; client.notice('Click again within four seconds to confirm '..action..'.') end
 end
 
-local supervisorWidth,supervisorHeight = 364,100
+local supervisorWidth,supervisorHeight = 392,236
+local helpCardHeight,cameraCardHeight,cardGap = 62,142,10
 local ink,edge,tile = {.047,.065,.085},{.18,.24,.31},{.084,.113,.147}
 local blue,amber = {.39,.74,1},{1,.70,.32}
+local keyFill,keyEdge = {.12,.18,.24},{.28,.36,.44}
 
 local function rounded(x,y,w,h,c,a)
     UiPush(); UiTranslate(x,y); UiAlign('left top'); UiColor(c[1],c[2],c[3],a or 1)
@@ -530,16 +543,16 @@ local function supervisorPanel(x,y,w,h)
     rounded(x+1,y+1,w-2,h-2,ink,.98)
 end
 
-local function shortcut(x,y,keyLabel,label,highlight)
-    local color = highlight or muted
-    rounded(x,y,108,42,tile)
-    box(x+1,y+7,2,28,highlight or edge)
-    UiPush(); UiFont('bold.ttf',13)
-    local keyWidth=math.max(25,UiGetTextSize(keyLabel)+12)
-    UiPop()
-    rounded(x+8,y+4,keyWidth,18,highlight and {.15,.24,.32} or edge)
-    txt(x+13,y+4,keyLabel,13,highlight and white or color,'bold.ttf')
-    txt(x+8,y+23,label,14,highlight and color or muted)
+local function shortcut(x,y,keyLabel,label,detail,highlight,inactive)
+    local rowWidth=supervisorWidth-24
+    local keyX=x+rowWidth-12-76
+    rounded(x,y,rowWidth,48,tile)
+    if highlight then box(x+1,y+8,2,32,highlight) end
+    txt(x+14,y+14,label,18,highlight or (inactive and muted or white),'bold.ttf','left middle')
+    txt(x+14,y+34,detail,15,muted,nil,'left middle')
+    rounded(keyX,y+9,76,30,highlight or (inactive and edge or keyEdge))
+    rounded(keyX+1,y+10,74,28,inactive and tile or keyFill)
+    txt(keyX+38,y+24,keyLabel,16,inactive and muted or white,'bold.ttf','center middle')
 end
 
 local function drawSupervisor(width,remaining)
@@ -548,50 +561,52 @@ local function drawSupervisor(width,remaining)
     local state=orbitPoint and 'ORBIT' or overview and 'CAMERA' or 'FIELD'
     local color=orbitPoint and amber or blue
     supervisorPanel(x,y,supervisorWidth,supervisorHeight)
-    box(x+10,y+1,46,2,color)
-    rounded(x+12,y+12,32,32,tile)
-    studioMark(x+11,y+11,34)
-    txt(x+54,y+15,'Site Supervisor',22,white,'bold.ttf')
-    rounded(x+268,y+16,84,24,{.10,.16,.22})
-    box(x+278,y+25,6,6,color)
-    txt(x+290,y+19,state,13,color,'bold.ttf')
-    shortcut(x+12,y+50,pad and 'LT + R3' or 'F8',overview and 'Exit camera' or 'Camera',overview and color or blue)
-    shortcut(x+128,y+50,pad and 'LT + Y' or 'F9','Admin',blue)
-    shortcut(x+244,y+50,'F7','Release escort',escortActive and amber or nil)
+    box(x+16,y+1,54,2,color)
+    rounded(x+14,y+13,43,43,tile)
+    studioMark(x+15,y+14,41)
+    txt(x+69,y+34,'Site Supervisor',24,white,'bold.ttf','left middle')
+    rounded(x+282,y+21,96,27,keyFill)
+    box(x+293,y+31,7,7,color)
+    txt(x+310,y+34,state,14,color,'bold.ttf','left middle')
+    box(x+12,y+63,supervisorWidth-24,1,edge)
+    shortcut(x+12,y+72,pad and 'LT + R3' or 'F8',overview and 'Exit Game Master' or 'Game Master camera',
+        overview and 'Return to your character' or 'Survey the worksite from above',overview and color or nil)
+    shortcut(x+12,y+124,pad and 'LT + Y' or 'F9','Admin panel','Manage players and issue orders')
+    shortcut(x+12,y+176,'F7','Release escort',escortActive and 'Let the escorted player move' or 'No active escort',
+        escortActive and amber or nil,not escortActive)
 
-    y=y+supervisorHeight+8
+    y=y+supervisorHeight+cardGap
     if remaining>0 then
-        supervisorPanel(x,y,supervisorWidth,56)
-        box(x+1,y+9,3,38,blue)
-        txt(x+12,y+7,'Assistance requested',16,blue,'bold.ttf')
-        txt(x+317,y+9,math.ceil(remaining)..'s',14,blue)
-        UiPush(); UiTranslate(x+12,y+29); UiClipRect(supervisorWidth-24,20); UiTextDisableWildcards(true)
-        txt(0,0,helpName,15); UiPop()
-        box(x+8,y+53,(supervisorWidth-16)*math.min(1,remaining/5),2,blue)
-        y=y+64
+        supervisorPanel(x,y,supervisorWidth,helpCardHeight)
+        box(x+1,y+10,3,40,blue)
+        txt(x+15,y+18,'Assistance requested',18,blue,'bold.ttf','left middle')
+        txt(x+supervisorWidth-15,y+18,math.ceil(remaining)..'s',15,blue,'bold.ttf','right middle')
+        UiPush(); UiTranslate(x+15,y+29); UiClipRect(supervisorWidth-30,22); UiTextDisableWildcards(true)
+        txt(0,11,helpName,16,nil,nil,'left middle'); UiPop()
+        box(x+15,y+54,(supervisorWidth-30)*math.min(1,remaining/5),2,blue)
+        y=y+helpCardHeight+cardGap
     end
 
     if not overview then return end
-    supervisorPanel(x,y,supervisorWidth,110)
-    txt(x+12,y+8,'Game Master controls',17,white,'bold.ttf')
-    if orbitPoint then
-        txt(x+239,y+9,('Orbit  %d m'):format(math.floor(orbitDistance)),15,amber,'bold.ttf')
-    else
-        txt(x+239,y+9,('Speed  %d m/s'):format(math.floor(cameraSpeed)),15,blue,'bold.ttf')
-    end
-    box(x+12,y+32,340,1,edge)
+    supervisorPanel(x,y,supervisorWidth,cameraCardHeight)
+    txt(x+15,y+22,'Camera controls',18,white,'bold.ttf','left middle')
+    local metric=orbitPoint and ('Orbit distance  %d m'):format(math.floor(orbitDistance))
+        or ('Speed  %d m/s'):format(math.floor(cameraSpeed))
+    txt(x+supervisorWidth-15,y+22,metric,15,color,'bold.ttf','right middle')
+    box(x+15,y+41,supervisorWidth-30,1,edge)
     if pad then
-        txt(x+12,y+39,'LS move  /  RS look',14)
-        txt(x+188,y+39,'A / B up / down',14)
-        txt(x+12,y+60,'LT orbit  /  RT boost',14)
-        txt(x+188,y+60,'LT + LB / RB roll',14)
-        txt(x+12,y+81,'D-pad L / R speed or distance  /  X reset',14,muted)
+        txt(x+15,y+56,'LS move  /  RS look',15,nil,nil,'left middle')
+        txt(x+215,y+56,'A / B up / down',15,nil,nil,'left middle')
+        txt(x+15,y+79,'LT orbit  /  RT boost',15,nil,nil,'left middle')
+        txt(x+215,y+79,'LT + LB / RB roll',15,nil,nil,'left middle')
+        txt(x+15,y+115,orbitPoint and 'D-pad L / R set distance  /  X reset' or 'D-pad L / R set speed  /  X reset',15,muted,nil,'left middle')
     else
-        txt(x+12,y+39,'WASD move  /  RMB look',14)
-        txt(x+188,y+39,'Q / E down / up',14)
-        txt(x+12,y+60,'MMB or Alt + RMB orbit',14)
-        txt(x+188,y+60,'Z / C roll  /  R reset',14)
-        txt(x+12,y+81,'Wheel adjust  /  Shift boost  /  Ctrl precise',14,muted)
+        txt(x+15,y+56,'WASD move  /  RMB look',15,nil,nil,'left middle')
+        txt(x+215,y+56,'Q / E down / up',15,nil,nil,'left middle')
+        txt(x+15,y+79,'MMB or Alt + RMB orbit',15,nil,nil,'left middle')
+        txt(x+215,y+79,'Z / C roll  /  R reset',15,nil,nil,'left middle')
+        txt(x+15,y+115,orbitPoint and 'Wheel set distance  /  Shift boost  /  Ctrl precise'
+            or 'Wheel set speed  /  Shift boost  /  Ctrl precise',15,muted,nil,'left middle')
     end
 end
 
@@ -608,6 +623,7 @@ local function drawNotice(width,height)
 end
 
 function client.draw()
+    if worksiteMenuOpen() then return end
     -- World marker is host-only. Its position follows the requester for five seconds.
     if token then
         for _,ping in ipairs(shared.helpPings or {}) do
@@ -622,9 +638,10 @@ function client.draw()
         end
     end
     UiPush()
-    local scale=math.min(1,UiWidth()/1060,UiHeight()/790)
+    local canvasWidth,canvasHeight=UiWidth(),UiHeight()
+    local scale=math.min(1,canvasWidth/1060,canvasHeight/790)
     UiScale(scale); UiAlign('left top')
-    local width,height=UiWidth()/scale,UiHeight()/scale
+    local width,height=canvasWidth/scale,canvasHeight/scale
     local showSupervisor=token and not uiOpen
     local helpRemaining=helpName~='' and math.max(0,helpUntil-GetTime()) or 0
     if showSupervisor then drawSupervisor(width,helpRemaining) end
@@ -765,7 +782,8 @@ function client.draw()
     if order and (shared.orderRemaining or 0)>0 and dismissedOrder~=order.id and not uiOpen then
         local ox=(width-820)/2; local oy=84
         if showSupervisor and ox+820>width-supervisorWidth-28 then
-            oy=20+supervisorHeight+16+(helpRemaining>0 and 64 or 0)+(overview and 118 or 0)
+            oy=20+supervisorHeight+cardGap+(helpRemaining>0 and helpCardHeight+cardGap or 0)
+                +(overview and cameraCardHeight+cardGap or 0)
         end
         box(ox,oy,820,188,{.95,.95,.92},1)
         box(ox,oy,820,5,{.08,.17,.25},1)

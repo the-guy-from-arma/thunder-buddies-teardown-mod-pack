@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v35
+
+- Admin Tools 13 gives each Site Supervisor shortcut its own row with a description and a centered keycap. The host can tell whether an escort is active at a glance. The camera guide and assistance countdown use separate cards with aligned text. The HUD hides on Oak Street's property setup screen.
+- Demolition Crew 27 tells Admin Tools when a Crew panel is open so the Supervisor HUD clears the screen and returns when the panel closes.
+
 ## v34
 
 - Admin Tools 12 gives the host a branded Site Supervisor HUD with keyboard and controller shortcut cards, Field, Camera, and Orbit status, and a cue when an escort can be released.

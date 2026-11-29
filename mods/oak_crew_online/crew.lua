@@ -31,6 +31,7 @@ local chatModActive='mods.available.steam-3620875552.active'
 local proximityModActive='mods.available.steam-3812301496.active'
 local weatherFireMenuReady='level.thunderbuddies.weather.fire_menu_ready'
 local weatherFireMenuRequest='level.thunderbuddies.weather.open_fire_menu'
+local crewUIActive='level.thunderbuddies.crew.ui_active'
 local voicePhase, voiceChangedAt
 local nextVoiceCheck=0
 local chatKey, controlsPaused
@@ -312,10 +313,12 @@ function server.destroy()
 end
 function client.init()
     menu='beta'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
+    SetBool(crewUIActive,true)
     voicePhase,voiceChangedAt,nextVoiceCheck=nil,nil,0
     local configuredKey=GetString('savegame.mod.steam-3620875552.open_chat')
     chatKey=configuredKey~='' and configuredKey or 't'
 end
+function client.destroy() ClearKey(crewUIActive) end
 function client.rulesAccepted() localAccepted=true; menu='fleet' end
 function client.message(s) notice=s; noticeTime=8 end
 local function setMenu(value)
@@ -367,6 +370,7 @@ function client.tick(dt)
     end
     local paused=menu~='' or chatFocused
     if controlsPaused~=paused then
+        SetBool(crewUIActive,paused)
         ServerCall('server.modal',player,paused)
         controlsPaused=paused
     end
@@ -600,7 +604,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 26',16,warning,true)
+    text(left,y+32,'EARLY BETA  /  BUILD 27',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)

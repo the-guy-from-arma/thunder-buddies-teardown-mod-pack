@@ -1,5 +1,13 @@
 # Oak Street multiplayer verification
 
+## Admin Tools 13 and Demolition Crew 27 · Mod pack v35
+
+Both Workshop updates completed with Unlisted visibility. The downloaded Admin Tools files and the Demolition Crew scripts, metadata, and previews matched the release files. The host-only Oak Street test ran on Teardown 2.2.0 at 1920 × 1080. The Supervisor HUD stayed hidden while the host chose the property options.
+
+On the worksite, the HUD stayed hidden during the build 27 briefing and Equipment Dispatch. K opened Dispatch again after onboarding and closing it restored the Field HUD. An F4 self-request showed the blue world marker and the five-second assistance card while the F8 camera guide was on screen. The two cards had separate bounds and the shortcut keycaps stayed centered. F8 restored the sledgehammer on exit and F9 opened the Admin panel.
+
+Lua checks covered shortcut spacing at 1920 × 1080 and 1280 × 720, controller labels, escort status, camera and orbit transitions, assistance expiry, guest visibility, and the Crew menu signal. The controller and guest checks used simulated input.
+
 ## Admin Tools 12 · Mod pack v34
 
 Steam completed the Unlisted upload. The subscribed Admin Tools script, metadata, readme, studio icon, and both previews matched the release files. Lua checks covered the Field and Camera display, keyboard and controller labels, the five-second assistance countdown and expiry, escort release, and hiding host controls from a simulated guest.
