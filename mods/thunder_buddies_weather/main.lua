@@ -3,7 +3,7 @@
 local profiles = {
     {name="Thunderstorm", summary="Heavy rain, lightning and delayed thunder.", rain=.76, wind=8, sky=.22, visibility=125, wet=.72, thunder=true},
     {name="Windstorm", summary="Dry gusts scatter light debris.", rain=0, wind=18, sky=.65, visibility=210, wet=.02},
-    {name="Tornado", summary="A moving funnel picks up loose objects.", rain=.24, wind=15, sky=.25, visibility=130, wet=.36, thunder=true},
+    {name="Tornado", summary="A moving funnel tears into roofs and walls.", rain=.24, wind=15, sky=.25, visibility=130, wet=.36, thunder=true},
     {name="Wildfire", summary="Ignition favors combustible roofs and exterior walls.", rain=0, wind=9, sky=.37, visibility=104, wet=0},
     {name="Hurricane", summary="Driving rain and rotating gusts with a brief lull.", rain=1, wind=26, sky=.13, visibility=93, wet=1, thunder=true}
 }
@@ -20,6 +20,13 @@ local wildfireProfiles = {
     {fronts=4, searchRange=68, separation=7, radius=8, reaction=6, interval=1.0},
     {fronts=8, searchRange=104, separation=9, radius=15, reaction=3, interval=.65},
 }
+local tornadoProfiles = {
+    {radius=7, cuts=1, soft=.48, medium=.12, hard=0, mass=500},
+    {radius=12, cuts=2, soft=.95, medium=.58, hard=.10, mass=2000},
+    {radius=18, cuts=3, soft=1.45, medium=1.02, hard=.38, mass=4500},
+}
+local structuralMaterials = {wood=true,plaster=true,plastic=true,glass=true,brick=true,
+    concrete=true,masonry=true,hardmasonry=true,metal=true,weakmetal=true,hardmetal=true}
 local strengths = {.60, .80, 1}
 local levels = {"Light", "Moderate", "Severe"}
 local durations = {60,180,300}
@@ -154,6 +161,7 @@ local function publish()
         state.fireStatus = current.fireStatus
         state.fireFronts = #current.startingPoints
         state.structureIgnitions = current.structureIgnitions
+        state.tornadoCuts = current.tornadoCuts
         state.plumes = current.plumes
     end
     shared.weather = state
@@ -170,6 +178,13 @@ end
 local function groundNear(point)
     local start = VecAdd(point,Vec(0,15,0))
     local hit,distance = QueryRaycast(start,Vec(0,-1,0),44)
+    return hit and VecAdd(start,Vec(0,-distance,0)) or point
+end
+
+local function tornadoGround(point)
+    local start = VecAdd(point,Vec(0,1.25,0))
+    QueryRequire("static physical")
+    local hit,distance = QueryRaycast(start,Vec(0,-1,0),8)
     return hit and VecAdd(start,Vec(0,-distance,0)) or point
 end
 
@@ -211,12 +226,14 @@ local function startEvent(kind,level,length,player)
     local forward = TransformToParentVec(view,Vec(0,0,-1))
     local direction = VecNormalize(Vec(forward[1],0,forward[3]))
     if VecLength(direction) < .1 then direction = Vec(0,0,-1) end
-    local origin = kind==4 and pos or groundNear(VecAdd(pos,VecScale(direction,36)))
+    local origin = pos
+    if kind==3 then origin=tornadoGround(VecAdd(pos,VecScale(direction,16)))
+    elseif kind~=4 then origin=groundNear(VecAdd(pos,VecScale(direction,36))) end
     current = {
         id=serial,kind=kind,level=level,power=strengths[level],finish=clock+length,since=clock,
-        origin=origin,center=origin,heading=math.atan2(direction[3],direction[1]),
+        origin=origin,center=origin,direction=direction,heading=math.atan2(direction[3],direction[1]),
         update=clock,lightning=clock+3,flash=0,seeds=0,structureIgnitions=0,fireAt=clock,impulseAt=clock,
-        player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},
+        player=player,search=0,fires={},nextSource=1,startingPoints={},plumes={},tornadoCuts=0,
         searchAngle=kind==4 and math.random()*math.pi*2 or nil,fireStatus=kind==4 and "searching" or nil
     }
     nextFront = nil
@@ -304,6 +321,7 @@ local function pushDebris(event,wind)
     QueryRequire("dynamic physical")
     local bodies = QueryAabbBodies(VecSub(center,lower),VecAdd(center,upper))
     local affected = 0
+    local maxMass = vortex and tornadoProfiles[event.level].mass or 1200
     for _,body in ipairs(bodies) do
         if affected>=24 then break end
         if IsBodyDynamic(body) and GetBodyVehicle(body)==0 and GetBodyPlayer(body)==0 then
@@ -311,15 +329,64 @@ local function pushDebris(event,wind)
             local point = TransformToParentPoint(GetBodyTransform(body),GetBodyCenterOfMass(body))
             local delta = VecSub(point,center)
             local distance = VecLength(Vec(delta[1],0,delta[3]))
-            if mass>=1 and mass<1200 and distance<radius and VecLength(GetBodyVelocity(body))<29 then
+            if mass>=1 and mass<maxMass and distance<radius and VecLength(GetBodyVelocity(body))<29 then
                 local push = wind
                 local falloff = 1-distance/radius
                 if vortex then
                     local radial = VecNormalize(Vec(delta[1]+.01,0,delta[3]))
-                    push = Vec(-radial[3]*8-radial[1]*4,8,radial[1]*8-radial[3]*4)
+                    push = Vec(-radial[3]*15-radial[1]*4,18,radial[1]*15-radial[3]*4)
+                    point = VecAdd(point,VecScale(radial,.35))
                 end
-                ApplyBodyImpulse(body,point,VecScale(push,mass*falloff*event.power*(vortex and .38 or .058)))
+                ApplyBodyImpulse(body,point,VecScale(push,mass*falloff*event.power*(vortex and .55 or .058)))
                 affected = affected+1
+            end
+        end
+    end
+end
+
+local function structuralPoint(shape,center,probe,radius)
+    if not IsHandleValid(shape) or HasTag(shape,"unbreakable") then return end
+    local low,high = GetShapeBounds(shape)
+    local width,height,depth = high[1]-low[1],high[2]-low[2],high[3]-low[3]
+    local long,short = math.max(width,depth),math.min(width,depth)
+    local wall = long>=2 and height>=1.6 and short<=5
+    local raisedPanel = long>=2.5 and short>=1.2 and low[2]>=center[2]+1.4
+    if not (wall or raisedPanel) or high[2]<center[2]+1.6 then return end
+
+    local body = GetShapeBody(shape)
+    if GetBodyVehicle(body)~=0 or GetBodyPlayer(body)~=0 then return end
+    local hit,surface,normal = GetShapeClosestPoint(shape,probe)
+    if not hit then return end
+    local offset = VecSub(surface,center)
+    local distance = VecLength(Vec(offset[1],0,offset[3]))
+    if distance>radius or offset[2]<1 then return end
+
+    local point = VecSub(surface,VecScale(normal,.10))
+    if structuralMaterials[GetShapeMaterialAtPosition(shape,point)] or
+        structuralMaterials[GetShapeMaterialAtPosition(shape,surface)] then
+        return point,distance
+    end
+end
+
+local function tearStructures(event,power)
+    local profile = tornadoProfiles[event.level]
+    local center,radius = event.center,profile.radius
+    local minimum,maximum = VecSub(center,Vec(radius,.4,radius)),VecAdd(center,Vec(radius,16,radius))
+    QueryRequire("physical")
+    local shapes = QueryAabbShapes(minimum,maximum)
+    local cuts = 0
+    for _=1,math.min(#shapes,64) do
+        local shape = shapes[event.search%#shapes+1]
+        event.search = event.search+1
+        local phase = event.search*.76
+        local probe = VecAdd(center,Vec(math.cos(phase)*radius*.45,4.1+1.9*math.sin(phase),math.sin(phase)*radius*.45))
+        local point,distance = structuralPoint(shape,center,probe,radius)
+        if point then
+            local force = (.60+.40*power)*(1-.42*distance/radius)
+            if MakeHole(point,profile.soft*force,profile.medium*force,profile.hard*force)>0 then
+                cuts = cuts+1
+                event.tornadoCuts = event.tornadoCuts+1
+                if cuts>=profile.cuts then return end
             end
         end
     end
@@ -485,8 +552,11 @@ local function updateFront(event)
     local wind = Vec(math.cos(bearing)*windSpeed*gust*power,0,math.sin(bearing)*windSpeed*gust*power)
     local rain = profile.rain*power
     if event.kind==3 then
-        local phase = elapsed*.088
-        event.center = groundNear(VecAdd(event.origin,Vec(math.sin(phase)*29,0,(1-math.cos(phase))*21)))
+        local direction = event.direction
+        local drift = VecScale(Vec(-direction[3],0,direction[1]),5*math.sin(elapsed*.20))
+        local nextPoint = VecAdd(VecAdd(event.origin,VecScale(direction,elapsed*2.3)),drift)
+        nextPoint[2] = event.center[2]
+        event.center = tornadoGround(nextPoint)
     end
     SetEnvironmentProperty("rain",rain)
     SetEnvironmentProperty("wind",wind[1],wind[2],wind[3])
@@ -505,6 +575,7 @@ local function updateFront(event)
         event.lightning = clock+math.random(7,16)/event.power
     end
     if (event.kind==2 or event.kind==3 or event.kind==5) and clock>=event.impulseAt then
+        if event.kind==3 then tearStructures(event,envelope) end
         pushDebris(event,wind)
         event.impulseAt = clock+.40
     end
@@ -797,6 +868,9 @@ function client.draw()
         local profile = profiles[state.kind]
         local label = profile.name .. "   " .. string.format("%d:%02d",math.floor(state.left/60),state.left%60)
         if state.eye then label = label .. "   ·   Eye passing" end
+        if state.kind==3 and state.tornadoCuts and state.tornadoCuts>0 then
+            label = label .. "   ·   " .. state.tornadoCuts .. " structural breaks"
+        end
         if state.kind==4 then
             local status = fireStatusText[state.fireStatus]
             if state.fireStatus=="burning" then
@@ -832,6 +906,8 @@ function client.draw()
     at(254,168,profiles[selected].summary,17,true)
     if selected==4 then
         at(254,193,"Finds its own fuel. Severe starts up to eight fire fronts.",16,true)
+    elseif selected==3 then
+        at(254,193,"Face the street or building you want it to cross.",16,true)
     end
     at(254,231,"Intensity",16,true)
     at(254,309,"Duration",16,true)

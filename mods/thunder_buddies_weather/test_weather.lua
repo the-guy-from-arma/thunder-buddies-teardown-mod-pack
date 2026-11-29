@@ -17,6 +17,16 @@ local pavedRadius = 0
 local ignitionDelay, failedAttempts, saturated = 0, 0, false
 local spawnedAt, pendingFire
 local spawnAttempts = {}
+local tornadoShapes = {
+    [21] = {low={-4,3,-20},high={4,4,-12},height=3,offset=2,material="wood"},
+    [22] = {low={-8,-.1,-30},high={8,.1,-6},height=.1,offset=0,material="masonry"},
+    [23] = {low={-4,2,-20},high={4,4,-12},height=3,offset=4,material="metal",vehicle=true},
+    [24] = {low={-4,2,-20},high={4,4,-12},height=3,offset=6,material="wood",unbreakable=true},
+    [25] = {low={-4,2,-20},high={4,4,-12},height=3,offset=30,material="wood"},
+    [26] = {low={-4,2,-20},high={4,4,-12},height=3,offset=7,material="foliage"},
+    [27] = {low={-5,0,-17},high={-4,4,-10},height=2,offset=-5,material="masonry"},
+}
+local structuralHits, liftedPanels = {}, 0
 local baseline = {
     rain={.15}, wetness={.12}, wind={1,0,0}, skybox={"day.dds"}, skyboxbrightness={.65},
     fogColor={.35,.45,.55}, fogParams={4,240,1,1.2}, sunBrightness={2}, ambience={"outdoor/wind.ogg"}
@@ -54,15 +64,21 @@ function QueryRaycast(start,dir,maxDistance)
     return false
 end
 function QueryRequire() end
-function QueryAabbBodies() return {10,11,12} end
+function QueryAabbBodies() return {10,11,12,13} end
+function QueryAabbShapes() return {22,23,24,25,26,21,27} end
 function IsBodyDynamic() return true end
 function GetBodyPlayer(body) return body==10 and 1 or 0 end
-function GetBodyVehicle(body) return body==11 and 1 or 0 end
-function GetBodyMass() return 45 end
+function GetBodyVehicle(body) return (body==11 or body==23) and 1 or 0 end
+function GetBodyMass(body) return body==13 and 1600 or 45 end
 function GetBodyTransform() return {} end
 function GetBodyCenterOfMass() return Vec(1,0,1) end
 function GetBodyVelocity() return Vec() end
-function ApplyBodyImpulse(body) assert(body==12); blasts=blasts+1 end
+function ApplyBodyImpulse(body,_,impulse)
+    if body==13 then
+        assert(shared.weather.kind==3 and impulse[2]>0, "only a tornado lifts the heavier building panel")
+        liftedPanels=liftedPanels+1
+    else assert(body==12); blasts=blasts+1 end
+end
 function GetFireCount() return saturated and 10000 or #fires end
 function QueryClosestFire(point,radius)
     if pendingFire then
@@ -75,12 +91,29 @@ function QueryClosestFire(point,radius)
     return false
 end
 function GetShapeMaterialAtPosition(shape,point)
+    if tornadoShapes[shape] then return tornadoShapes[shape].material end
     if VecLength(Vec(point[1],0,point[3]))<pavedRadius then return "masonry" end
     return shape==13 and "foliage" or surfaceMaterial
 end
-function HasTag() return false end
-function GetShapeBounds(shape) assert(shape==12); return Vec(),Vec(7,1,5) end
-function IsHandleValid(shape) return shape==12 or shape==13 end
+function HasTag(shape,tag) return tag=="unbreakable" and tornadoShapes[shape] and tornadoShapes[shape].unbreakable end
+function GetShapeBounds(shape)
+    local object=tornadoShapes[shape]
+    if object then return object.low,object.high end
+    assert(shape==12); return Vec(),Vec(7,1,5)
+end
+function GetShapeBody(shape) return shape end
+function GetShapeClosestPoint(shape)
+    local object=assert(tornadoShapes[shape])
+    return true,VecAdd(shared.weather.center,Vec(object.offset,object.height,0)),Vec(0,1,0)
+end
+function MakeHole(point,soft,medium,hard)
+    assert(shared.weather.kind==3 and soft>medium and medium>hard and hard>=0)
+    assert(point[1]==shared.weather.center[1]+2 or point[1]==shared.weather.center[1]-5,
+        "roads, vehicles, protected shapes, vegetation and distant shapes are outside structural damage")
+    structuralHits[#structuralHits+1]=medium
+    return 8
+end
+function IsHandleValid(shape) return shape==12 or shape==13 or tornadoShapes[shape]~=nil end
 function IsPointInWater() return false end
 function SpawnFire(point)
     spawnedAt=point
@@ -137,7 +170,11 @@ for kind=1,5 do
     assert(writes.skybox[1] and writes.wind[1])
     if kind==1 then assert(writes.rain[1]>0 and shared.weather.flash>0) end
     if kind==2 then assert(writes.rain[1]==0 and blasts>0) end
-    if kind==3 then assert(VecLength(VecSub(shared.weather.center,previous))>0) end
+    if kind==3 then
+        assert(shared.weather.center[3]<previous[3] and shared.weather.tornadoCuts==#structuralHits)
+        assert(#structuralHits>=8 and #structuralHits<=24 and liftedPanels>0,
+            "Severe Tornado follows the view, cuts the nearby roof and wall within budget, and lifts detached panels")
+    end
     if kind==4 then
         assert(#fires>=4 and shared.weather.fireFronts>=4 and shared.weather.fireStatus=="burning" and writes.rain[1]==0,
             "severe wildfire finds multiple starting areas without a camera target")
@@ -324,4 +361,4 @@ for kind,file in ipairs({"thunderstorm","windstorm","tornado","wildfire","hurric
     client.draw()
     assert(#played==kind and played[kind]=="MOD/audio/"..file..".ogg", "each warning plays once on guests")
 end
-print("PASS: Weather events, structure priority, wildfire retries and spread, fire limits, custom duration, auto rotation, restoration, and guest alerts")
+print("PASS: Tornado damage path and debris lift, wildfire priority and spread, fire limits, custom duration, auto rotation, restoration, and guest alerts")

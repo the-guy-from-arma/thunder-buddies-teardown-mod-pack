@@ -10,8 +10,9 @@ The character stays at the entry position while the camera travels independently
 Camera movement pauses during admin UI, supported chat, and the native pause menu.
 Host is admin automatically and god mode starts enabled. Camera temporarily
 overrides flight, god mode, movement, and interaction. F8 restores the values
-that were active when you entered the camera. In Demolition Crew, accept the
-site rules and request a machine in K Dispatch to unlock the sledgehammer.
+that were active when you entered the camera and re-equips your previous tool
+if the game mode still allows it. In Demolition Crew, accept the site rules
+and request a machine in K Dispatch to unlock the sledgehammer.
 Grant/revoke admin is host-only and lasts for this level/session. No name-based auto-admins.
 Flight uses normal movement plus jump/crouch on foot. Shift boosts speed.
 The Rise 5 m button provides a discrete ascent and checks ceiling clearance.

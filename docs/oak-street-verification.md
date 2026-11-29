@@ -1,5 +1,17 @@
 # Oak Street multiplayer verification
 
+## Dynamic Weather 9 and Admin Tools 11 · Mod pack v32
+
+Tested the downloaded Unlisted Workshop builds in a private, host-only Oak Street lobby in Teardown 2.2.0. The downloaded scripts and metadata for both mods and all five weather audio files matched the release files.
+
+| Check | Result |
+| --- | --- |
+| Tornado | Started a one-minute Severe Tornado facing into the neighborhood from the entrance. The funnel traveled down the side street. The HUD showed 40 structural breaks after 21 game seconds and 70 after 37 seconds. Missing sections of roof edge and exterior wall were visible on the house to the right of the funnel path. Scripted checks also verified the damage budget and lift on heavy detached debris. |
+| Emergency radio | The shelter caption appeared. Teardown's audio output matched the radio cue and the spoken warning at the same start time, with playback gain within 0.1 dB of the asset. All five Ogg Vorbis alerts decoded and measured −14.4 to −14.0 LUFS with true peaks between −1.6 and −1.3 dBTP. |
+| Sledgehammer after F8 | With a PC-350-B assigned, the sledgehammer returned to the player's hand when exiting the camera, without selecting slot `1`. The test also observed the player holding it after leaving the camera during the tornado. A left click animated the sledgehammer. The scripted check verified that a tool disabled by the game mode while the camera is open stays disabled. |
+
+Guest damage synchronization and guest audio playback were outside this test.
+
 ## Dynamic Weather 8 · Mod pack v31
 
 All five revised Ogg Vorbis clips decoded and measured between −14.3 and −13.8 LUFS. True peaks ranged from −1.7 to −1.4 dBTP. Wildfire measured −14.3 LUFS compared with −22.2 LUFS in v30. The Lua test confirmed that each event requests the corresponding clip once at full UI volume. These are file and script checks.

@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v32
+
+- Dynamic Weather 9 sends the tornado in the direction the host is facing. It tears through nearby roofs and walls, then lifts the detached debris. Intensity controls how wide and destructive the funnel is.
+- All five weather bulletins now use an original radio cue with two distinct tones, a short squelch, and radio-filtered speech.
+- Admin Tools 11 restores the equipped tool after F8 when the game mode still allows it. The camera only clears the vehicle state if the host actually enters a vehicle.
+
 ## v31
 
 - Dynamic Weather 8 replaces all five weather bulletins with newly voiced Thunder Buddies recordings. Voice and chime are mastered together at roughly −14 LUFS, and game playback uses full UI volume.

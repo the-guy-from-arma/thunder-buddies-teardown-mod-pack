@@ -164,12 +164,16 @@ function server.command(actor,credential,action,target)
         if not auth.overview then
             auth.beforeOverview={}
             for _,field in ipairs(params) do auth.beforeOverview[field]=GetPlayerParam(field,actor) end
+            auth.overviewTool=GetPlayerTool(actor)
             auth.anchor=GetPlayerTransform(actor)
             auth.overview=true; SetPlayerParam('flyMode',true,actor); SetPlayerParam('godMode',true,actor)
         else
             auth.overview=false; auth.anchor=nil
             for field,value in pairs(auth.beforeOverview) do SetPlayerParam(field,value,actor) end
             auth.beforeOverview=nil
+            local tool=auth.overviewTool
+            auth.overviewTool=nil
+            if tool and tool~='' and IsToolEnabled(tool,actor) then SetPlayerTool(tool,actor) end
         end
         ClientCall(actor,'client.overview',auth.overview)
         return
@@ -291,7 +295,8 @@ function server.tick(dt)
         else auth.chat=false end
         if permitted(p) and auth.overview and auth.anchor then
             -- Spectator camera is client-only; the authoritative body stays at entry.
-            SetPlayerVehicle(0,p); SetPlayerTransform(auth.anchor,p); SetPlayerVelocity(Vec(),p)
+            if GetPlayerVehicle(p)~=0 then SetPlayerVehicle(0,p) end
+            SetPlayerTransform(auth.anchor,p); SetPlayerVelocity(Vec(),p)
             SetPlayerParam('walkingSpeed',0,p); SetPlayerParam('jumpSpeed',0,p)
             SetPlayerParam('disableInteract',true,p)
         elseif permitted(p) and GetPlayerParam('flyMode',p) and not frozen[p] then
