@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.10-alpha
+
+- Added Crosswind Expressway and Riverside Quarter with the shared Fieldbook, fleet, aerial setup, and career saves. Registered four roadside structures and six apartment buildings for walk-up demolition orders.
+- Added clear daylight to both startup menus. Crosswind Expressway's two extra vehicle groups start Off.
+- Added individual editable ZIP downloads for all nine map editions and a combined Windows ZIP.
+- Retired the Connected Region builder after the local stutter comparison. Oak Street, Grandma's House & Property One, and Acacia Apartments remain available as standalone editions with saved property IDs preserved.
+
 ## 0.6.9-alpha
 
 - Added an **AI traffic and pedestrians** setting to Connected Region site setup. It defaults to **Off** and excludes the street-life script for the next map load.

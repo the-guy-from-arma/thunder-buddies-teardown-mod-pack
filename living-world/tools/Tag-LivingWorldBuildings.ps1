@@ -107,6 +107,49 @@ function Add-LivingWorldSovietYardBuildings($Xml) {
     }
 }
 
+function Add-LivingWorldFreewaySites($Xml) {
+    $sites = @(
+        @{ Name='Toldo'; Point='-131.99997 3.3 110.89999'; Key='service-canopy' }
+        @{ Name='Ponto Onibus'; Point='-33.7 1.4 108.4'; Key='riverside-shelter' }
+        @{ Name='Ponto Onibus'; Point='193.00005 1.4 -105.0'; Key='east-shelter' }
+        @{ Name='Ponto Onibus'; Point='-103.20001 1.4 -105.0'; Key='west-shelter' }
+    )
+    $number = 0
+    foreach ($site in $sites) {
+        $number++
+        $groups = $Xml.SelectNodes("/scene/group[@name='$($site.Name)' and @pos='$($site.Point)']")
+        if ($groups.Count -ne 1) { throw "Marginal Freeway site $($site.Key) was not found uniquely." }
+        Add-LivingWorldBuilding $groups[0] (Get-LivingWorldBuildingId 'h' $site.Key) $number
+    }
+    $parking = $Xml.SelectNodes('/scene/group[@name="Cars"]')
+    if ($parking.Count -ne 2) { throw 'Marginal Freeway vehicle groups were not found.' }
+    foreach ($group in $parking) { $group.SetAttribute('layer','lw_freeway_vehicles') }
+}
+
+function Add-LivingWorldUzhBuildings($Xml) {
+    $positions = @('49.3 5.0 17.0','63.3 5.0 11.6','30.6 5.0 17.0','-62.7 5.0 6.9','-44.0 5.0 7.6','-29.9 5.0 12.6')
+    for ($i=0; $i -lt $positions.Count; $i++) {
+        $point = $positions[$i]
+        $buildings = $Xml.SelectNodes("/scene/group[@name='mapa-buildings']/vox[@pos='$point' and starts-with(@file,'MOD/map/prefabs/building')]")
+        if ($buildings.Count -ne 1) { throw "UzhMap apartment at $point was not found uniquely." }
+        Add-LivingWorldBuilding $buildings[0] (Get-LivingWorldBuildingId 'u' $point) ($i + 1)
+    }
+}
+
+function Add-LivingWorldClearDay($Xml) {
+    $default = $Xml.SelectSingleNode('/scene/environment[not(@layer="lw_clear_day")]')
+    if (!$default) { throw 'The original map environment was not found.' }
+    $default.SetAttribute('layer','-lw_clear_day')
+    $day = $Xml.SelectSingleNode('/scene/environment[@layer="lw_clear_day"]')
+    if (!$day) {
+        $day = $Xml.CreateElement('environment')
+        $day.SetAttribute('layer','lw_clear_day')
+        $day.SetAttribute('template','sunny')
+        $day.SetAttribute('nightlight','false')
+        [void]$Xml.DocumentElement.AppendChild($day)
+    }
+}
+
 function Add-LivingWorldFernwayPresets($Xml) {
     $environment = $Xml.SelectSingleNode('/scene/group[@name="city"]/environment')
     if (!$environment) { throw 'Fernway City base environment could not be located.' }

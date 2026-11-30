@@ -20,7 +20,12 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-Take on construction work in a small town. Drive down tree-lined Oak Street, visit Grandma's house in a quiet neighborhood, or head to the three furnished towers at Acacia Apartments. The pack includes the Living World career and installers for seven local editions. [Installation guide](living-world/README.md) · [Living World 0.6.9 Alpha release](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.9-alpha)
+Take roadside contracts on **Crosswind Expressway** or quote apartment demolition in **Riverside Quarter**. Each of the nine standalone maps has an editable ZIP and uses the same career saves, work orders, and equipment dispatch. [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Living-World-0.6.10-alpha.zip)
+
+| New map | Work you can take | Download |
+| --- | --- | --- |
+| **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.10-alpha.zip) |
+| **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Riverside-Quarter-0.6.10-alpha.zip) |
 
 ## Crew career beta
 

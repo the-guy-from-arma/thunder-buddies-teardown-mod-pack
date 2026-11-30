@@ -1,5 +1,12 @@
 # Thunder Buddies Teardown release history
 
+## v46
+
+- Living World 0.6.10-alpha adds Crosswind Expressway and Riverside Quarter as separate single-player maps. The installer registers four roadside work sites and six apartment blocks and uses the existing Fieldbook and fleet.
+- Added editable ZIPs for all nine maps and a combined Windows pack. [Downloads and dependencies](living-world/README.md#map-downloads).
+- Retired the Connected Region builder after the stutter comparison. The original standalone editions and career saves remain available.
+- Both maps reached street level in Teardown. Crosswind Expressway delivered a PC-350-B, and Riverside Quarter opened the East block corner work order. [Test record](living-world/DEVELOPMENT_STATUS.md#0610-alpha--standalone-highway-and-town).
+
 ## v45
 
 - Living World 0.6.9-alpha adds a Connected Region site setup switch for AI traffic and pedestrians. It defaults to Off for a performance baseline.

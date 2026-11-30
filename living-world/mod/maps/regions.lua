@@ -90,6 +90,27 @@ Regions.register("region", {
     end,
 })
 
+Regions.register("freeway", {
+    name="Crosswind Expressway",
+    localFolder="thunder_buddies_crosswind_expressway",
+    hint="Approach the roadside canopy or one of the three bus shelters for a contract.",
+    buildingLabels={"Roadside service canopy","Riverside bus shelter","East bus shelter","West bus shelter"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_crosswind_expressway") and path:match("/freeway%.xml$")~=nil
+    end
+})
+
+Regions.register("uzh", {
+    name="Riverside Quarter",
+    localFolder="thunder_buddies_riverside_quarter",
+    hint="Walk up to an apartment entrance to quote demolition work.",
+    buildingLabels={"East block · Central","East block · Corner","East block · Courtyard",
+        "West block · Corner","West block · Central","West block · Courtyard"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_riverside_quarter") and path:match("/uzhmap%.xml$")~=nil
+    end
+})
+
 Regions.register("downtown", {
     name="Downtown",
     localFolder="thunder_buddies_downtown",

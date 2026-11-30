@@ -2,41 +2,42 @@
 
 Thunder Buddies Studios’ standalone single-player Teardown career. Meet property owners, negotiate work at existing properties, and earn payment by removing the agreed target.
 
+## Map downloads
+
+Every map ZIP includes the editable Living World runtime, the installer, and a quick-start guide for that map. Subscribe to the linked Workshop dependency so the installer can build the playable edition on your PC.
+
+[Download the combined Windows pack](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Living-World-0.6.10-alpha.zip)
+
+| Living World edition | Worksite | Editable ZIP | Workshop dependency |
+| --- | --- | --- | --- |
+| **Crosswind Expressway** | Highway service roads, a cable-stayed crossing, and four roadside jobs | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2450686704) |
+| **Riverside Quarter** | Furnished apartment blocks and six walk-up work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Riverside-Quarter-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2883159175) |
+| **Downtown** | City streets, freight depots, and service yards | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Downtown-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335) |
+| **Voxel Plaza** | Towers, storefronts, and courtyard contracts | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Voxel-Plaza-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153) |
+| **Fernway City** | Market shops and residential blocks | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Fernway-City-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387) |
+| **Oak Street** | Eleven houses and a gas station | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Oak-Street-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451) |
+| **Grandma’s House & Property One** | Two detailed houses with working utilities | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Grandmas-House-and-Property-One-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716) |
+| **Acacia Apartments** | Three furnished towers with working elevators | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Acacia-Apartments-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) |
+| **The Soviet Yard** | Apartment blocks and a residential courtyard | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-The-Soviet-Yard-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3147816419) |
+
 ## Install and play
 
 1. Extract the Windows release and copy `thunder_buddies_living_world` into the Teardown `mods` folder under Documents. Source checkouts use the contents of `mod/` in the same folder.
-2. Subscribe to the original Workshop maps you want to play. [Downtown](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335), [Voxel Plaza](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153), [Fernway City](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387), [Oak Street](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451), [Acacia Apartments](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049), [The Soviet Yard](https://steamcommunity.com/sharedfiles/filedetails/?id=3147816419), [Semi-Realistic Destructible Houses](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716).
+2. Subscribe to the Workshop dependencies for the editions you want to play using the table above.
 3. With Teardown closed, run the installer below from the extracted release or source checkout. Use the Workshop path for your own Steam library. Existing local editions are backed up beside the `mods` folder.
 
 ```powershell
-./tools/Install-LivingWorldCities.ps1 -WorkshopRoot 'D:/SteamLibrary/steamapps/workshop/content/1167630'
+./tools/Install-LivingWorldCities.ps1 -WorkshopRoot 'D:/SteamLibrary/steamapps/workshop/content/1167630' -Map 'Crosswind Expressway','Riverside Quarter'
 ```
 
-4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Use `-Map 'Acacia Apartments','The Soviet Yard'` to update just those two editions.
+4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Pass the names of your chosen maps to `-Map`.
 5. Press **F6** to open the Contractor Fieldbook, then choose or create a career. Open **Fleet** to dispatch excavators, bulldozers, and plows. Face a local and press **E** or your bound **Interact** action. The conversation adds them to **People** and records the work lead.
 
-The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Run the installer without `-Map` to update all supported editions in one pass. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
-
-## Connected region
-
-Take on construction work in a small town. Drive down tree-lined Oak Street, visit Grandma's house in a quiet neighborhood, or head to the three furnished towers at Acacia Apartments.
-
-Install the Oak Street, Grandma's House & Property One, and Acacia Apartments career editions using the steps above. If you installed the earlier region pilot, move its folder out of the Teardown mods directory before rebuilding. Assemble the three installed editions into one single-player mod.
-
-```powershell
-$teardownMods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'
-./tools/Join-LivingWorldDistricts.ps1 -ModsRoot $teardownMods -Destination (Join-Path $teardownMods 'thunder_buddies_living_region')
-```
-
-From **Local files**, open **Thunder Buddies: Living World - Connected Region**. Choose a starting district and a town lighting preset. Follow Oak Street's main road west to Acacia Apartments or east to Grandma's House and Property One. **F6 → City settings → District travel** takes you to any district while on foot.
-
-In **Site setup**, **AI traffic and pedestrians** is **Off** by default. Choose **On** to add up to two drivers and four pedestrians on Oak Street. To compare performance, enter the same starting district with the same lighting in both runs and drive the same route.
-
-The builder writes map credits to `MAP-CREDITS.txt` in the region folder.
-
-An existing career uses the same property IDs and keeps signing coordinates relative to the original district. The region uses Oak Street's standard season, the houses' lighter physics preset, and all three furnished Acacia towers.
+The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Omit `-Map` to update all editions in one pass when Downtown, Voxel Plaza and Fernway City are installed. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
 
 ## Standalone map editions
+
+Each map loads in its own session and uses the shared career saves. The merged Connected Region was retired after it stuttered in the driving comparison. If you previously installed it, remove `thunder_buddies_living_region` from the local Teardown mods folder.
 
 | Local edition | Playable scenes | Walk-up properties |
 | --- | --- | ---: |
@@ -47,6 +48,8 @@ An existing career uses the same property IDs and keeps signing coordinates rela
 | Grandma's House & Property One | `semistatic.xml` and `dynamic.xml` | 2 |
 | Acacia Apartments | `map.xml` | 3 |
 | The Soviet Yard | `main_MAP.xml` and `main_LITE.xml` | 2 |
+| Crosswind Expressway | `freeway.xml` | 4 |
+| Riverside Quarter | `uzhmap.xml` | 6 |
 
 Find the new editions under `thunder_buddies_acacia_apartments` and `thunder_buddies_soviet_yard`. Grandma's House is under `thunder_buddies_living_houses`. On its setup screen, turn off **Property One** to play with Grandma's House alone.
 
@@ -61,6 +64,8 @@ Each edition opens with a live aerial view and a compact site setup panel in the
 | Grandma's House & Property One | Lighter or fully dynamic physics, both individual houses, and the gas line. |
 | Acacia Apartments | Set the wood, cladding, and brick towers to **Furnished**, **Empty**, or **Closed** independently. |
 | The Soviet Yard | **Full**, **Full + extras**, or **Lite** layout. Toggle the furnished and empty apartment blocks independently. Parked vehicles are off by default. The original vehicle assets can be enabled in Site setup. |
+| Crosswind Expressway | Original sunset or clear daylight. Two extra groups of drivable vehicles are off by default. Quote work at one roadside canopy or three bus shelters. |
+| Riverside Quarter | Original lighting or clear daylight. Quote work at six apartment buildings with their original interiors. |
 
 ## Work orders
 

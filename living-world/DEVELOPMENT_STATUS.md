@@ -1,3 +1,10 @@
+## 0.6.10-alpha · Standalone highway and town
+
+- Connected Region was removed from the local Mod Manager after the driving comparison. The seven earlier standalone editions still have their original entry files. Legacy region lot coordinates remain readable in existing careers.
+- Both new editions loaded from **Mod Manager → Local files → Play → No Game Mode** in Teardown. Both showed the live aerial setup and reached street level.
+- Crosswind Expressway loaded with **Clear daylight** and **Extra vehicles** off. F6 opened the Fieldbook, and Equipment dispatch delivered a PC-350-B. Riverside Quarter loaded with the map's original lighting. The walk-up prompt for **East block · Corner** opened its work order with **E**. The live checks preceded the display-name update.
+- Scene checks confirmed four distinct expressway lots, six Riverside Quarter lots, the three terrain generators in the town preview, and all directly referenced local assets in both playable scenes and launchers. Automated checks covered every launcher and saved orders on both new maps. A live demolition and payout, the controller prompts, and long driving performance remain unverified.
+
 ## Living World 0.6.9-alpha
 
 Rebuilt the Connected Region and verified that the new setting is Off by default and adds the street-life layer only when On. The single layer group contains the Oak Street ambient traffic and pedestrian script. A canonical XML comparison confirmed that unwrapping the group restores the previous scene exactly. The six Lua suites passed, including the launcher selection matrix for all eight map configurations. The paused play session was preserved. Live performance with each option is pending.

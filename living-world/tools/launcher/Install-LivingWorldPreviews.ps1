@@ -6,6 +6,8 @@ $livingWorldPreviewLayers=@{
     voxel='buildFree street_props trees'
     acacia='tower-wood tower-cladding tower-brick'
     soviet='CARS FIRE GARAGES GAS HEAT KHRUSHEVKA KHRUSHEVKA_EMPTY STATION TRANSFORM VILLAGE WATER'
+    freeway=''
+    uzh=''
 }
 
 function Read-LivingWorldPreviewScene($Path) {
@@ -15,7 +17,7 @@ function Read-LivingWorldPreviewScene($Path) {
     $raw=[IO.File]::ReadAllText($Path)
     $raw=[regex]::Replace($raw,'<voxscript\b[^>]*(?:/>|>(?s:.*?)</voxscript>)',{
         param($match)
-        if ($match.Value -match '^<voxscript\b[^>]*\bfile="MOD/(main/script/height\.lua|scripts/ground/ground\.lua|ground(_2)?\.lua)"') {
+        if ($match.Value -match '^<voxscript\b[^>]*\bfile="MOD/(main/script/height\.lua|scripts/ground/ground\.lua|ground(_2)?\.lua|map/scripts/ground(yellow)?\.lua)"') {
             return $match.Value
         }
         return ''
@@ -26,7 +28,8 @@ function Read-LivingWorldPreviewScene($Path) {
 
 function Copy-LivingWorldPreviewNode($Source, $Parent, $Context) {
     $kind=$Source.LocalName
-    if ($kind -notin 'group','script','body','vox','voxbox','voxagon','vertex','environment','water','instance','voxscript') {return}
+    if ($kind -notin 'group','script','body','vox','voxbox','voxagon','vertex','environment','water','instance','voxscript' -and
+        !($kind -eq 'compound' -and $Context.Map -eq 'freeway')) {return}
     $positive=$false
     $include=$false
     foreach ($layer in ($Source.GetAttribute('layer') -split '\s+')) {

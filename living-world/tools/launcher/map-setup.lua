@@ -116,6 +116,25 @@ MapSetup.maps={
             }),
         }}},
     },
+    freeway={
+        name="Crosswind Expressway",
+        description="Work the roadsides of a São Paulo–inspired freeway network and its cable-stayed crossing.",
+        scene="freeway.xml",
+        flyover={center={-45,8,23}, angle=18, sweep=110, radius=155, height=94, approach=17, descent=18},
+        pages={{name="Site setup",options={
+            option("Worksite lighting","Choose the original sunset or clear daylight.",{{"Map default",""},{"Clear daylight","lw_clear_day"}}),
+            option("Extra vehicles","Load the two original vehicle groups.",{{"Off",""},{"On","lw_freeway_vehicles"}}),
+        }}},
+    },
+    uzh={
+        name="Riverside Quarter",
+        description="Quote apartment work in a compact riverside town with furnished interiors.",
+        scene="uzhmap.xml",
+        flyover={center={18,11,65}, angle=17, sweep=116, radius=102, height=65, approach=13, descent=15},
+        pages={{name="Site setup",options={
+            option("Worksite lighting","Choose the original lighting or clear daylight.",{{"Map default",""},{"Clear daylight","lw_clear_day"}}),
+        }}},
+    },
 }
 
 function MapSetup.destination(map,selection)
@@ -137,35 +156,3 @@ function MapSetup.destination(map,selection)
     if #selection~=index then return end
     return "MOD/"..scene,table.concat(layers," "):gsub("^%s+","")
 end
-
-local function districtLayers(key,selection)
-    local _,original=MapSetup.destination(MapSetup.maps[key],selection)
-    return (original:gsub("%S+",function(layer) return key.."_"..layer end))
-end
-
-local districtChoices={
-    {"Oak Street","oak"},{"Grandma's House","houses"},{"Acacia Apartments","acacia"},
-}
-local function regionOptions(prefix)
-    local choices={}
-    for _,district in ipairs(districtChoices) do
-        choices[#choices+1]={district[1],prefix.."_"..district[2]}
-    end
-    return choices
-end
-
-MapSetup.maps.region={
-    name="Living World Region",
-    description="From tree-lined Oak Street, drive west to the Acacia towers or east to Grandma's quiet neighborhood.",
-    scene="region.xml",
-    layers=table.concat({
-        districtLayers("oak",string.rep("1",16).."2"),
-        districtLayers("houses","1111"),
-        districtLayers("acacia","111"),
-    }," "),
-    pages={{name="Site setup",options={
-        option("Starting district","Choose where to begin your workday.",regionOptions("start")),
-        option("Town lighting","Apply the selected district's lighting across town.",regionOptions("look")),
-        option("AI traffic and pedestrians","Enable up to two drivers and four pedestrians.",{{"Off",""},{"On","oak_LWStreetLife"}}),
-    }}},
-}

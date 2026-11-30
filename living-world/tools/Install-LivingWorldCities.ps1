@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)] [string] $WorkshopRoot,
     [string] $ModRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'),
-    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard')] [string[]] $Map,
+    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter')] [string[]] $Map,
     [switch] $RefreshWorkshop
 )
 
@@ -13,13 +13,17 @@ $stageRoot = Join-Path $destination.Parent.FullName ('LivingWorld-city-install-'
 $cities = @(
     @{ Id='2430961153'; Key='voxel'; Folder='thunder_buddies_voxel_plaza'; Name='Voxel Plaza'; Credit='o_O-r.'; Scene='level.xml' }
     @{ Id='3003605335'; Key='downtown'; Folder='thunder_buddies_downtown'; Name='Downtown'; Credit='Headcrab (servakus97)'; Scene='holovna.xml' }
-    @{ Id='2414398387'; Key='fernway'; Folder='thunder_buddies_fernway_city'; Name='Fernway City'; Credit='Murdoc'; Scene='city.xml' }
+    @{ Id='2414398387'; Key='fernway'; Folder='thunder_buddies_fernway_city'; Name='Fernway City'; Credit='Murdoc'; Scene='city.xml'; EntryIsScene=$true }
 )
 $optional = @(
     @{ Id='3309314451'; Key='oak'; Folder='thunder_buddies_living_oak_street'; Name='Oak Street'; Credit='Salad Fries'; Scene='2025.xml'; Preview='Script/menu-15.png' }
     @{ Id='3520589716'; Key='houses'; Folder='thunder_buddies_living_houses'; Name='Semi-Realistic Destructible Houses'; DisplayName="Grandma's House & Property One"; Credit='Turtlemoose, with electrical assets and scripts by Salad Fries and garage doors by YuLun'; Preview='Script/menu main.png' }
     @{ Id='2498343049'; Key='acacia'; Folder='thunder_buddies_acacia_apartments'; Name='Acacia Apartments'; Credit='David and Deffcolony'; Scene='map.xml'; Preview='teardown_preview.jpg' }
     @{ Id='3147816419'; Key='soviet'; Folder='thunder_buddies_soviet_yard'; Name='The Soviet Yard'; Credit='=HammeR='; Scene='main_MAP.xml' }
+    @{ Id='2450686704'; Key='freeway'; Folder='thunder_buddies_crosswind_expressway'; Name='Crosswind Expressway'; Credit='GasMask'; Scene='freeway.xml'; EntryIsScene=$true
+       Description='Thunder Buddies Studios Living World. Take roadside demolition jobs along a sprawling expressway, beside its cable-stayed crossing and service roads.' }
+    @{ Id='2883159175'; Key='uzh'; Folder='thunder_buddies_riverside_quarter'; Name='Riverside Quarter'; Credit='headcrab (servakus97)'; Scene='uzhmap.xml'; EntryIsScene=$true
+       Description='Thunder Buddies Studios Living World. Quote apartment demolition in a riverside neighborhood of furnished blocks, tree-lined streets, and an island crossing.' }
 )
 $cities += @($optional | Where-Object {
     $_.Name -in $Map -or (Test-Path -LiteralPath (Join-Path $workshop.FullName "$($_.Id)/info.txt"))
@@ -98,7 +102,7 @@ foreach ($city in $cities) {
     $entry = Join-Path $stage 'main.xml'
     if ($city.Scene) { $scene = Join-Path $stage $city.Scene }
     if (-not (Test-Path -LiteralPath (Join-Path $stage 'living-world-city.txt'))) {
-        if ($city.Id -eq '2414398387') {
+        if ($city.EntryIsScene) {
             Move-Item -LiteralPath $entry -Destination $scene
         } elseif (-not (Test-Path -LiteralPath (Join-Path $stage 'voxel-plaza-menu.xml'))) {
             Move-Item -LiteralPath $entry -Destination (Join-Path $stage 'original-map-menu.xml')
@@ -225,6 +229,24 @@ foreach ($city in $cities) {
             }
             Write-Host 'The Soviet Yard has two apartment block contracts in Full and Lite.'
         }
+        '2450686704' {
+            $xml = Get-Scene $scene
+            # Renaming main.xml changes the engine's LEVEL asset root.
+            foreach ($file in $xml.SelectNodes('//@file[starts-with(.,"LEVEL/")]')) {
+                $file.Value = 'MOD/main/' + $file.Value.Substring(6)
+            }
+            Add-LivingWorldFreewaySites $xml
+            Add-LivingWorldClearDay $xml
+            Save-Scene $xml $scene
+            Write-Host 'Crosswind Expressway has four roadside contracts.'
+        }
+        '2883159175' {
+            $xml = Get-Scene $scene
+            Add-LivingWorldUzhBuildings $xml
+            Add-LivingWorldClearDay $xml
+            Save-Scene $xml $scene
+            Write-Host 'Riverside Quarter has six apartment contracts.'
+        }
     }
     $options = Join-Path $stage 'options.lua'
     if (Test-Path -LiteralPath $options) {
@@ -232,10 +254,20 @@ foreach ($city in $cities) {
     }
     Install-Launcher $stage $city
     $displayName = if ($city.DisplayName) { $city.DisplayName } else { $city.Name }
+    $description = $city.Description
+    if ($description) {
+        @"
+Living World edition by Thunder Buddies Studios
+Original map by $($city.Credit)
+https://steamcommunity.com/sharedfiles/filedetails/?id=$($city.Id)
+"@ | Set-Content -LiteralPath (Join-Path $stage 'MAP-SOURCE.txt') -Encoding utf8
+    } else {
+        $description = "Thunder Buddies single-player city edition. Open F6 for contracts, settings, and Survey Camera. Original map by $($city.Credit)"
+    }
     @"
 name = Thunder Buddies: Living World - $displayName
 author = Thunder Buddies Studios
-description = Thunder Buddies single-player city edition. Open F6 for contracts, settings, and Survey Camera. Original map by $($city.Credit)
+description = $description
 tags = map
 "@ | Set-Content -LiteralPath (Join-Path $stage 'info.txt') -Encoding utf8
     $city.Id | Set-Content -LiteralPath (Join-Path $stage 'living-world-city.txt') -Encoding utf8
