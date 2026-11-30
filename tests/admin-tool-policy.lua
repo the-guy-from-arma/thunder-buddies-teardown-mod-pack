@@ -157,11 +157,14 @@ function QueryRaycast(_,_,_,radius)
     return ground,1.2,Vec(0,1,0)
 end
 function QueryAabbShapes() return obstacles end
-local spawned,removed,position=0,{},nil
+local spawned,removed,position,prefab=0,{},nil,nil
 function Spawn(path)
     spawned=spawned+1
+    prefab=path
     assert(path=='BUILT-IN/prefab/vehicle/land/pickup_red.xml'
-        or path=='steam-3847424022:realistic/Spawnable/rotateclaw.xml')
+        or path=='steam-3847424022:realistic/Spawnable/rotateclaw.xml'
+        or path=='steam-3847418870:vehicles/compact-dozer.xml'
+        or path=='steam-3847671166:vehicles/armored-dozer.xml')
     return {99,100,101}
 end
 function IsHandleValid(handle) return handle>0 and not removed[handle] end
@@ -213,3 +216,14 @@ SetBool('level.thunderbuddies.crew.vehicle_controls',true)
 tryPlace(1,credential,'claw')
 assert(spawned==2 and GetString('level.thunderbuddies.admin.vehicles.99')=='1 101')
 print('PASS: host vehicle authority, ground checks, prefab alignment, safe undo and Crew controls handoff')
+
+SetBool('mods.available.steam-3847418870.present',true)
+tryPlace(1,credential,'dozer')
+assert(spawned==2,'old Crew without bundled dozers cannot provide the prefab')
+SetBool('level.thunderbuddies.crew.bundled_dozers',true)
+tryPlace(1,credential,'dozer')
+assert(spawned==3 and prefab=='steam-3847418870:vehicles/compact-dozer.xml')
+SetBool('mods.available.steam-3847671166.present',true)
+tryPlace(1,credential,'armored')
+assert(spawned==4 and prefab=='steam-3847671166:vehicles/armored-dozer.xml')
+print('PASS: Game Master uses the bundled dozer when needed and supports the standalone pack')

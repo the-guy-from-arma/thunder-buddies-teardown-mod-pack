@@ -1,5 +1,12 @@
 # Multiplayer verification
 
+## Demolition Crew 36 and Admin Tools 23 · Bundled bulldozers
+
+- The existing Host preset included Thunder Buddies Bulldozers. Teardown 2.2.0 listed Trainman's **Bulldozer Pack** in the subscribed map picker, so a host could not select it as a global mod on Oak Street.
+- The Lua tests cover both bundled dozers in a guest's Dispatch without either bulldozer item mounted, the D155A's unavailable and mounted states, and Game Master's fallback to the bundled prefab. The standalone pack still works with Game Master.
+- Steam accepted both Unlisted updates. All 109 Crew files and all 30 Admin Tools files in the subscribed copies matched the publishing sources.
+- The subscribed builds launched a public 12-slot Oak Street session. The welcome screen still carries the static Build 35 label. A second client was not used for the join test.
+
 ## Admin Tools 22 · Vehicle Browser controls
 
 - The Game Master Camera controls card displays **View → Vehicle Browser** when the controller is active and **P → Vehicle Browser** when using keyboard and mouse. **F9 → Controller settings** also lists the Xbox shortcut.

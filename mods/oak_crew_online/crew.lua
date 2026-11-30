@@ -50,22 +50,23 @@ local machines={
  {name='Armored Dozer',role='HEAVY CRAWLER',pack='dozers',file='vehicles/armored-dozer.xml',desc='A heavy crawler with an enclosed cab and wide blade.',radius=6,blade=true,photo='MOD/gfx/armored-dozer-photo.jpg',credit='Jose Ferrufino / U.S. Army',photoFocus=.44},
  {name='Municipal Plow',role='HEAVY SNOWPLOW',pack='plows',file='vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,photo='MOD/gfx/municipal-plow-photo.jpg',credit='Madelyn S. Yepez / U.S. Space Force',photoFocus=.73},
  {name='Pickup Plow',role='COMPACT SNOWPLOW',pack='plows',file='vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,photo='MOD/gfx/pickup-plow-photo.jpg',credit='Sadenäyttely / CC BY-SA 4.0',photoFocus=.54},
- {name='Komatsu D155A',role='TRACKED DOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Heavy tracked dozer with powered blade lift.',radius=5,blade=true,dependency='steam-3691177619',photo='MOD/gfx/fleet/komatsu-d155a.jpg',credit='Alf van Beem / CC0',photoFocus=.48}
+ {name='Komatsu D155A',role='TRACKED DOZER',file='Bulldozer/Bulldozer.xml',desc='Heavy tracked dozer with powered blade lift.',radius=5,blade=true,dependency='trainman',photo='MOD/gfx/fleet/komatsu-d155a.jpg',credit='Alf van Beem / CC0',photoFocus=.48}
 }
 local packs={
     excavators={name='Thunder Buddies - Excavators MP', workshop='steam-3847424022'},
-    dozers={name='Thunder Buddies Bulldozers', workshop='steam-3847671166', localId='local-thunder-buddies-bulldozers'},
     plows={name='Thunder Buddies Plows', workshop='steam-3847670477', localId='local-thunder-buddies-plows'},
+    trainman={name='Bulldozer Pack', workshop='steam-3691177619'},
 }
 local pages={
     {name='Excavators', items={1,2,3,4,5,6}},
-    {name='Bulldozers', items={7,8}},
+    {name='Bulldozers', items={7,8,11}},
     {name='Plows', items={9,10}},
 }
 local fleet={}; local unassigned={}; local cooldown={}; local tickTime=0; local publishTimer=0
 local adminEquipment={}
 local adminPlacements='level.thunderbuddies.admin.vehicles'
 local crewVehicleControls='level.thunderbuddies.crew.vehicle_controls'
+local bundledDozers='level.thunderbuddies.crew.bundled_dozers'
 local menu='beta'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
 local controllerNav,navRail=false,false
 local property,careerPage,boardPage=nil,1,1
@@ -106,7 +107,7 @@ local function valid(h) return h and h~=0 and IsHandleValid(h) end
 local function playerExists(p) for _,id in ipairs(GetAllPlayers()) do if id==p then return true end end return false end
 local function tell(p,s) ClientCall(p,'client.message',s) end
 local function resolvePacks()
-    local found={}
+    local found={dozers='MOD'}
     for key,pack in pairs(packs) do
         if HasKey('mods.available.'..pack.workshop) then
             found[key]=pack.workshop
@@ -114,11 +115,19 @@ local function resolvePacks()
             found[key]=pack.localId
         end
     end
-    found.trainman=HasKey('mods.available.steam-3691177619')
     return found
 end
 local function machinePack(machine)
-    return machine.pack or (not machine.dependency and 'excavators') or 'trainman'
+    return machine.pack or machine.dependency or 'excavators'
+end
+local function missingPackMessage(machine,host)
+    local pack=machinePack(machine)
+    if pack=='trainman' then
+        return 'Teardown loads this pack as a map. Choose a bundled dozer on this site.'
+    end
+    local name=packs[pack] and packs[pack].name or 'Thunder Buddies Bulldozers'
+    if host then return 'Enable '..name..' under Global mods, then reload the map.' end
+    return 'The host needs to enable '..name..' for this session.'
 end
 local function fleetCount()
     local count=0
@@ -275,6 +284,7 @@ function server.init()
     CrewComms.initServer()
     SetBool(crewToolReady,true)
     SetBool(crewVehicleControls,true)
+    SetBool(bundledDozers,true)
     shared.crewBoard={}
     local level=string.lower(GetString('game.levelid'))
     shared.title=string.find(level,'frustrum',1,true) and 'FRUSTRUM' or 'DEMOLITION DISTRICT'
@@ -313,7 +323,7 @@ function server.request(p,kind)
     local pack=machinePack(machine)
     local package=shared.packs[pack]
     if not package then
-        tell(p,'Enable '..(packs[pack] and packs[pack].name or 'Trainman’s Bulldozer Pack')..' in the lobby, then reload the map.')
+        tell(p,missingPackMessage(machine,IsPlayerHost(p)))
         return
     end
     local radius=machine.radius
@@ -342,7 +352,8 @@ function server.request(p,kind)
     if not pos then tell(p,'No clear delivery space within 22 m. Move to a wider road or choose a smaller machine.'); return end
     local authoredHere=machine.pack~=nil
     local delivery=authoredHere and VecAdd(pos,Vec(0,.4,0)) or pos
-    local prefab=machine.prefab or package..':'..(authoredHere and machine.file or 'realistic/Spawnable/'..machine.file)
+    local file=pack=='excavators' and 'realistic/Spawnable/'..machine.file or machine.file
+    local prefab=package..(pack=='dozers' and '/' or ':')..file
     local entities=Spawn(prefab,Transform(delivery,tr.rot),true,false) or {}
     local v=0
     for _,e in ipairs(entities) do if GetEntityType(e)=='vehicle' then v=e end end
@@ -432,6 +443,7 @@ end
 function server.destroy()
     ClearKey(crewToolReady)
     ClearKey(crewVehicleControls)
+    ClearKey(bundledDozers)
     CrewCareer.finish()
     for _,f in pairs(fleet) do deleteMachine(f) end
     for _,f in pairs(unassigned) do deleteMachine(f) end
@@ -692,9 +704,9 @@ local function briefingFeatures()
     local loaded=shared.packs or {}
     local fleetNames={}
     if activeMod(loaded.excavators) then fleetNames[#fleetNames+1]='claw, bucket and high-reach excavators' end
-    if activeMod(loaded.dozers) then fleetNames[#fleetNames+1]='compact and armored dozers' end
+    fleetNames[#fleetNames+1]='compact and armored dozers'
     if activeMod(loaded.plows) then fleetNames[#fleetNames+1]='municipal and pickup plows' end
-    if loaded.trainman and activeMod('steam-3691177619') then fleetNames[#fleetNames+1]='D155A dozer' end
+    if activeMod(loaded.trainman) then fleetNames[#fleetNames+1]='D155A dozer' end
 
     local assignment=#fleetNames>0 and table.concat(fleetNames,' · ') or 'Equipment depends on the packs enabled by the host.'
     local features={{'Equipment Dispatch',assignment,'Press K to request or return a machine and see its controls.'}}
@@ -1062,12 +1074,11 @@ local function fleetPanel(x,y,own)
         end
     end
     local items=pages[fleetPage].items
-    local visibleCount=#items+(fleetPage==2 and shared.packs and shared.packs.trainman and 1 or 0)
-    for position=1,visibleCount do
-        local i=items[position] or 11
+    local loaded=shared.packs or {}
+    for position,i in ipairs(items) do
         local top=y+105+(position-1)*63
         local item=machines[i]
-        if action(x,top,255,47,item.name,selected==i and amber or steel,white,18) then
+        if action(x,top,255,47,item.name,selected==i and amber or steel,loaded[machinePack(item)] and white or muted,18) then
             selected=i; confirm=false
         end
         if own and own.kind==i then rect(x+12,top+18,4,11,safety) end
@@ -1092,14 +1103,16 @@ local function fleetPanel(x,y,own)
             ServerCall('server.enterMachine',player)
         end
     else
-        text(detail+20,y+434,'Delivery finds clear, level ground within 22 m.',16,muted)
-        if count>=limit then
+        if not loaded[machinePack(machine)] then
+            text(detail+20,y+435,machine.dependency and 'D155A unavailable on this site' or 'Vehicle pack missing from this session',19,safety,true)
+            text(detail+20,y+467,missingPackMessage(machine,IsPlayerHost(player)),16,muted)
+        elseif count>=limit then
             text(detail+20,y+490,'Fleet is full',20,muted,true)
-        elseif not (shared.packs and shared.packs[machinePack(machine)]) then
-            local pack=packs[machinePack(machine)]
-            text(detail+20,y+490,'Enable '..(pack and pack.name or 'Trainman’s Bulldozer Pack'),17,muted,true)
-        elseif action(detail+20,y+478,595,44,'Request '..machine.name,safety,ink,18) then
-            ServerCall('server.request',player,selected)
+        else
+            text(detail+20,y+434,'Delivery finds clear, level ground within 22 m.',16,muted)
+            if action(detail+20,y+478,595,44,'Request '..machine.name,safety,ink,18) then
+                ServerCall('server.request',player,selected)
+            end
         end
     end
 end

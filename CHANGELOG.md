@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v61
+
+- Demolition Crew 36 includes the Compact and Armored Dozers in Dispatch. The Komatsu D155A keeps its own listing and shows when the site cannot load its original Workshop prefab.
+- Admin Tools 23 can place both dozers from the active Demolition Crew mode when the standalone pack is absent.
+
 ## v60
 
 - Admin Tools 22 lists the Vehicle Browser shortcut in the Game Master camera HUD and in Controller settings. The HUD shows View on Xbox and P on keyboard.

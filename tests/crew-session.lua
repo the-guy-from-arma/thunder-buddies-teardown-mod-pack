@@ -80,6 +80,7 @@ pressed={menu_right=true}
 assert(drawFieldbook()[4])
 
 local labels,activate={},nil
+local drawnText={}
 function UiWidth() return 1280 end
 function UiHeight() return 720 end
 function UiTextButton(label)
@@ -87,10 +88,12 @@ function UiTextButton(label)
     return activate==label
 end
 for _,name in ipairs({'Push','Pop','Scale','Translate','Align','Color','RoundedRect','RoundedRectOutline',
-    'Rect','Image','Font','Text','TextDisableWildcards','Window','ButtonImageBox','ButtonHoverColor',
+    'Rect','Image','Font','TextDisableWildcards','Window','ButtonImageBox','ButtonHoverColor',
     'ButtonPressColor','MakeInteractive','SetCursorState','DisableInput'}) do
     _G['Ui'..name]=function() end
 end
+function UiText(label) drawnText[label]=true end
+function UiGetImageSize() return 0,0 end
 shared.limit=12
 shared.title='Oak Street'
 shared.packs={excavators='steam-excavators'}
@@ -104,6 +107,25 @@ client.draw()
 activate=nil
 assert(menu=='leaderboard')
 client.draw()
+
+shared.packs=resolvePacks()
+assert(shared.packs.dozers=='MOD' and not shared.packs.trainman)
+menu,fleetPage,selected='fleet',2,7
+labels={}
+client.draw()
+assert(labels['Request Compact Dozer'] and labels['Armored Dozer'] and labels['Komatsu D155A'])
+selected,labels=8,{}
+client.draw()
+assert(labels['Request Armored Dozer'])
+selected,labels=11,{}
+client.draw()
+assert(drawnText['D155A unavailable on this site'] and not labels['Request Komatsu D155A'])
+SetBool('mods.available.steam-3691177619.present',true)
+shared.packs=resolvePacks()
+assert(shared.packs.trainman=='steam-3691177619')
+client.draw()
+assert(labels['Request Komatsu D155A'])
+ClearKey('mods.available.steam-3691177619')
 
 localPlayer,activate=1,'Survey camera'
 client.draw()
@@ -126,3 +148,4 @@ ClearKey(adminPlacements..'.91')
 refreshAdminEquipment()
 assert(not adminEquipment[91],'removed placements are unregistered')
 print('PASS: assignments, live ranking, occupied equipment, clearance credit, Crew tool policy, and Xbox menu focus')
+print('PASS: guest Dispatch offers both bundled dozers and reports D155A mount availability')

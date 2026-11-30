@@ -31,7 +31,9 @@ Look for View / Vehicle Browser in the on-screen Camera controls while the
 controller is active. The shortcut is also listed in F9 > Controller settings.
 Only the host can browse or place. Up to 12 placed vehicles per map. Stock road
 vehicles work with Admin Tools alone. Crew fleet entries need their Workshop
-packs. Excavators and the D155A use the controls from Demolition Crew 35.
+packs. With Demolition Crew 36 running, the Compact and Armored Dozers can
+also load from Crew. Excavators and the D155A use the active Crew mode for blade
+and joint controls. The D155A requires Trainman's original pack to be mounted.
 Stock photos are generated category references. See vehicles/PHOTO-CREDITS.txt.
 Host is admin automatically and god mode starts enabled. Camera temporarily
 overrides flight, god mode, movement, and interaction. F8 restores the values

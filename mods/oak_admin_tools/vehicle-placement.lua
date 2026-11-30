@@ -6,6 +6,7 @@ local excavators="steam-3847424022"
 local dozers="steam-3847671166"
 local plows="steam-3847670477"
 local crewControls="level.thunderbuddies.crew.vehicle_controls"
+local bundledDozers="level.thunderbuddies.crew.bundled_dozers"
 local handoff="level.thunderbuddies.admin.vehicles."
 
 Vehicles.categories={"All vehicles","Cars","Utility","Commercial","Heavy plant","Crew fleet"}
@@ -59,12 +60,27 @@ end
 for _,v in ipairs(fleet) do
     local path=(v[3]==excavators and "realistic/Spawnable/" or "")..v[4]..".xml"
     add({id=v[1],name=v[2],category="Crew fleet",pack=v[3],path=v[3]..":"..path,
+        crewPrefab=v[3]==dozers and path or nil,
         crewKind=v[5],image="MOD/vehicles/"..v[6]..".jpg",width=v[7],length=v[8]})
 end
 
+local function prefabFor(item)
+    if not item.pack or HasKey("mods.available."..item.pack) then return item.path end
+    if item.crewPrefab and GetBool(bundledDozers) then
+        for _,id in ipairs({"steam-3847418870","local-oak-crew-online"}) do
+            if HasKey("mods.available."..id) then return id..":"..item.crewPrefab end
+        end
+    end
+end
+
 function Vehicles.availability(item)
-    if item.pack and not HasKey("mods.available."..item.pack) then return "Enable the vehicle pack in the lobby." end
+    local prefab=prefabFor(item)
+    if not prefab then
+        if item.id=="d155a" then return "Teardown lists Trainman's Bulldozer Pack under Maps." end
+        return "Enable the vehicle pack in the lobby."
+    end
     if item.crewKind and not GetBool(crewControls) then return "Start the updated Demolition Crew game mode for machine controls." end
+    return nil,prefab
 end
 
 local placements={}
@@ -139,7 +155,7 @@ function Vehicles.place(id,x,y,z,yaw)
     local item=type(id)=="string" and byId[id]
     if not item or not coordinate(x,8192) or not coordinate(y,4096) or not coordinate(z,8192)
         or not coordinate(yaw,360) then return false,"Invalid vehicle or placement." end
-    local unavailable=Vehicles.availability(item)
+    local unavailable,prefab=Vehicles.availability(item)
     if unavailable then return false,unavailable end
     if Vehicles.count()>=Vehicles.limit then return false,"Vehicle limit reached. Remove a placement before adding another." end
 
@@ -151,7 +167,7 @@ function Vehicles.place(id,x,y,z,yaw)
     if not Vehicles.clearGround(point,halfX,halfZ,5.8) then return false,"The marked area is occupied. Choose a clear space." end
 
     local rot=QuatEuler(0,yaw,0)
-    local ok,entities=pcall(Spawn,item.path,Transform(VecAdd(point,Vec(0,48,0)),rot))
+    local ok,entities=pcall(Spawn,prefab,Transform(VecAdd(point,Vec(0,48,0)),rot))
     if not ok or type(entities)~="table" then return false,"Teardown could not load this vehicle." end
     local vehicle,bodies,joints=nil,{},{}
     local lo,hi
