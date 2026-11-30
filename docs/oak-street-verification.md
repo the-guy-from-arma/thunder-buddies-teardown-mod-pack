@@ -3,7 +3,8 @@
 ## Game Master vehicle browser · Admin Tools 18–20 and Demolition Crew 35
 
 - In a private Frustrum lobby on Teardown 2.2.0, **F8 → P** opened the Workshop browser with the stock cards and previews. The first build rejected placement beside the road sign. Build 19 added mouse placement and a color-coded footprint. Two red sedans were placed and settled at separate spots on the road.
-- On that map, large terrain shapes also caused some open pavement to appear blocked. Build 20 checks solid geometry inside overlapping bounds. The Lua tests cover this case, blocked and missing ground, host authorization, prefab alignment, removal refusal while occupied, and the Demolition Crew joint-control handoff. Live Xbox and remote guest tests remain open.
+- Steam confirmed the Unlisted uploads for Admin Tools 19 and Demolition Crew 35. All 30 Admin Tools files and all 106 Crew files matched the subscribed downloads.
+- On that map, large terrain shapes also caused some open pavement to appear blocked. Build 20 checks solid geometry inside overlapping bounds. The Lua tests cover this case, blocked and missing ground, host authorization, prefab alignment, removal refusal while occupied, and the Demolition Crew joint-control handoff. The road clearance fix and Game Master excavator placement still need an in-game pass. Live Xbox and remote guest tests remain open.
 - The stock category photos were created with built-in ImageGen from a four-column, two-row photo sheet of road and worksite vehicles inside an industrial bay. They are reference images. The verified in-game assets are Teardown's built-in prefabs. [Preview images and credits](../mods/oak_admin_tools/vehicles)
 
 [Admin Tools on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Demolition Crew on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870)
