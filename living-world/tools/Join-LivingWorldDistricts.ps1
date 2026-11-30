@@ -4,16 +4,17 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'region/roads.ps1')
 $source = (Resolve-Path -LiteralPath $ModsRoot).Path
 $parent = (Resolve-Path -LiteralPath (Split-Path -Parent ([IO.Path]::GetFullPath($Destination)))).Path
 $target = Join-Path $parent (Split-Path -Leaf $Destination)
 if (Test-Path -LiteralPath $target) { throw "Choose a new destination. The existing folder was left in place: $target" }
 
-# Every placement is a rigid translation of the entire furnished scene.
+# Place each furnished scene as a unit. Acacia's original street faces Oak after rotation.
 $districts = @(
     @{ Key='oak'; Lot='o'; Folder='thunder_buddies_living_oak_street'; Scene='2025.xml'; Title='Oak Street'; Position='0 0 0'; Spawn='35.2 2.7 -98.3' }
     @{ Key='houses'; Lot='s'; Folder='thunder_buddies_living_houses'; Scene='semistatic.xml'; Title="Grandma's House & Property One"; Position='350 0.4 -103.9' }
-    @{ Key='acacia'; Lot='a'; Folder='thunder_buddies_acacia_apartments'; Scene='map.xml'; Title='Acacia Apartments'; Position='-420 0.8 -170' }
+    @{ Key='acacia'; Lot='a'; Folder='thunder_buddies_acacia_apartments'; Scene='map.xml'; Title='Acacia Apartments'; Position='-370 4.6 -46.9'; Rotation='0 -90 0' }
 )
 
 function Read-DistrictScene($Path) {
@@ -60,7 +61,7 @@ $credits = foreach ($district in $districts) {
 $stage = Join-Path $parent ('.living-world-merge-' + [guid]::NewGuid().ToString('N'))
 [void](New-Item -ItemType Directory -Path $stage)
 $merged = [Xml.XmlDocument]::new()
-$merged.LoadXml('<scene version="2.0.1" shadowVolume="500 150 500"><script file="main.lua"/><script file="sandbox.lua"/></scene>')
+$merged.LoadXml('<scene version="2.0.1" shadowVolume="400 150 400"><script file="main.lua"/><script file="sandbox.lua"/></scene>')
 $root = $merged.DocumentElement
 foreach ($district in $districts) {
     $folder = Join-Path $source $district.Folder
@@ -83,6 +84,7 @@ foreach ($district in $districts) {
     } else { $scene.SelectSingleNode('//spawnpoint') }
     if (!$spawn) { throw "Could not find the original entry point for $($district.Title)." }
     $group = Add-Element $root 'group' @{ name=$district.Title; pos=$district.Position }
+    if ($district.Rotation) { $group.SetAttribute('rot',$district.Rotation) }
     $entry = @{name=$district.Title; pos=$spawn.GetAttribute('pos'); rot=$spawn.GetAttribute('rot')}
     $starting = Add-Element $group 'group' @{ layer="start_$($district.Key)" }
     $null = Add-Element $starting 'spawnpoint' $entry
@@ -104,6 +106,8 @@ foreach ($district in $districts) {
     }
     Write-Host "Placed $($district.Title) at $($district.Position) using $($district.Scene)."
 }
+Add-RegionRoads $root
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'region/pavement.lua') -Destination (Join-Path $stage 'region-pavement.lua')
 $merged.Save((Join-Path $stage 'region.xml'))
 $null = Read-DistrictScene (Join-Path $stage 'region.xml')
 
@@ -124,13 +128,13 @@ $script.SetAttribute('param1',"preview=MOD/$($preview.Name)")
 $main.Save((Join-Path $stage 'main.xml'))
 $credits | Set-Content -LiteralPath (Join-Path $stage 'MAP-CREDITS.txt') -Encoding utf8
 @"
-name = Thunder Buddies: Living World - Merged Region Pilot
+name = Thunder Buddies: Living World - Connected Region
 author = Thunder Buddies Studios
-description = Oak Street, Grandma's House & Property One, and Acacia Apartments in one scene. Imported from your installed Living World editions. $($credits -join '; ')
+description = Drive between Oak Street, Grandma's House & Property One, and Acacia Apartments in one scene. Imported from your installed Living World editions. $($credits -join '; ')
 tags = map
 [noupload]
 "@ | Set-Content -LiteralPath (Join-Path $stage 'info.txt') -Encoding utf8
 $built = (Resolve-Path -LiteralPath $stage).Path
 if ((Split-Path -Parent $built) -ne $parent) { throw 'The staging directory is outside the destination parent.' }
 Move-Item -LiteralPath $built -Destination $target
-Write-Host "Merged pilot installed at $target"
+Write-Host "Connected region assembled at $target"

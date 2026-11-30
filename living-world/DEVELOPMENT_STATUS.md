@@ -1,3 +1,16 @@
+## Living World 0.6.7-alpha
+
+Verified the Connected Region in Teardown 2.2.0 at 1920 × 1080 with Oak Street lighting. The game loaded at Oak Street, and the live Fieldbook reached Acacia Apartments and Grandma's House using their original district-relative arrival points.
+
+| Road | Length | Surface checks | Sedan crossings |
+| --- | ---: | ---: | --- |
+| Oak Street to Acacia Apartments | 97 m | 1,712 samples | Both directions at 100% vehicle health |
+| Oak Street to Grandma's House | 160 m | 2,720 samples | Both directions at 100% vehicle health |
+
+The in-game test sampled both lanes and both pavement joins every 25 cm and checked the center stripe's voxel material. The load trials took roughly 46–48 seconds. One gameplay memory sample was about 7.2 GiB resident. This was a short single-player driving trial with sedans.
+
+All 523 copied binary assets matched the three installed source editions. The runtime compiled and the six Lua suites passed. The older Oak Street vehicle sound warnings still appeared.
+
 ## Living World 0.6.6-alpha
 
 The merged-region pilot opened in Teardown 2.2.0 at 1920 × 1080. Tested the Oak Street starting point and original sky with the sledge selected. Travel placed the player at Acacia Apartments and Grandma's House in the same loaded scene. The initial scene load took about 45 seconds on the test PC.

@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v43
+
+- Living World 0.6.7-alpha connects Oak Street, Acacia Apartments, and Grandma's House & Property One by road in one single-player level. The local assembler uses the installed furnished editions and adds road surfaces and embankments between them.
+
 ## v42
 
 - Living World 0.6.6-alpha adds a local single-player pilot that assembles Oak Street, Grandma's House & Property One, and Acacia Apartments into one level from their installed career editions.

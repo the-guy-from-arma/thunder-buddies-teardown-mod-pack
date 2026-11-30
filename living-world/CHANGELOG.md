@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7-alpha
+
+- Connected Oak Street's main road to Acacia Apartments on the west and Grandma's House & Property One on the east in one single-player scene.
+- Rotated and raised Acacia as one district to line up its original access road. Added tapered lanes, shoulders, and guardrails in the gaps between districts.
+
 ## 0.6.6-alpha
 
 - Added a local merged-region pilot with Oak Street, Grandma's House & Property One, and Acacia Apartments as district groups in a single playable scene.

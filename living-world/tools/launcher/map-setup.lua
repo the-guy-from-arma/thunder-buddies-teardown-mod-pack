@@ -156,7 +156,7 @@ end
 
 MapSetup.maps.region={
     name="Living World Region",
-    description="Oak Street, Grandma's House and Acacia Apartments in one worksite.",
+    description="Drive west to Acacia Apartments or east to Grandma's House along Oak Street.",
     scene="region.xml",
     layers=table.concat({
         districtLayers("oak",string.rep("1",17)),
