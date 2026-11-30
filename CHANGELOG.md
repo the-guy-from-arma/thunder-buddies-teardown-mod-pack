@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v60
+
+- Admin Tools 22 lists the Vehicle Browser shortcut in the Game Master camera HUD and in Controller settings. The HUD shows View on Xbox and P on keyboard.
+- A physical Xbox View press opened the Vehicle Browser during the host's multiplayer test in Frustrum. [Verification record](docs/oak-street-verification.md)
+
 ## v59
 
 - Admin Tools 21 assigns the Xbox View button to the host's vehicle browser while the Game Master camera is active. View also brings the browser back from placement. The on-screen prompts show the new button.

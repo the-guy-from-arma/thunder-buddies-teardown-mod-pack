@@ -27,6 +27,8 @@ vehicle browser. LB/RB change category, the D-pad moves selection, A starts
 placement, and B closes the browser. In placement, D-pad Left/Right rotates,
 X places, and View returns to the browser. LT + X also opens the browser on
 controllers using the standard grab and interact bindings.
+Look for View / Vehicle Browser in the on-screen Camera controls while the
+controller is active. The shortcut is also listed in F9 > Controller settings.
 Only the host can browse or place. Up to 12 placed vehicles per map. Stock road
 vehicles work with Admin Tools alone. Crew fleet entries need their Workshop
 packs. Excavators and the D155A use the controls from Demolition Crew 35.

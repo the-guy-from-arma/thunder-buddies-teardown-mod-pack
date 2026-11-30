@@ -621,7 +621,7 @@ local function sensitive(action)
 end
 
 local supervisorWidth,supervisorHeight = 324,68
-local helpCardHeight,cameraCardHeight,cardGap = 55,106,8
+local helpCardHeight,cameraCardHeight,cardGap = 55,134,8
 local ink,edge,tile = {.047,.065,.085},{.18,.24,.31},{.084,.113,.147}
 local blue,amber = {.39,.74,1},{1,.70,.32}
 local keyFill,keyEdge = {.12,.18,.24},{.28,.36,.44}
@@ -699,6 +699,8 @@ local function drawSupervisor(width,remaining)
         txt(x+12,y+88,orbitPoint and 'Wheel distance  /  Shift boost  /  Ctrl precise'
             or 'Wheel speed  /  Shift boost  /  Ctrl precise',14,muted,nil,'left middle')
     end
+    box(x+12,y+103,supervisorWidth-24,1,edge)
+    shortcut(x+12,y+119,pad and 'View' or 'P','Vehicle Browser',pad and 49 or 28,blue)
 end
 
 local function drawNotice(width,height)
@@ -875,8 +877,9 @@ function client.draw()
                 txt(x+24,y+470,'Left stick: move   |   Right stick: look   |   A / Cross: up   |   B / Circle: down',18)
                 txt(x+24,y+509,'LT: orbit aimed point   |   RT: faster   |   D-pad left/right: speed or orbit distance',18)
                 txt(x+24,y+548,'LT + LB / RB: roll   |   X / Square: reset camera',18)
-                txt(x+24,y+596,'Menus: use the game controller cursor and confirm button. Settings save locally.',16,muted)
-                txt(x+24,y+630,'Uses your mapped grab, scoreboard, flashlight and movement actions.',16,muted)
+                txt(x+24,y+586,'Xbox View (two overlapping squares): open or close the Vehicle Browser in Game Master',18)
+                txt(x+24,y+621,'Menus: use the game controller cursor and confirm button. Settings save locally.',16,muted)
+                txt(x+24,y+653,'Uses your mapped grab, scoreboard, flashlight and movement actions.',16,muted)
             elseif panelTab=='roster' then
                 txt(x+215,y+105,'SESSION PLAYERS',22)
                 if button(x+24,y+155,210,36,'Current',rosterTab=='current') then rosterTab='current'; rosterPage=1; confirmAction='' end

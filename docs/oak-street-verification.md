@@ -1,11 +1,17 @@
 # Multiplayer verification
 
+## Admin Tools 22 · Vehicle Browser controls
+
+- The Game Master Camera controls card displays **View → Vehicle Browser** when the controller is active and **P → Vehicle Browser** when using keyboard and mouse. **F9 → Controller settings** also lists the Xbox shortcut.
+- The multiplayer Lua suite passed. Steam completed the Unlisted upload, and all 30 payload files in the subscribed build matched the source.
+- In a fresh private Frustrum lobby using build 22, the Camera controls card showed **P → Vehicle Browser** with keyboard input. The Controller settings panel displayed the Xbox View instructions in full.
+
 ## Admin Tools 21 · Xbox View
 
 - Xbox **View** toggles the vehicle browser from the host's Game Master camera. It also returns to the browser from vehicle placement. The controller prompts show **View**.
 - The Lua input test covers both the physical View button and Teardown's mapped map action. It checks that receiving both signals toggles only once, holding the button does not toggle again, and View retains its normal behavior on foot and while the Fieldbook or pause menu is open.
 - Steam confirmed the Unlisted upload. The 30 files in the subscribed download matched the publishing copy.
-- A fresh private Frustrum lobby loaded the subscribed build with Demolition Crew 35. F8 opened the camera and P opened the vehicle browser. A physical Xbox View press still needs confirmation.
+- A fresh private Frustrum lobby loaded the subscribed build with Demolition Crew 35. F8 opened the camera and P opened the vehicle browser. The host confirmed that pressing View on a physical Xbox controller opened the Vehicle Browser from the aerial camera.
 
 ## Game Master vehicle browser · Admin Tools 18–20 and Demolition Crew 35
 
