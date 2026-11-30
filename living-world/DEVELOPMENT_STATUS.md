@@ -1,3 +1,12 @@
+## Seven-district development build
+
+Teardown 2.2.0 loaded the full-detail seven-district survey scene into gameplay in 358 seconds. Oak Street loaded at the original spawn with the other districts visible in the distance. The asset audit matched 2,436 binary files against the installed editions.
+
+- Teardown reached about 19 GB of resident RAM and 33 GB of private memory while loading. Windows responsiveness declined during the playtest. The game was closed and the original three-district pilot was restored locally.
+- The import now preserves nested spawn transforms and Downtown's legacy voxel-generator parameters. The Voxel Plaza prefab paths now point to the supplied files, and its debris-cleanup trigger is confined to its own district.
+- The draft adds a road between Oak Street and Grandma's House. It is generated from the two original road edges and still needs a live crossing test. Five other road connections and the individual seven-district drive-through are pending. The test branch contains the assembler and notes.
+- The initial scene reported missing Soviet Yard railway and lamp scripts and vehicle sound references. Some of those paths already had no matching files in the installed edition.
+
 ## Living World 0.6.6-alpha
 
 The merged-region pilot opened in Teardown 2.2.0 at 1920 × 1080. Tested the Oak Street starting point and original sky with the sledge selected. Travel placed the player at Acacia Apartments and Grandma's House in the same loaded scene. The initial scene load took about 45 seconds on the test PC.

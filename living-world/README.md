@@ -17,18 +17,18 @@ Thunder Buddies Studios’ standalone single-player Teardown career. Meet proper
 
 The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Run the installer without `-Map` to update all supported editions in one pass. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
 
-## Merged region pilot
+## Seven-district development build
 
-Install the Oak Street, Grandma's House & Property One, and Acacia Apartments career editions using the steps above. Then assemble them into a new single-player mod from your installed files.
+This development branch combines Oak Street, Grandma's House & Property One, Acacia Apartments, Downtown, Voxel Plaza, Fernway City, and The Soviet Yard from their installed career editions. The full-detail build took about six minutes to load on the test PC and caused system lag. See DEVELOPMENT_STATUS.md for the test results. The [stable alpha download](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.6-alpha) contains the three-district pilot.
 
 ```powershell
 $teardownMods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'
 ./tools/Join-LivingWorldDistricts.ps1 -ModsRoot $teardownMods -Destination (Join-Path $teardownMods 'thunder_buddies_living_region')
 ```
 
-From **Local files**, open `thunder_buddies_living_region`. Choose an original starting district and one original lighting preset for the level. All three furnished districts are loaded in the same scene. Use **F6 → City settings → District travel** to cross between their original starting points while on foot. The districts retain their original terrain and road endings. The source download contains the assembler and career code, and the local build includes the original map credits.
+From **Local files**, open `thunder_buddies_living_region`. Choose an original starting district and one original lighting preset for the level. Use **F6 → City settings → District travel** to cross between original starting points while on foot. The draft adds a connector from Oak Street to Grandma's House, and the other district links still use Fieldbook travel. The source contains the assembler and career code, and the local build includes the original map credits.
 
-An existing career uses the same property IDs and keeps signing coordinates relative to the original district. The pilot uses Oak Street's standard season, the houses' lighter physics preset, and all three furnished Acacia towers.
+An existing career uses the same property IDs and keeps signing coordinates relative to the original district. The import uses the seven launchers' default furnished or full-detail settings, including the houses' lighter physics preset.
 
 ## Standalone map editions
 

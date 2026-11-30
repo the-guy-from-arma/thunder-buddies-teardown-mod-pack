@@ -1,5 +1,11 @@
 # Changelog
 
+## Seven-district development build
+
+- Added Downtown, Voxel Plaza, Fernway City, and The Soviet Yard to the region assembler. The shared launcher lists all seven original entries and lighting presets.
+- Kept the existing contract IDs while moving districts and added a draft connector from Oak Street to Grandma's House.
+- The first full-detail load completed with significant system lag. The stable download remains the three-district pilot while road and performance testing continue.
+
 ## 0.6.6-alpha
 
 - Added a local merged-region pilot with Oak Street, Grandma's House & Property One, and Acacia Apartments as district groups in a single playable scene.

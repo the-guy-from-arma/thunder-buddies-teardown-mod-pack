@@ -145,6 +145,7 @@ end
 
 local districtChoices={
     {"Oak Street","oak"},{"Grandma's House","houses"},{"Acacia Apartments","acacia"},
+    {"Downtown","downtown"},{"Voxel Plaza","voxel"},{"Fernway City","fernway"},{"The Soviet Yard","soviet"},
 }
 local function regionOptions(prefix)
     local choices={}
@@ -156,12 +157,16 @@ end
 
 MapSetup.maps.region={
     name="Living World Region",
-    description="Oak Street, Grandma's House and Acacia Apartments in one worksite.",
+    description="Seven original districts in one worksite.",
     scene="region.xml",
     layers=table.concat({
         districtLayers("oak",string.rep("1",17)),
         districtLayers("houses","1111"),
         districtLayers("acacia","111"),
+        districtLayers("downtown","11"),
+        districtLayers("voxel","1111"),
+        districtLayers("fernway","11"),
+        districtLayers("soviet","1111"),
     }," "),
     pages={{name="Site setup",options={
         option("Starting district","Use the original starting point for this district.",regionOptions("start")),

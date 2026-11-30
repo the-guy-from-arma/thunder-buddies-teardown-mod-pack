@@ -84,6 +84,10 @@ Regions.register("region", {
         {key="oak",name="Oak Street",lot="o"},
         {key="houses",name="Grandma's House",lot="s",labels=adapters.detailedhouses.buildingLabels},
         {key="acacia",name="Acacia Apartments",lot="a",labels=adapters.acacia.buildingLabels},
+        {key="downtown",name="Downtown",lot="d"},
+        {key="voxel",name="Voxel Plaza",lot="v"},
+        {key="fernway",name="Fernway City",lot="f"},
+        {key="soviet",name="The Soviet Yard",lot="y",labels=adapters.soviet.buildingLabels},
     },
     matches=function(id,path)
         return isLocal(id,path,"thunder_buddies_living_region") and path:match("/region%.xml$")~=nil
