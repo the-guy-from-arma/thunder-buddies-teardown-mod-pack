@@ -2,6 +2,7 @@ local Survey={active=false}
 LivingWorld.Survey=Survey
 
 local padChord=false
+local padDescend
 
 function Survey.usingPad()
     return LastInputDevice()==2
@@ -18,6 +19,7 @@ function Survey.toggle()
     if Survey.active then
         Survey.active=false
         Survey.pivot=nil
+        padDescend=nil
         InputResetOnTransition()
         ServerCall("server.survey",false)
         return false
@@ -28,6 +30,7 @@ function Survey.toggle()
     Survey.position=VecAdd(player.pos,VecAdd(offset,Vec(0,17,0)))
     local _,yaw=GetQuatEuler(player.rot)
     Survey.yaw,Survey.pitch=yaw,-55
+    padDescend=NewCameraDescentInput()
     Survey.active=true
     ServerCall("server.survey",true)
     return true
@@ -48,6 +51,7 @@ function Survey.tick(dt)
     if not Survey.active then return end
     if Survey.togglePressed() or InputPressed("esc") then Survey.toggle(); return end
     local pad=Survey.usingPad()
+    local descending=padDescend()
     local orbit=InputDown("mmb") or (pad and InputDown("grab") and not InputDown("scoreboard"))
     if orbit and not Survey.pivot then
         local forward=QuatRotateVec(QuatEuler(Survey.pitch,Survey.yaw,0),Vec(0,0,-1))
@@ -63,7 +67,7 @@ function Survey.tick(dt)
         Survey.position=VecSub(Survey.pivot,QuatRotateVec(rotation,Vec(0,0,-Survey.radius)))
     else
         local x=pad and analog("right","left") or digital("d","a")
-        local y=pad and digital("jump","crouch") or digital("space","ctrl")
+        local y=pad and ((InputDown("jump") and 1 or 0)-(descending and 1 or 0)) or digital("space","ctrl")
         local z=pad and analog("down","up") or digital("s","w")
         local move=QuatRotateVec(QuatEuler(0,Survey.yaw,0),Vec(x,y,z))
         if VecLength(move)>1 then move=VecNormalize(move) end

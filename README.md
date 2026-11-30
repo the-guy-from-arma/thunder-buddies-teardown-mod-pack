@@ -20,23 +20,23 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. Each of the ten standalone maps has an editable ZIP and uses the same career saves, work orders, and equipment dispatch. [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.15-alpha/Thunder-Buddies-Living-World-0.6.15-alpha.zip)
+Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. Each of the ten standalone maps has an editable ZIP and uses the same career saves, work orders, and equipment dispatch. The Unlisted Workshop item supplies the shared runtime. Install the map adapters using the Windows pack. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Living-World-0.6.16-alpha.zip)
 
 | New map | Work you can take | Download |
 | --- | --- | --- |
-| **Ironridge Correctional Center** | Take work orders at intake, the vehicle bay, and two cell wings. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.15-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.15-alpha.zip) |
-| **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.15-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.15-alpha.zip) |
-| **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.15-alpha/Thunder-Buddies-Riverside-Quarter-0.6.15-alpha.zip) |
+| **Ironridge Correctional Center** | Take work orders at intake, the vehicle bay, and two cell wings. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.16-alpha.zip) |
+| **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.16-alpha.zip) |
+| **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Riverside-Quarter-0.6.16-alpha.zip) |
 
 ## Multiplayer Crew Fieldbook
 
-The GitHub source includes **Demolition Crew 31** and **Admin Tools 15**. Steam hosts use the versions delivered by the existing Unlisted Workshop items. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
+**Demolition Crew 31** and **Admin Tools 16** are available from their existing Unlisted Workshop listings. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
 
 In Crew 31, open the Fieldbook on foot with **K** or **LT + D-pad Down**. Use **D-pad Up/Down** to highlight Work log, Fleet, or Live crew board. Press **A** to open the selected page, **Right** to move into it, and **B** to go back. The **Survey camera** button appears only for the host when Admin Tools is enabled.
 
 Walk up to a property, use **Interact**, and sign a partial or full contract. Signing assigns the lot to you. Another worker can take an unassigned order at the property. The board ranks connected players by standing voxels cleared and shows their current assignment and vehicle in use. Shared demolition and collapse contribute to the current assignee’s score. The host retains the team wallet and contracts between sessions. Scores cover the current session. Frustrum permits freeform demolition.
 
-In Admin Tools 15, the host can open **F9 → Tools & weapons** and choose **Allow**, **Block**, or **Default** beside each item. The session-wide policy applies in play, including to late joiners. Default restores the game mode’s policy.
+In Admin Tools 16, the host can open **F9 → Tools & weapons** and choose **Allow**, **Block**, or **Default** beside each item. The session-wide policy applies in play, including to late joiners. Default restores the game mode’s policy.
 
 ## Dynamic Weather
 

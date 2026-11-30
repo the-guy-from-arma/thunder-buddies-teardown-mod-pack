@@ -1,3 +1,8 @@
+## 0.6.16-alpha · Survey Camera descent
+
+- The installed Xbox player profile maps B to the latched crouch action. The camera now reads the mapped physical button when it is reported. A profile that exposes only the toggle makes one bounded step per tap.
+- Automated checks covered B release with crouch latched for 40 further frames, the toggle-only fallback, a remapped button, and keyboard Ctrl release. The shared runtime and all ten launcher configurations passed. The local Survey Camera files matched the release source after installation. Physical Xbox verification is pending.
+
 ## 0.6.15-alpha · Fieldbook D-pad
 
 - An Xbox controller opened the Fieldbook on Ironridge with R3 in 0.6.14-alpha. The player reported that D-pad focus did not move through the sidebar as intended.

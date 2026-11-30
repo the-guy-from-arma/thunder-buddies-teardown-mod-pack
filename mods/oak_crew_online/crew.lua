@@ -9,6 +9,7 @@ do
 #include "living-world/slots.lua"
 end
 do
+#include "living-world/camera-input.lua"
 #include "living-world/survey.lua"
 end
 do

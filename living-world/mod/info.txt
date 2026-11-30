@@ -1,5 +1,6 @@
 name = Thunder Buddies: Living World
 author = Thunder Buddies Studios
-description = Meet locals, negotiate demolition work, request machinery, and run winter storms. F6 Contractor Fieldbook. F8 Survey Camera.
-version = 0.6.15-alpha
+description = A single-player construction career with demolition contracts, equipment dispatch, a crew wallet, and a free-flying Survey Camera. Open the Fieldbook with F6 or click the right stick on Xbox. Press F8 or LT plus right-stick click for the camera. Install the map adapters and their dependencies from [url=https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/tree/main/living-world]the setup guide[/url].
+version = 0.6.16-alpha
 tags = Gameplay
+preview = preview.jpg

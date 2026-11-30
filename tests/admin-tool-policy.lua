@@ -35,3 +35,31 @@ assert(GetString('level.thunderbuddies.admin.tools.gun')=='on' and not IsToolEna
 ToolPolicy.finish()
 assert(GetString('level.thunderbuddies.admin.tools.gun')=='')
 print('PASS: host-only tools and camera, tool fallback, late joiners, default restore, and Crew policy handoff')
+
+function Vec(x,y,z) return {x or 0,y or 0,z or 0} end
+function VecAdd(a,b) return Vec(a[1]+b[1],a[2]+b[2],a[3]+b[3]) end
+function VecScale(a,n) return Vec(a[1]*n,a[2]*n,a[3]*n) end
+function VecLength(a) return math.sqrt(a[1]^2+a[2]^2+a[3]^2) end
+function VecLerp(a,b,t) return VecAdd(VecScale(a,1-t),VecScale(b,t)) end
+function QuatEuler(...) return {...} end
+function GetQuatEuler(q) return table.unpack(q) end
+function Transform(pos,rot) return {pos=pos,rot=rot} end
+function GetPlayerEyeTransform() return Transform(Vec(),QuatEuler(0,0,0)) end
+function TransformToParentVec(_,v) return v end
+function InputValue(key) return key=='right' and 1 or 0 end
+function InputResetOnTransition() end
+
+localPlayer,device=1,2
+client.overview(true)
+local height=camera.pos[2]
+held.gamepad_button_b,held.crouch=true,true
+for _=1,6 do client.tick(.05) end
+assert(camera.pos[2]<height,'B lowers the Game Master camera')
+local stoppedHeight,oldX=camera.pos[2],camera.pos[1]
+held.gamepad_button_b=false
+for _=1,20 do
+    client.tick(.05)
+    assert(camera.pos[2]==stoppedHeight,'B release stops descent even while strafing with latched crouch')
+end
+assert(camera.pos[1]>oldX,'release leaves stick movement enabled')
+print('PASS: Game Master B release during stick movement with latched crouch')

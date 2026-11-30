@@ -12,6 +12,7 @@
 #include "construction/fleet.lua"
 #include "world/settings.lua"
 #include "world/winter.lua"
+#include "world/camera-input.lua"
 #include "world/survey.lua"
 #include "ui/navigation.lua"
 #include "ui/career.lua"

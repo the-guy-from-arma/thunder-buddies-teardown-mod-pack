@@ -1,5 +1,6 @@
 #version 2
 #include "tool-policy.lua"
+#include "camera-input.lua"
 -- Global overlay for the Thunder Buddies Demolition Crew game mode.
 local admins, sessions, frozen, dragged, originals = {}, {}, {}, {}, {}
 local surveys, clock, refreshAt, surveyAt = {}, 0, 0, 0
@@ -15,6 +16,7 @@ local roster, departed, rosterSelected, rosterRefresh = {}, {}, nil, 0
 local rosterOwner, rosterAvailable, kickPending = false, false, nil
 local padEnabled, padGain, padDeadzone, padInvert = true, 1, .15, false
 local padChord = false
+local padDescend
 local history, knownPlayers = {}, {}
 local params = {'godMode','flyMode','walkingSpeed','jumpSpeed','disableInteract'}
 local function exists(p) return type(p)=='number' and IsPlayerValid(p) end
@@ -353,7 +355,7 @@ end
 function client.access(value)
     token=(value and IsPlayerHost(GetLocalPlayer())) and value or nil
     SetBool(cameraReady,token~=nil)
-    if not token then uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; cameraChat=false; escortActive=false end
+    if not token then uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; padDescend=nil; cameraChat=false; escortActive=false end
 end
 function client.destroy()
     ClearKey(cameraReady)
@@ -369,7 +371,12 @@ local function resetCamera()
 end
 function client.overview(value)
     overview=value; uiOpen=false; cameraChat=false
-    if overview then resetCamera() else camera=nil; cameraVelocity=nil; orbitPoint=nil end
+    if overview then
+        resetCamera()
+        padDescend=NewCameraDescentInput()
+    else
+        camera=nil; cameraVelocity=nil; orbitPoint=nil; padDescend=nil
+    end
 end
 function client.notice(s) message=s; messageUntil=GetTime()+7 end
 function client.escortStarted()
@@ -486,6 +493,7 @@ function client.tick(dt)
     else cameraChat=false end
     if overview and camera then
         dt=math.max(0,math.min(dt or GetTimeStep(),.05))
+        local descending=padDescend()
         if uiOpen or cameraChat or menuOpen or GetBool('game.paused') then cameraVelocity=Vec(); orbitPoint=nil; return end
         if InputPressed('r') or (pad and InputPressed('interact') and not modifier) then resetCamera() end
         local orbit=InputDown('mmb') or (InputDown('alt') and InputDown('rmb')) or (modifier and not chord)
@@ -515,14 +523,14 @@ function client.tick(dt)
             cameraVelocity=Vec(); return
         end
         local move=TransformToParentVec(camera,Vec(pad and padAxis('right','left') or axis('right','left'),0,-(pad and padAxis('up','down') or axis('up','down'))))
-        move=VecAdd(move,Vec(0,pad and axis('jump','crouch') or axis('e','q'),0))
-        if VecLength(move)>1 then move=VecNormalize(move) end
+        local height=pad and ((InputDown('jump') and 1 or 0)-(descending and 1 or 0)) or axis('e','q')
         local speed=cameraSpeed*((InputDown('shift') or (pad and InputDown('usetool'))) and 3 or 1)*(InputDown('ctrl') and .2 or 1)
-        local target=VecScale(move,speed)
-        -- Smooth acceleration, immediate stop on release so framing does not drift.
+        local rate=speed/math.max(1,VecLength(VecAdd(move,Vec(0,height,0))))
+        local target=VecScale(move,rate)
+        -- Only stick motion is smoothed. Altitude buttons stop on release, even while strafing.
         if VecLength(move)==0 then cameraVelocity=Vec()
         else cameraVelocity=VecLerp(cameraVelocity or Vec(),target,1-math.exp(-12*dt)) end
-        camera.pos=VecAdd(camera.pos,VecScale(cameraVelocity,dt))
+        camera.pos=VecAdd(camera.pos,VecScale(VecAdd(cameraVelocity,Vec(0,height*rate,0)),dt))
     end
 end
 function client.render()

@@ -64,6 +64,7 @@ Wheel adjusts orbit distance (3-300 m) while orbiting. Z/C rolls; R levels/reset
 Release orbit to resume free flying. The character is never teleported to the camera.
 
 CONTROLLER (default layout): LT+R3 camera; LT+Y admin; left stick move; right stick look; A/B up/down; LT orbit; RT boost; D-pad left/right speed/distance; LT+LB/RB roll; X reset.
+B descends while held. Input layers that only expose the crouch toggle use a short step per tap.
 F9 > Controller settings saves enabled, look gain, movement deadzone and invert look locally.
 F9 > Players / Kick: current members and latest 64 departures since level load.
 Previous players cannot be kicked offline. History resets on level reload.

@@ -196,6 +196,10 @@ The Lua checks expand the mod includes and exercise the compiled scripts with en
 
 The checks above use simulated game inputs and players. A Teardown session with a physical Xbox controller and a second client is still required to verify real input and guest synchronization.
 
+## Admin Tools 16 · Game Master descent
+
+The Lua regression test keeps the crouch action latched after B release while the stick keeps strafing. The camera holds its altitude for the next 20 frames and continues strafing. The local Admin Tools files matched the source after installation. Teardown confirmed the Unlisted uploads of Demolition Crew 31, Admin Tools 16, and the Living World 0.6.16-alpha runtime. Physical Xbox verification remains pending.
+
 ## Two-player retest
 
 1. Host a private Oak Street lobby and invite one player. Both players open Thunder Buddies Comms 0.5.24 or later, turn on voice, and verify **K → Proximity voice** shows all three green checks.

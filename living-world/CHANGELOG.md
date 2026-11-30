@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.16-alpha
+
+- Survey Camera stops descending when B is released, even if Teardown's crouch action is still toggled on. Input layers that only report the toggle move one short step per tap.
+
 ## 0.6.15-alpha
 
 - The Fieldbook handles D-pad navigation directly. Up and Down move through the sidebar, A opens the highlighted page, and Left and Right move between the sidebar and page controls.

@@ -1,6 +1,6 @@
 name = Thunder Buddies Bulldozers
 author = Thunder Buddies Studios
-description = Compact Dozer for tight sites and a heavy Armored Dozer for moving debris. In Demolition Crew, open K > Bulldozers. You can also use the Sandbox Spawn menu. Blade lift: LMB/RMB or RB/LB.
+description = Two tracked bulldozers for demolition and debris clearing. Choose the Compact Dozer for tight sites or the Armored Dozer for heavy work. Spawn either machine in Sandbox or request it from the Bulldozers tab when fleet dispatch is available. Raise and lower the blade with LMB/RMB or RB/LB.
 version = 2
 tags = Vehicle
 preview = preview.png

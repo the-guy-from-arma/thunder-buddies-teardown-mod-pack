@@ -1,0 +1,7 @@
+name = Thunder Buddies - Excavators MP
+author = Thunder Buddies Studios
+description = Six excavators with articulated arms and attachments for multiplayer demolition. Choose a high-reach bucket, compact claw, logging claw, or rotating claw from the Excavators tab when fleet dispatch is available. Cab rotation and attachment controls are listed under Keybinds.
+version = 3
+tags = Vehicle
+preview = crew-preview.png
+preview_image = crew-preview.png

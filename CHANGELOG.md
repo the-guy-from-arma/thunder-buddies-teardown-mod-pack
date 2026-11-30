@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v53
+
+- Living World 0.6.16-alpha and Admin Tools 16 fix the Xbox camera descent latch in Survey Camera and Game Master. Releasing B stops button-driven descent, including while moving the stick. Toggle-only input uses a short step per tap.
+- Updated the Workshop descriptions to explain the Thunder Buddies gameplay and controls. The distributed notices and setup guides carry asset credits and dependencies.
+- Added the Unlisted [Living World runtime](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) to Steam Workshop. The [map ZIPs and installers](living-world/README.md#map-downloads) are available separately.
+
 ## v52
 
 - Demolition Crew 31 adds the Xbox-navigable Crew Fieldbook, including Work log, Fleet, and a live crew leaderboard visible to every player. The board tracks assignments, equipment in use, and standing voxels cleared per assignee this session.
