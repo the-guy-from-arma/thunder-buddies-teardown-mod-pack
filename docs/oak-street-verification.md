@@ -1,5 +1,14 @@
 # Multiplayer verification
 
+## Demolition Crew 34 · New lobby clock
+
+- Published as Unlisted and verified all 106 files in the subscribed Workshop copy.
+- Ended a private Oak Street [MP] session on Day 16. Created a new private 12-slot lobby in Teardown 2.2.0 and loaded the furnished layout. The Fieldbook and gameplay HUD showed Day 1, the clock advanced past 07:00, and the host still had $500.
+- A Lua regression test starts from a Day 16 career save with an existing wallet and paid work order. It verifies Day 1 at 07:00, midnight rollover, a repeat reset for a different lobby, and preservation of the saved wallet and work order.
+- The scripted test resumes the clock on reload when the engine provides the same lobby ID. In the live test, Teardown's mod script did not get a usable lobby ID, so using **Restart** in the same lobby also restarted the clock at 07:00.
+
+[Unlisted Demolition Crew Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870)
+
 ## Admin Tools 17 · Host shortcuts
 
 Admin Tools 16 stopped its server startup and update callbacks when Teardown could not see the included tool policy table. The host never received admin access, so the Site Supervisor shortcuts stopped responding even in gameplay.

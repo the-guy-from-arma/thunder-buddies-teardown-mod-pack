@@ -6,6 +6,7 @@ local UI=LivingWorld.CareerUI
 local Progress=LivingWorld.CrewProgress
 Save.prefix="savegame.mod.thunderbuddiescrewcareer."
 local store={read=GetString,write=SetString}
+local clockKey=Save.prefix.."sessionclock"
 
 -- Each survey box follows one structure in the current Oak Street [MP] 2025 layout.
 -- Large terrain shapes, vehicles, and loose furnishings are outside the baseline.
@@ -30,8 +31,30 @@ local districts={
 }
 
 local world,lots,byShape,ordered
+local clock,sessionId
 local readOnly,region
-local sampleTime,saveTime,cursor=0,0,1
+local sampleTime,cursor=0,1
+
+local function currentSessionId()
+    if type(NetSessionGetCurrent)~="function" then return end
+    local ok,session=pcall(NetSessionGetCurrent)
+    if ok and type(session)=="table" and type(session.id)=="string" and session.id~="" then
+        return session.id
+    end
+end
+
+local function startClock(minute)
+    sessionId=currentSessionId()
+    -- A level reload can resume this lobby's clock. Career saves never supply it.
+    if sessionId then
+        local id,savedMinute=GetString(clockKey):match("^(.*):(%d+)$")
+        savedMinute=tonumber(savedMinute)
+        if id==sessionId and savedMinute and savedMinute>=minute and savedMinute<=2000000000 then
+            minute=savedMinute
+        end
+    end
+    clock=LivingWorld.newWorld({minute=minute})
+end
 
 local function districtFor(path,id)
     local scene=path:match("([^/:]+)$")
@@ -88,7 +111,7 @@ local function publish()
         if row.worker and IsPlayerValid(row.worker) then row.workerName=GetPlayerName(row.worker) end
         rows[#rows+1]=row
     end
-    local day,time=world:clock()
+    local day,time=clock:clock()
     shared.crewCareer={
         region=region, properties=rows, readOnly=readOnly,
         career={name=world.state.name,day=day,time=time,balance=world.state.balance,
@@ -98,6 +121,9 @@ end
 
 function CrewCareer.init()
     Progress.reset()
+    world,clock,sessionId=nil,nil,nil
+    sampleTime,cursor=0,1
+    shared.crewCareer=nil
     local path=GetString("game.levelpath"):lower():gsub("\\","/")
     local id=GetString("game.levelid"):lower()
     local district=districtFor(path,id)
@@ -114,7 +140,9 @@ function CrewCareer.init()
     table.sort(ordered,function(a,b) return a.id<b.id end)
     local state,status=Save.inspect(store,1)
     readOnly=status=="corrupt"
-    world=LivingWorld.newWorld(state or Save.new("Thunder Buddies Crew"))
+    local fresh=Save.new("Thunder Buddies Crew")
+    startClock(fresh.minute)
+    world=LivingWorld.newWorld(state or fresh)
     publish()
 end
 
@@ -160,9 +188,8 @@ end
 
 function CrewCareer.tick(dt,players,accepted)
     if not world then return end
-    world:advance(dt)
+    clock:advance(dt)
     sampleTime=sampleTime+dt
-    saveTime=saveTime+dt
     if sampleTime>=.35 then
         sampleTime=0
         for _,player in ipairs(players) do
@@ -188,7 +215,6 @@ function CrewCareer.tick(dt,players,accepted)
         end
         publish()
     end
-    if saveTime>=20 then saveTime=0; save() end
 end
 
 function CrewCareer.order(player,action,id,scope)
@@ -241,6 +267,9 @@ end
 
 function CrewCareer.finish()
     save()
+    if clock and sessionId then
+        SetString(clockKey,sessionId..":"..clock.state.minute)
+    end
 end
 
 function CrewCareer.property(id)

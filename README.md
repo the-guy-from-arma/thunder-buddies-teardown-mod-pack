@@ -30,11 +30,13 @@ Decommission a prison complex at **Ironridge Correctional Center**, take roadsid
 
 ## Multiplayer Crew Fieldbook
 
-**Demolition Crew 33** and **Admin Tools** are available from their existing Unlisted Workshop listings. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
+**Demolition Crew 34** and **Admin Tools** are available from their existing Unlisted Workshop listings. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
 
 In Crew 31, open the Fieldbook on foot with **K** or **LT + D-pad Down**. Use **D-pad Up/Down** to highlight Work log, Fleet, or Live crew board. Press **A** to open the selected page, **Right** to move into it, and **B** to go back. The **Survey camera** button appears only for the host when Admin Tools is enabled.
 
 Walk up to a property, use **Interact**, and sign a partial or full contract. Signing assigns the lot to you. Another worker can take an unassigned order at the property. The board ranks connected players by standing voxels cleared and shows their current assignment and vehicle in use. Shared demolition and collapse contribute to the current assignee’s score. The host retains the team wallet and contracts between sessions. Scores cover the current session. Frustrum permits freeform demolition.
+
+Every new multiplayer lobby starts the crew clock at **Day 1, 07:00**.
 
 In Admin Tools, the host can open **F9 → Tools & weapons** and choose **Allow**, **Block**, or **Default** beside each item. The session-wide policy applies in play, including to late joiners. Default restores the game mode’s policy.
 

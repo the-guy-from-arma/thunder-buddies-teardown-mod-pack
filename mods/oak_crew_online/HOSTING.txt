@@ -39,8 +39,9 @@ CREW CAREER (DEMOLITION CREW 31)
    work order can be claimed with Take assignment. Assigned workers can release it.
    Work together to reach the clearance target. Return to the signing location when
    the work order shows Ready for payment. One worker collects once for the team.
-5. The host's career save retains the team balance and signed or paid contracts.
-   Teardown reloads the physical map between sessions. Frustrum is freeform.
+5. A new multiplayer lobby starts the crew clock at Day 1, 07:00. The host's
+   career save retains the team balance and signed or paid contracts. Teardown
+   reloads the physical map between sessions. Frustrum is freeform.
 6. Open Live crew board to see everyone's assignment, equipment in use, and session
    voxels cleared. New clearance at a property is credited to its current assignee.
    Shared work and structural collapse count. Previous clearance stays with the prior

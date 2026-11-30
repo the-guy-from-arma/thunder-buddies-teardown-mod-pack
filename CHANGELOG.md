@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v57
+
+- Demolition Crew 34 starts the multiplayer clock at Day 1, 07:00 in every new lobby. The host's career save continues tracking the crew wallet and work orders.
+
 ## v56
 
 - Admin Tools 17 restores host access on multiplayer startup. F8 toggles Game Master, F9 opens the Site Supervisor panel, and F7 releases an active escort.
