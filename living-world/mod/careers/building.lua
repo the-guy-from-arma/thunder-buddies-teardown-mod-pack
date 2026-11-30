@@ -8,7 +8,7 @@ local function validId(id)
     return #id==11 and id:match("^[advfosy][0-9a-f]+$")
 end
 
-function Buildings.index(labels)
+function Buildings.index(labels,districts)
     local lots={}
     for _,shape in ipairs(FindShapes("lw_building",true)) do
         local id=GetTagValue(shape,"lw_building")
@@ -18,9 +18,11 @@ function Buildings.index(labels)
                 local lot=lots[id]
                 if not lot then
                     local number=tonumber(GetTagValue(shape,"lw_building_number")) or 0
-                    local label=labels and labels[number] or string.format("Lot %02d",number)
+                    local district=districts and districts[id:sub(1,1)]
+                    local names=district and district.labels or labels
+                    local label=names and names[number] or string.format("Lot %02d",number)
                     if id:sub(1,1)=="o" then label=number==0 and "Gas station" or number.." Oak St." end
-                    lot={id=id,label=label,parts={},total=0}
+                    lot={id=id,label=label,parts={},total=0,origin=district and district.origin}
                     lots[id]=lot
                 end
                 lot.total=lot.total+voxels
@@ -29,6 +31,14 @@ function Buildings.index(labels)
         end
     end
     return lots
+end
+
+function Buildings.saveDesk(lot,point)
+    return lot.origin and TransformToLocalPoint(lot.origin,point) or point
+end
+
+function Buildings.worldDesk(lot,point)
+    return lot.origin and TransformToParentPoint(lot.origin,point) or point
 end
 
 function Buildings.aim(lots,player,byShape)
@@ -90,7 +100,7 @@ end
 function Buildings.accept(world,lot,scope,origin)
     local orders=world.state.buildings
     if not Buildings.scopes[scope] or orders[lot.id] or Buildings.progress(lot)>.15 then return false end
-    orders[lot.id]={scope=scope,stage=1,fee=Buildings.quote(world.state,lot,scope),desk=origin}
+    orders[lot.id]={scope=scope,stage=1,fee=Buildings.quote(world.state,lot,scope),desk=Buildings.saveDesk(lot,origin)}
     world.changed=true
     return true
 end

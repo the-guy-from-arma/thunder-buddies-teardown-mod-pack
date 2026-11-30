@@ -429,7 +429,11 @@ local function settings(view)
     text(32,102,"City settings",39,c.light,true)
     if not view.settings then return end
     if settingsPage=="Original map controls" and not view.voxelControls then settingsPage="City conditions" end
+    if settingsPage=="District travel" and not view.districts then settingsPage="City conditions" end
     if tab(32,160,170,34,"City conditions",settingsPage=="City conditions") then settingsPage="City conditions" end
+    if view.districts and tab(212,160,170,34,"District travel",settingsPage=="District travel") then
+        settingsPage="District travel"
+    end
     if view.voxelControls and tab(212,160,201,34,"Original map controls",settingsPage=="Original map controls") then
         settingsPage="Original map controls"
     end
@@ -438,7 +442,12 @@ local function settings(view)
     end
     if GetBool("level.thunderbuddies.weather.menu_ready") then text(648,169,"Weather events also open with F10",14,c.muted) end
     card(32,198,918,1,c.line)
-    if settingsPage=="Original map controls" then originalControls(view)
+    if settingsPage=="District travel" then
+        text(32,212,"Travel to an original starting point",21,c.light,true)
+        for index,district in ipairs(view.districts) do
+            if button(32,254+(index-1)*52,258,42,district.name) then dispatch("district-travel",district.key) end
+        end
+    elseif settingsPage=="Original map controls" then originalControls(view)
     else return conditions(view) end
 end
 

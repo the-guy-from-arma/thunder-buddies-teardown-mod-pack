@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v42
+
+- Living World 0.6.6-alpha adds a local single-player pilot that assembles Oak Street, Grandma's House & Property One, and Acacia Apartments into one level from their installed career editions.
+- The original terrain, roads, furnishings, and binary assets stay intact. The setup screen applies one original lighting preset across the level, and Fieldbook district travel reaches each original spawn without a reload.
+
 ## v41
 
 - Living World 0.6.5-alpha adds local career launchers for Acacia Apartments and The Soviet Yard. Both have live flyovers, map-specific settings, and work orders for existing structures. The houses launcher now identifies Grandma's House by name.

@@ -32,6 +32,7 @@ local fleet,installed={},{}
 local winter=Winter.new()
 local fieldbook,reportedMenu=false,false
 local lots,buildingDesk,buildingEntry,buildingPrompt
+local districtOrigins,districtEntries={},{}
 local lotCount=0
 local message=""
 
@@ -68,7 +69,7 @@ local function nearbyBuilding()
         for id,order in pairs(world.state.buildings) do
             local lot=lots[id]
             if lot and order.stage<3 and order.desk then
-                local distance=Buildings.distance(order.desk,origin)
+                local distance=Buildings.distance(Buildings.worldDesk(lot,order.desk),origin)
                 if distance<=best then best,nearest=distance,lot end
             end
         end
@@ -98,9 +99,10 @@ local function syncBuilding()
                 elseif order.stage==2 then
                     ready=ready+1
                     if order.desk then
-                        local meters=Buildings.distance(order.desk,origin)
+                        local point=Buildings.worldDesk(lots[id],order.desk)
+                        local meters=Buildings.distance(point,origin)
                         if not distance or meters<distance then
-                            closest,distance={label=lots[id].label,point=order.desk},meters
+                            closest,distance={label=lots[id].label,point=point},meters
                         end
                     end
                 end
@@ -223,6 +225,18 @@ function server.init()
     shared.region,shared.entry,shared.localEdition=region.name,entry~=nil,localEdition==true
     shared.hint=region.hint
     shared.hasContacts=region.properties~=nil
+    if region.districts then
+        shared.districts={}
+        for _,district in ipairs(region.districts) do
+            local origin=FindLocation("lw_district_origin_"..district.lot,true)
+            local arrival=FindLocation("lw_district_entry_"..district.key,true)
+            if origin~=0 and arrival~=0 then
+                districtOrigins[district.lot]={labels=district.labels,origin=GetLocationTransform(origin)}
+                districtEntries[district.key]=GetLocationTransform(arrival)
+                shared.districts[#shared.districts+1]={key=district.key,name=district.name}
+            end
+        end
+    end
     voxelEdition=localEdition and region.id=="voxelplaza"
     if not entry then environment=Settings.capture() end
     if localEdition then installed=Fleet.resolve() end
@@ -253,7 +267,7 @@ function server.openBuilding()
     buildingDesk,buildingEntry=id,GetPlayerTransform(0).pos
     local order=world and world.state.buildings[id]
     if order and order.stage<3 and not order.desk then
-        order.desk=buildingEntry
+        order.desk=Buildings.saveDesk(lot,buildingEntry)
         world.changed=true
         persist()
     end
@@ -337,7 +351,14 @@ end
 
 function server.command(action,argument,extra)
     if not region or entry or surveying then return end
-    if action=="suspend-voxel" and voxelEdition and GetBool(VoxelControls.prefix.."active") then
+    if action=="district-travel" and type(argument)=="string" and districtEntries[argument] then
+        if GetPlayerVehicle(0)~=0 then message="Exit the vehicle before travelling."
+        else
+            SetPlayerTransform(districtEntries[argument],0)
+            buildingDesk,buildingEntry,buildingPrompt=nil,nil,nil
+            message="Arrived at the district's original starting point."
+        end
+    elseif action=="suspend-voxel" and voxelEdition and GetBool(VoxelControls.prefix.."active") then
         VoxelControls.request("pause")
         Settings.apply(environment,"sky",environment.sky)
     elseif action=="voxel-control" and voxelEdition then
@@ -473,7 +494,7 @@ function server.tick(dt)
     end
     if localEdition then
         if not lots then
-            lots=Buildings.index(region.buildingLabels)
+            lots=Buildings.index(region.buildingLabels,districtOrigins)
             for _ in pairs(lots) do lotCount=lotCount+1 end
         end
         for index=#fleet,1,-1 do

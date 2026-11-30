@@ -137,3 +137,34 @@ function MapSetup.destination(map,selection)
     if #selection~=index then return end
     return "MOD/"..scene,table.concat(layers," "):gsub("^%s+","")
 end
+
+local function districtLayers(key,selection)
+    local _,original=MapSetup.destination(MapSetup.maps[key],selection)
+    return (original:gsub("%S+",function(layer) return key.."_"..layer end))
+end
+
+local districtChoices={
+    {"Oak Street","oak"},{"Grandma's House","houses"},{"Acacia Apartments","acacia"},
+}
+local function regionOptions(prefix)
+    local choices={}
+    for _,district in ipairs(districtChoices) do
+        choices[#choices+1]={district[1],prefix.."_"..district[2]}
+    end
+    return choices
+end
+
+MapSetup.maps.region={
+    name="Living World Region",
+    description="Oak Street, Grandma's House and Acacia Apartments in one worksite.",
+    scene="region.xml",
+    layers=table.concat({
+        districtLayers("oak",string.rep("1",17)),
+        districtLayers("houses","1111"),
+        districtLayers("acacia","111"),
+    }," "),
+    pages={{name="Site setup",options={
+        option("Starting district","Use the original starting point for this district.",regionOptions("start")),
+        option("Original lighting","Use this map's original lighting across the region.",regionOptions("look")),
+    }}},
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.6-alpha
+
+- Added a local merged-region pilot with Oak Street, Grandma's House & Property One, and Acacia Apartments as district groups in a single playable scene.
+- Retained the source terrain, interiors, building IDs, and binary assets. Choose an original lighting preset for the shared scene and travel to each district's original entry point in the Fieldbook.
+- Stored signing locations in original district coordinates so moving a district keeps existing property orders and payment markers aligned.
+
 ## 0.6.5-alpha
 
 - Added Acacia Apartments and The Soviet Yard career editions with live flyovers, original interiors, and walk-up work orders for the existing buildings.

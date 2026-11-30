@@ -17,6 +17,21 @@ Thunder Buddies Studios’ standalone single-player Teardown career. Meet proper
 
 The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Run the installer without `-Map` to update all supported editions in one pass. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
 
+## Merged region pilot
+
+Install the Oak Street, Grandma's House & Property One, and Acacia Apartments career editions using the steps above. Then assemble them into a new single-player mod from your installed files.
+
+```powershell
+$teardownMods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'
+./tools/Join-LivingWorldDistricts.ps1 -ModsRoot $teardownMods -Destination (Join-Path $teardownMods 'thunder_buddies_living_region')
+```
+
+From **Local files**, open `thunder_buddies_living_region`. Choose an original starting district and one original lighting preset for the level. All three furnished districts are loaded in the same scene. Use **F6 → City settings → District travel** to cross between their original starting points while on foot. The districts retain their original terrain and road endings. The source download contains the assembler and career code, and the local build includes the original map credits.
+
+An existing career uses the same property IDs and keeps signing coordinates relative to the original district. The pilot uses Oak Street's standard season, the houses' lighter physics preset, and all three furnished Acacia towers.
+
+## Standalone map editions
+
 | Local edition | Playable scenes | Walk-up properties |
 | --- | --- | ---: |
 | Downtown | `holovna.xml` and `holovnaLITE.xml` | 28 |

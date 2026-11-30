@@ -76,6 +76,20 @@ Regions.register("soviet", {
     end
 })
 
+Regions.register("region", {
+    name="Living World Region",
+    localFolder="thunder_buddies_living_region",
+    hint="Approach a property for work or open City settings to travel.",
+    districts={
+        {key="oak",name="Oak Street",lot="o"},
+        {key="houses",name="Grandma's House",lot="s",labels=adapters.detailedhouses.buildingLabels},
+        {key="acacia",name="Acacia Apartments",lot="a",labels=adapters.acacia.buildingLabels},
+    },
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_living_region") and path:match("/region%.xml$")~=nil
+    end,
+})
+
 Regions.register("downtown", {
     name="Downtown",
     localFolder="thunder_buddies_downtown",

@@ -20,7 +20,7 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-The pack includes the Living World career and installers for seven local editions. Acacia Apartments, The Soviet Yard, and Grandma's House have branded site setup screens with live flyovers. Subscribe to each original Workshop map and run the installer to create its local career edition. [Map sources and installation](living-world/README.md) · [Living World 0.6.5 Alpha release](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.5-alpha)
+The pack includes the Living World career and installers for seven local editions. Subscribe to each original Workshop map and run the installer to create its local career edition. The merged-region pilot assembles Oak Street, Grandma's House & Property One, and Acacia Apartments into one playable level from your installed files. [Map sources and installation](living-world/README.md) · [Living World 0.6.6 Alpha release](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.6-alpha)
 
 ## Crew career beta
 

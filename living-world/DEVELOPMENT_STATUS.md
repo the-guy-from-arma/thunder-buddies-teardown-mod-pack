@@ -1,3 +1,12 @@
+## Living World 0.6.6-alpha
+
+The merged-region pilot opened in Teardown 2.2.0 at 1920 × 1080. Tested the Oak Street starting point and original sky with the sledge selected. Travel placed the player at Acacia Apartments and Grandma's House in the same loaded scene. The initial scene load took about 45 seconds on the test PC.
+
+- Compared 523 copied binary assets with the installed source editions by SHA-256. All matched. Checked all 222 distinct direct local asset references in the assembled scene.
+- The six Lua suites passed, including the launcher selections and the property signing coordinate round trip between standalone and merged scenes.
+- Three districts share one selected lighting preset. District travel crosses the original terrain boundaries. The pilot covers single-player. Interiors and original scripts are included. A full live test of elevators, destruction, and payouts in each district is pending.
+- The engine repeated the original Oak Street vehicle sound warnings during loading.
+
 ## Living World 0.6.5-alpha
 
 Tested in Teardown 2.2.0 at 1920 × 1080. Both new maps opened their flyover and site setup, loaded into gameplay, and showed their map names in F6 Fieldbook.
