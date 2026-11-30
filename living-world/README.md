@@ -19,6 +19,8 @@ The GitHub ZIP includes the shared career mod and the city installer. Replace th
 
 ## Connected region
 
+Take on construction work in a small town. Drive down tree-lined Oak Street, visit Grandma's house in a quiet neighborhood, or head to the three furnished towers at Acacia Apartments.
+
 Install the Oak Street, Grandma's House & Property One, and Acacia Apartments career editions using the steps above. If you installed the earlier region pilot, move its folder out of the Teardown mods directory before rebuilding. Assemble the three installed editions into one single-player mod.
 
 ```powershell
@@ -26,7 +28,9 @@ $teardownMods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardow
 ./tools/Join-LivingWorldDistricts.ps1 -ModsRoot $teardownMods -Destination (Join-Path $teardownMods 'thunder_buddies_living_region')
 ```
 
-From **Local files**, open `thunder_buddies_living_region`. Choose an original starting district and one original lighting preset for the level. Follow Oak Street's main road west to Acacia Apartments or east to Grandma's House and Property One. All three furnished districts load in the same scene. **F6 → City settings → District travel** also takes you to an original starting point while on foot. The installer builds from your local map files and includes the original credits.
+From **Local files**, open **Thunder Buddies: Living World - Connected Region**. Choose a starting district and a town lighting preset. Follow Oak Street's main road west to Acacia Apartments or east to Grandma's House and Property One. **F6 → City settings → District travel** takes you to any district while on foot.
+
+The builder writes map credits to `MAP-CREDITS.txt` in the region folder.
 
 An existing career uses the same property IDs and keeps signing coordinates relative to the original district. The region uses Oak Street's standard season, the houses' lighter physics preset, and all three furnished Acacia towers.
 

@@ -1,3 +1,7 @@
+## Living World 0.6.8-alpha
+
+Rebuilt the Connected Region and checked the Mod Manager description and launcher copy against the generated files. All eight launcher configurations passed their map and layer checks. The assembled scene matched the installed 0.6.7-alpha scene after XML canonicalization, and the pavement script and map credits matched by SHA-256. The 0.6.7-alpha entry records the in-game road tests.
+
 ## Living World 0.6.7-alpha
 
 Verified the Connected Region in Teardown 2.2.0 at 1920 × 1080 with Oak Street lighting. The game loaded at Oak Street, and the live Fieldbook reached Acacia Apartments and Grandma's House using their original district-relative arrival points.

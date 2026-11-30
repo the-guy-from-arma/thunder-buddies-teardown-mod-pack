@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.8-alpha
+
+- Rewrote the Connected Region's Mod Manager listing and setup screen to introduce the town and its neighborhoods. Map credits are in `MAP-CREDITS.txt`.
+
 ## 0.6.7-alpha
 
 - Connected Oak Street's main road to Acacia Apartments on the west and Grandma's House & Property One on the east in one single-player scene.

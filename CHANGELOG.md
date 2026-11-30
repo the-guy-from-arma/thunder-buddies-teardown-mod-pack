@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v44
+
+- Living World 0.6.8-alpha introduces the Connected Region as a small town in Mod Manager and site setup. The area includes tree-lined Oak Street, Grandma's quiet neighborhood, and the furnished Acacia towers.
+
 ## v43
 
 - Living World 0.6.7-alpha connects Oak Street, Acacia Apartments, and Grandma's House & Property One by road in one single-player level. The local assembler uses the installed furnished editions and adds road surfaces and embankments between them.

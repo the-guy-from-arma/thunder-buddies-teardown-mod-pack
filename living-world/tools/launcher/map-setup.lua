@@ -156,7 +156,7 @@ end
 
 MapSetup.maps.region={
     name="Living World Region",
-    description="Drive west to Acacia Apartments or east to Grandma's House along Oak Street.",
+    description="From tree-lined Oak Street, drive west to the Acacia towers or east to Grandma's quiet neighborhood.",
     scene="region.xml",
     layers=table.concat({
         districtLayers("oak",string.rep("1",17)),
@@ -164,7 +164,7 @@ MapSetup.maps.region={
         districtLayers("acacia","111"),
     }," "),
     pages={{name="Site setup",options={
-        option("Starting district","Use the original starting point for this district.",regionOptions("start")),
-        option("Original lighting","Use this map's original lighting across the region.",regionOptions("look")),
+        option("Starting district","Choose where to begin your workday.",regionOptions("start")),
+        option("Town lighting","Apply the selected district's lighting across town.",regionOptions("look")),
     }}},
 }

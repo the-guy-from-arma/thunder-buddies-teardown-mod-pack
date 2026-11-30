@@ -130,7 +130,7 @@ $credits | Set-Content -LiteralPath (Join-Path $stage 'MAP-CREDITS.txt') -Encodi
 @"
 name = Thunder Buddies: Living World - Connected Region
 author = Thunder Buddies Studios
-description = Drive between Oak Street, Grandma's House & Property One, and Acacia Apartments in one scene. Imported from your installed Living World editions. $($credits -join '; ')
+description = Take on construction work in a small town. Drive down tree-lined Oak Street, visit Grandma's house in a quiet neighborhood, or head to the three furnished towers at Acacia Apartments.
 tags = map
 [noupload]
 "@ | Set-Content -LiteralPath (Join-Path $stage 'info.txt') -Encoding utf8
