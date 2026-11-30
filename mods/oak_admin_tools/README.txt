@@ -21,9 +21,12 @@ Choose a vehicle and press Aim placement. Hover over clear, level ground.
 The footprint turns green when there is room. Rotate with the wheel and click
 the spot to place the vehicle. Hold RMB to look around. P reopens the
 browser. Remove last removes the latest placement after everyone exits it.
-On Xbox, hold LT and press X to browse. LB/RB change category, the D-pad moves
-selection, A starts placement, and B closes. In placement, D-pad Left/Right
-rotates and X places. Other camera controls remain available while aiming.
+On Xbox, hold LT and click the right stick to enter Game Master. Tap View
+(the two overlapping squares left of the Xbox button) to open or close the
+vehicle browser. LB/RB change category, the D-pad moves selection, A starts
+placement, and B closes the browser. In placement, D-pad Left/Right rotates,
+X places, and View returns to the browser. LT + X also opens the browser on
+controllers using the standard grab and interact bindings.
 Only the host can browse or place. Up to 12 placed vehicles per map. Stock road
 vehicles work with Admin Tools alone. Crew fleet entries need their Workshop
 packs. Excavators and the D155A use the controls from Demolition Crew 35.

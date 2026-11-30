@@ -147,7 +147,7 @@ function Browser.drawDock(width,height,pad)
     rect(x,y,3,48,placementOpen and mint or amber)
     if placementOpen then
         label(x+14,y+6,selected.name,17,paper,nil,true)
-        local hint=pad and "X Place  /  D-pad L/R Rotate  /  LT + X Browse" or "Click to place  /  Wheel rotate  /  P browse"
+        local hint=pad and "X Place  /  D-pad L/R Rotate  /  View Browse" or "Click to place  /  Wheel rotate  /  P browse"
         local status=not point and "Find level ground" or not clear and "Blocked. Find a clear spot." or hint
         label(x+14,y+28,status,14,clear and point and mist or amber)
         label(x+w-14,y+9,("%03d°"):format(math.floor(yaw)),16,mint,"right top",true)
@@ -156,8 +156,8 @@ function Browser.drawDock(width,height,pad)
             rect(width/2-1,height/2-9,2,18,point and clear and mint or amber)
         end
     else
-        label(x+15,y+16,pad and "LT + X" or "P",16,amber,nil,true)
-        label(x+(pad and 84 or 44),y+15,"Vehicle browser",18,paper,nil,true)
+        label(x+15,y+16,pad and "View" or "P",16,amber,nil,true)
+        label(x+(pad and 62 or 44),y+15,"Vehicle browser",18,paper,nil,true)
         label(x+w-14,y+17,("%d / %d"):format(shared.vehicleCount or 0,Vehicles.limit),14,mist,"right top")
     end
 end
@@ -244,5 +244,5 @@ function Browser.draw(width,height,heading,pad,undo)
     local help=pad and "LB / RB  Categories     D-pad  Select     A  Aim     B  Close"
         or "Select a vehicle, then click a clear spot on the map."
     label(x+20,y+566,help,16,mist)
-    label(x+1096,y+566,pad and "LT + X  Browser" or "P  Browser",16,amber,"right top",true)
+    label(x+1096,y+566,pad and "View  Close" or "P  Browser",16,amber,"right top",true)
 end

@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v59
+
+- Admin Tools 21 assigns the Xbox View button to the host's vehicle browser while the Game Master camera is active. View also brings the browser back from placement. The on-screen prompts show the new button.
+
 ## v58
 
 - Admin Tools 20 adds a host-only vehicle browser to F8 Game Master with stock cars, trucks, heavy equipment, and enabled fleet packs. The host can click the placement location from the free camera, rotate a vehicle, or remove the latest unoccupied placement. The footprint changes color on obstructed ground and checks the actual geometry above the road.

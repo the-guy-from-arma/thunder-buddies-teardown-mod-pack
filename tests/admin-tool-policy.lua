@@ -96,6 +96,46 @@ clock=clock+1
 client.tick(.016)
 assert(not overview and not sessions[1].overview,'F8 exits Game Master')
 
+local cleared=0
+function InputClear() cleared=cleared+1 end
+device=2
+pressed={gamepad_button_back=true,map=true}
+client.tick(.016)
+assert(not Browser.isOpen() and cleared==0,'View keeps its normal action on foot')
+
+clock=clock+1
+pressed={f8=true}
+client.tick(.016)
+assert(overview)
+pressed={gamepad_button_back=true,map=true}
+client.tick(.016)
+assert(Browser.isOpen() and overview and cleared==1,'View opens the browser once without exiting Game Master')
+pressed={}
+held.gamepad_button_back=true
+client.tick(.016)
+assert(Browser.isOpen() and cleared==1,'holding View does not toggle again')
+held={}
+pressed={map=true}
+client.tick(.016)
+assert(not Browser.isOpen() and overview and cleared==2,'the mapped Xbox View action also closes the browser')
+
+SetBool('level.thunderbuddies.crew.ui_active',true)
+pressed={gamepad_button_back=true}
+client.tick(.016)
+assert(not Browser.isOpen() and cleared==2,'View does not take input from the Fieldbook')
+SetBool('level.thunderbuddies.crew.ui_active',false)
+SetBool('game.paused',true)
+client.tick(.016)
+assert(not Browser.isOpen() and cleared==2,'View does not take input from the pause menu')
+SetBool('game.paused',false)
+
+clock=clock+1
+pressed={f8=true}
+client.tick(.016)
+assert(not overview)
+device=1
+print('PASS: Xbox View toggles the vehicle browser only in active host Game Master')
+
 clock=clock+1
 pressed={f9=true}
 client.tick(.016)

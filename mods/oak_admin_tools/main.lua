@@ -517,8 +517,10 @@ function client.tick(dt)
     if InputPressed('f6') and shared.governmentOrder then dismissedOrder=shared.governmentOrder.id end
     local pad=padEnabled and LastInputDevice()==2
     local modifier=pad and InputDown('grab')
+    local viewPressed=padEnabled and (InputPressed('gamepad_button_back') or (pad and InputPressed('map')))
     local chord=modifier and (InputDown('scoreboard') or InputDown('flashlight'))
-    if token and not cameraChat and not menuOpen and not GetBool('game.paused') and chord and not padChord then
+    if token and not (overview and viewPressed) and not cameraChat and not menuOpen
+        and not GetBool('game.paused') and chord and not padChord then
         if InputDown('scoreboard') then send('overview')
         else Browser.cancel(); uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
     end
@@ -538,8 +540,9 @@ function client.tick(dt)
     local newVehicleChord=openVehicleChord and not vehicleChord
     vehicleChord=openVehicleChord
     if token and overview and not uiOpen and not menuOpen and not cameraChat and not GetBool('game.paused') then
-        if newVehicleChord or (not Browser.isOpen() and InputPressed('p')) then
+        if viewPressed or newVehicleChord or (not Browser.isOpen() and InputPressed('p')) then
             Browser.toggle()
+            if viewPressed then InputClear() end
             return
         end
         if Browser.isOpen() and (InputPressed('esc') or (pad and InputPressed('menu_cancel'))) then

@@ -1,5 +1,12 @@
 # Multiplayer verification
 
+## Admin Tools 21 · Xbox View
+
+- Xbox **View** toggles the vehicle browser from the host's Game Master camera. It also returns to the browser from vehicle placement. The controller prompts show **View**.
+- The Lua input test covers both the physical View button and Teardown's mapped map action. It checks that receiving both signals toggles only once, holding the button does not toggle again, and View retains its normal behavior on foot and while the Fieldbook or pause menu is open.
+- Steam confirmed the Unlisted upload. The 30 files in the subscribed download matched the publishing copy.
+- A fresh private Frustrum lobby loaded the subscribed build with Demolition Crew 35. F8 opened the camera and P opened the vehicle browser. A physical Xbox View press still needs confirmation.
+
 ## Game Master vehicle browser · Admin Tools 18–20 and Demolition Crew 35
 
 - In a private Frustrum lobby on Teardown 2.2.0, **F8 → P** opened the Workshop browser with the stock cards and previews. The first build rejected placement beside the road sign. Build 19 added mouse placement and a color-coded footprint. Two red sedans were placed and settled at separate spots on the road.
