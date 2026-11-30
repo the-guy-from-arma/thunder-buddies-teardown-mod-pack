@@ -11,7 +11,9 @@ I tested a furnished Oak Street [MP] developer copy with a local host and a seco
 | Workshop script loaded | 16 of 17 | 0 |
 | Built-in physics | 11 of 17 | — |
 
-The canopy visibly buckled in both runs. The PC-450 also moved the canopy before the controlled cuts, so the final positions by themselves do not establish an improvement. The Workshop code checks break events and moving debris for secondary damage, with no check for loss of roof support. This test covered one canopy and one excavator in local multiplayer. It did not validate house roofs or Internet guests. The original subscription remains installed with the mod inactive, and there is no Thunder Buddies release from this test.
+The canopy visibly buckled in both runs. The PC-450 also moved the canopy before the controlled cuts, so the final positions by themselves do not establish an improvement. The Workshop code checks break events and moving debris for secondary damage, with no check for loss of roof support. This test covered one canopy and one excavator in local multiplayer. It did not validate house roofs or Internet guests.
+
+On November 30, 2026, we unsubscribed from Mass Based Collateral and removed the local House Physics Test from Teardown. The separate Realistic Bldg Physics prototype was retired after the Oak Street house test and never shipped with the mod pack.
 
 ## Demolition Crew 37 · Excavator hydraulics and controls
 
