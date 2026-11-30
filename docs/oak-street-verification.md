@@ -4,6 +4,7 @@
 
 - A private Frustrum run exposed a Lua include scope error in build 32. Build 33 exports the chat module across the include boundary. The corrected build was published as Unlisted. All 106 distributed files matched the subscribed Steam download.
 - In a private Frustrum lobby on Teardown 2.2.0, the subscribed build opened the site rules and Equipment Dispatch. Enter opened the upper-left composer. Sending a test message closed the composer and displayed the channel, sender name, and text in the upper-left feed. The running companion app reported that it was connected.
+- In Oak Street [MP], the host ran build 33 with standalone Proximity Comms unchecked and Thunder Buddies Comms 0.5.24 minimized. The in-game setup showed all three green checks for Lobby, Companion, and Voice room + mic. The game's voice feed confirmed a shared room and push-to-talk mode.
 - Lua tests verified that eligible proximity and Global messages appear, distant whispers and muted messages stay hidden, and the feed expires. The simulated roster delivered one on-screen join notification to each existing player, including when a player reconnected.
 - The live tests used one client. Guest-to-guest delivery, join notices on a remote screen, and live voice range still require a second client.
 
