@@ -148,6 +148,7 @@ local photos={
     {"armored-dozer","Jose Ferrufino · U.S. Army",.47},
     {"municipal-plow","Madelyn S. Yepez · U.S. Space Force",.73},
     {"pickup-plow","Sadenäyttely · CC BY-SA 4.0",.57},
+    {"komatsu-d155a","Alf van Beem · CC0",.48},
 }
 
 local function photo(index,x,y,w,h,tint)
@@ -317,6 +318,7 @@ local function fleetPage(view)
     text(388,475,model.detail,16,c.muted)
     local keys=model.pack=="excavator" and "LMB / RMB arm · F / H cab · R / Y bucket"
         or model.pack=="plow" and "LMB raise · RMB lower · Z / X angle" or "LMB raise blade · RMB lower blade"
+    if model.pack=="komatsu" then keys="LMB / RMB blade · controller Vehicle raise / lower" end
     if model.pack=="excavator" and (model.name:find("350%-[BC]") or selectedMachine==6) then
         keys=keys.." · Z / X claw"
     end
@@ -324,7 +326,7 @@ local function fleetPage(view)
     if view.fleet.packs[model.pack] then
         if button(713,451,219,44,"Dispatch "..model.name,"accent") then dispatch("fleet-spawn",selectedMachine) end
     else
-        text(713,446,"Install the "..model.group.." pack.",16,c.red,false,208)
+        text(713,446,model.missing or "Install the "..model.group.." pack.",16,c.red,false,208)
     end
     card(32,567,918,1,c.line)
     text(32,577,"Deployed equipment",15,c.muted,true)

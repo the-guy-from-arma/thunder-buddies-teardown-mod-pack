@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.12-alpha
+
+- Added Trainman’s Komatsu D155A to the Bulldozers tab with a real reference photo and keyboard and controller blade controls.
+- Ran live Ironridge load tests for the PC-450, PC-375, and PC-350-B. Each held its raised position within four centimetres for eight seconds and cycled its attachment through its full joint range.
+
 ## 0.6.11-alpha
 
 - Added Ironridge Correctional Center as a standalone Living World career. Take contracts on intake walls, the vehicle bay shell, or either of the two cell wing shells.

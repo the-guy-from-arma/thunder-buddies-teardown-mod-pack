@@ -4,6 +4,7 @@ LivingWorld.Fleet=Fleet
 local packs={
     excavator={"steam-3847424022","local-oak-crew-machinery-mp"},
     dozer={"local-thunder-buddies-bulldozers","steam-3847671166"},
+    komatsu={"steam-3691177619"},
     plow={"local-thunder-buddies-plows","steam-3847670477"},
 }
 Fleet.models={
@@ -17,6 +18,7 @@ Fleet.models={
     {name="Armored Dozer",group="Bulldozers",pack="dozer",file="armored-dozer.xml",detail="Heavy crawler and wide blade",half=3,length=4.8},
     {name="Municipal Plow",group="Plows",pack="plow",file="municipal-plow.xml",detail="Steerable blade for main roads",half=2.5,length=4.7},
     {name="Pickup Plow",group="Plows",pack="plow",file="pickup-plow.xml",detail="Steerable blade for narrow streets",half=1.8,length=3.8},
+    {name="Komatsu D155A",group="Bulldozers",pack="komatsu",file="Bulldozer/Bulldozer.xml",detail="Tracked dozer with powered blade lift",half=2.7,length=5,missing="Install Trainman’s Bulldozer Pack."},
 }
 
 function Fleet.resolve()
@@ -70,8 +72,8 @@ local function parking(model)
     end
 end
 
-local function joints(entities)
-    local groups={arm={},stick={},cab={},bucket={},claw={},rotation={}}
+local function joints(entities,komatsu)
+    local groups={arm={},stick={},cab={},bucket={},claw={},rotation={},blade={}}
     for _,joint in ipairs(entities) do
         if valid(joint) and GetEntityType(joint)=="joint" then
             if HasTag(joint,"arm3") or HasTag(joint,"arm4") then
@@ -85,6 +87,11 @@ local function joints(entities)
             end
             if HasTag(joint,"claw1") or HasTag(joint,"claw2") then groups.claw[#groups.claw+1]=joint end
             if HasTag(joint,"clawjoint") then groups.rotation[#groups.rotation+1]=joint end
+            if komatsu and GetJointType(joint)=="hinge" then
+                local lo,hi=GetJointLimits(joint)
+                -- The two -10° pivots move the blade. The cylinders follow their linkage.
+                if math.abs(lo+10)<.05 and math.abs(hi)<.05 then groups.blade[#groups.blade+1]=joint end
+            end
         end
     end
     return groups
@@ -93,19 +100,22 @@ end
 function Fleet.remove(entry)
     if GetPlayerVehicle(0)==entry.vehicle then return false end
     for _,handle in ipairs(entry.entities) do if valid(handle) then Delete(handle) end end
-    if entry.pack~="excavator" then ClearKey("level.tb.blade."..entry.vehicle) end
+    if entry.pack=="dozer" or entry.pack=="plow" then ClearKey("level.tb.blade."..entry.vehicle) end
     return true
 end
 
 function Fleet.spawn(index,installed,entries)
     local model=Fleet.models[index]
     if not model then return nil,"Pick a machine from the fleet." end
-    if not installed[model.pack] then return nil,"Install the Thunder Buddies "..model.group.." pack to request this machine." end
+    if not installed[model.pack] then
+        return nil,model.missing or "Install the Thunder Buddies "..model.group.." pack to request this machine."
+    end
     if #entries>=Fleet.limit then return nil,"Return a machine before adding another." end
     if GetPlayerVehicle(0)~=0 then return nil,"Exit your current vehicle to request another." end
     local transform=parking(model)
     if not transform then return nil,"No clear delivery area within 22 m. Try a wide road or a smaller machine." end
-    local relative=model.pack=="excavator" and "realistic/Spawnable/"..model.file or "vehicles/"..model.file
+    local excavator,komatsu=model.pack=="excavator",model.pack=="komatsu"
+    local relative=excavator and "realistic/Spawnable/"..model.file or komatsu and model.file or "vehicles/"..model.file
     local result=Spawn(installed[model.pack]..":"..relative,transform,true,false) or {}
     local vehicle
     for _,entity in ipairs(result) do
@@ -116,7 +126,7 @@ function Fleet.spawn(index,installed,entries)
         return nil,"The installed fleet prefab did not load."
     end
     local entry={vehicle=vehicle,entities=result,model=index,pack=model.pack}
-    if model.pack=="excavator" then
+    if excavator or komatsu then
         local offset=VecSub(transform.pos,GetVehicleTransform(vehicle).pos)
         for _,entity in ipairs(result) do
             if valid(entity) and GetEntityType(entity)=="body" then
@@ -125,8 +135,15 @@ function Fleet.spawn(index,installed,entries)
                 SetBodyTransform(entity,position)
             end
         end
-        entry.joints=joints(result)
-        if #entry.joints.arm+#entry.joints.stick==0 then Fleet.remove(entry); return nil,"The excavator’s arm did not load." end
+        entry.joints=joints(result,komatsu)
+        if komatsu and #entry.joints.blade~=2 then
+            Fleet.remove(entry)
+            return nil,"The Komatsu blade pivots did not load."
+        elseif excavator and #entry.joints.arm+#entry.joints.stick==0 then
+            Fleet.remove(entry)
+            return nil,"The excavator’s arm did not load."
+        end
+        if komatsu then RemoveTag(vehicle,"frontloader") end
         entry.motorSpeeds={}
     elseif not HasTag(vehicle,"tb_blade_vehicle") then
         Fleet.remove(entry)
@@ -140,10 +157,19 @@ function Fleet.drive(entry,menuOpen)
     if not entry.joints then return end
     local control=not menuOpen and GetPlayerVehicle(0)==entry.vehicle and IsPlayerVehicleDriver(entry.vehicle,0)
     local g=entry.joints
-    if not control and not entry.driven then return end
     local function down(key) return control and InputDown(key,0) end
-    local function direction(a,b) return (down(a) and -1 or 0)+(down(b) and 1 or 0) end
     local lhs,rhs=down("lmb") or down("vehicleraise"),down("rmb") or down("vehiclelower")
+    if entry.pack=="komatsu" then
+        if lhs~=rhs then entry.bladeTarget=lhs and -9.5 or -.5 end
+        if entry.bladeTarget then
+            for _,joint in ipairs(g.blade) do
+                if valid(joint) and not IsJointBroken(joint) then SetJointMotorTarget(joint,entry.bladeTarget,.35) end
+            end
+        end
+        return
+    end
+    if not control and not entry.driven then return end
+    local function direction(a,b) return (down(a) and -1 or 0)+(down(b) and 1 or 0) end
     local lever=(lhs and -1 or 0)+(rhs and 1 or 0)
     local shift=down("shift") or down("handbrake")
     local aim=down("ctrl") or down("extra6")

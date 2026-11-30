@@ -1,3 +1,15 @@
+## 0.6.12-alpha · Ironridge fleet
+
+The three excavators were dispatched on Ironridge in Teardown 2.2.0, using the production fleet controller and scripted key states. The test applied a continuous downward load equal to half the measured weight of each moving attachment throughout lifting, holding, cycling the tool, and lowering. The player was seated in the driver's position for each cycle.
+
+| Machine | Lift under load | Largest drop during eight-second hold | Attachment range in each direction |
+| --- | ---: | ---: | ---: |
+| PC-450 high-reach bucket | 3.736 m | 0.035 m | 100% |
+| PC-375 demolition bucket | 2.646 m | 0.039 m | 100% on both joints |
+| PC-350-B rotating claw | 6.787 m | 0.009 m | 100% |
+
+The D155A prototype moved its cylinders without lifting the blade. The shipped controller moves the two blade pivots and leaves the cylinders to follow the linkage. On Ironridge the blade traveled 0.416 m between raised and lowered positions, with no measurable drop during the 2.25-second raised hold. Both pivots reached -9.5° raised and -0.5° lowered. The native test used scripted mouse raise and controller lower actions with the driver seated.
+
 ## 0.6.11-alpha · Ironridge Correctional Center
 
 - Teardown 2.2.0 loaded the branded setup and the full complex with `building` and the default performance settings. F6 opened the Ironridge Fieldbook. Dispatch delivered and returned the PC-350-B excavator. The controller interact prompt appeared at the intake walls.

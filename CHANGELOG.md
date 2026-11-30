@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v48
+
+- Living World 0.6.12-alpha adds the Komatsu D155A to Equipment dispatch. The PC-450, PC-375, and PC-350-B passed an eight-second hold under load and full attachment cycles on Ironridge. [Test record](living-world/DEVELOPMENT_STATUS.md#0612-alpha--ironridge-fleet).
+
 ## v47
 
 - Living World 0.6.11-alpha adds Ironridge Correctional Center with four demolition sites and its own editable ZIP. Inmate groups, traffic, and facility lights are configurable at startup.
