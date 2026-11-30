@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v50
+
+- Living World 0.6.14-alpha moves the Fieldbook shortcut to a right-stick click (**R3**) to resolve the aerial map conflict.
+
 ## v49
 
 - Living World 0.6.13-alpha adds the Xbox View shortcut, D-pad navigation, and controller text entry to the single-player Fieldbook. Jobs and contacts now support paging.

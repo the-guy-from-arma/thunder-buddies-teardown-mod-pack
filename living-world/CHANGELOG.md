@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.14-alpha
+
+- Moved the Xbox Fieldbook shortcut to a click of the right stick (**R3**). **View** opens Teardown’s map, and **LT + R3** opens the Survey camera.
+
 ## 0.6.13-alpha
 
 - Press **View** on an Xbox controller to open or close the Contractor Fieldbook on Living World maps. Navigate with the **D-pad**, choose with **A**, and go back with **B**.

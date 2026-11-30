@@ -170,13 +170,12 @@ function UI.close()
     editor,edited,navScreen=nil,nil,nil
 end
 
-function UI.togglePressed(view)
+function UI.togglePressed(view,open)
     if InputPressed("f6") then return true end
-    if view.localEdition and not view.entry and LivingWorld.Survey.usingPad() and InputPressed("map") then
-        InputClear()
-        return true
-    end
-    return false
+    if not view.localEdition or view.entry or not LivingWorld.Survey.usingPad() then return false end
+    -- R3 is Scoreboard in gameplay and Extra 0 in the menu profile.
+    if InputDown("grab") or (open and InputDown("rmb")) then return false end
+    return InputPressed("scoreboard") or (open and InputPressed("extra0"))
 end
 
 function UI.cancel(conversation)
@@ -866,7 +865,7 @@ function UI.hud(view,top)
     text(69,y+7,view.region,15,c.light,true)
     local career=view.career
     if not career then
-        local shortcut=LivingWorld.Survey.usingPad() and "View  Fieldbook" or "F6"
+        local shortcut=LivingWorld.Survey.usingPad() and "R3  Fieldbook" or "F6"
         text(69,y+32,"Choose a career",14,c.muted)
         UiAlign("right top")
         text(317,y+32,shortcut,13,c.gold,true)
@@ -877,7 +876,7 @@ function UI.hud(view,top)
     UiPush()
     UiAlign("right top")
     if view.localEdition and not view.entry and LivingWorld.Survey.usingPad() then
-        text(317,y+5,"[[menu:map;iconsize=20,20]]",14,c.gold)
+        text(317,y+7,"R3",13,c.gold,true)
     end
     text(317,y+29,money(career.balance),17,c.gold,true)
     UiPop()

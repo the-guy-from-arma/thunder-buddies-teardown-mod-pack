@@ -1,8 +1,13 @@
+## 0.6.14-alpha · Fieldbook shortcut
+
+- A physical Xbox controller check showed that **View** activated the native aerial map before the Fieldbook shortcut could handle it. The Fieldbook now uses **R3**, with separate checks for gameplay and menu input. **LT + R3** remains the Survey camera shortcut.
+- The controller suite checks that the Fieldbook ignores View, preserves the Survey camera chord, and recognizes the installed Xbox profile’s right-stick actions. All ten map launchers passed.
+
 ## 0.6.13-alpha · Fieldbook controller
 
 - Reloaded Ironridge in Teardown 2.2.0. F6 opened and closed the Fieldbook, and mouse selection reached Fleet and City settings.
 - Checked the installed Xbox profile for the View button’s Map binding and the D-pad and A/B menu bindings. Simulated controller checks exercised opening, page selection, starting a career, dispatch and return, custom time, editor cancellation, contacts and jobs beyond the first page, counteroffers, dialogue, confirmation, and property orders.
-- The launcher matrix passed for all ten maps. A physical Xbox controller check is pending.
+- The launcher matrix passed for all ten maps. The physical check surfaced the View conflict fixed in 0.6.14-alpha.
 
 ## 0.6.12-alpha · Ironridge fleet
 

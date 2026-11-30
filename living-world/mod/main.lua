@@ -566,7 +566,7 @@ function client.tick(dt)
         close()
         menu=true
         SetPaused(false)
-    elseif UI.togglePressed(shared) then
+    elseif UI.togglePressed(shared,menu~=false) then
         if menu==true then close() else close(); menu=true end
     elseif menu and (InputPressed("esc") or InputPressed("menu_cancel")) then
         if not UI.cancel(type(menu)=="number") then close() end

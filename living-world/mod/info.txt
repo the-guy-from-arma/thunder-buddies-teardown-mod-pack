@@ -1,5 +1,5 @@
 name = Thunder Buddies: Living World
 author = Thunder Buddies Studios
 description = Meet locals, negotiate demolition work, request machinery, and run winter storms. F6 Contractor Fieldbook. F8 Survey Camera.
-version = 0.6.13-alpha
+version = 0.6.14-alpha
 tags = Gameplay
