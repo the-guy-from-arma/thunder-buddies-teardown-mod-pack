@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v45
+
+- Living World 0.6.9-alpha adds a Connected Region site setup switch for AI traffic and pedestrians. It defaults to Off for a performance baseline.
+
 ## v44
 
 - Living World 0.6.8-alpha introduces the Connected Region as a small town in Mod Manager and site setup. The area includes tree-lined Oak Street, Grandma's quiet neighborhood, and the furnished Acacia towers.

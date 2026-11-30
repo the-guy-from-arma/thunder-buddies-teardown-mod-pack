@@ -1,3 +1,7 @@
+## Living World 0.6.9-alpha
+
+Rebuilt the Connected Region and verified that the new setting is Off by default and adds the street-life layer only when On. The single layer group contains the Oak Street ambient traffic and pedestrian script. A canonical XML comparison confirmed that unwrapping the group restores the previous scene exactly. The six Lua suites passed, including the launcher selection matrix for all eight map configurations. The paused play session was preserved. Live performance with each option is pending.
+
 ## Living World 0.6.8-alpha
 
 Rebuilt the Connected Region and checked the Mod Manager description and launcher copy against the generated files. All eight launcher configurations passed their map and layer checks. The assembled scene matched the installed 0.6.7-alpha scene after XML canonicalization, and the pavement script and map credits matched by SHA-256. The 0.6.7-alpha entry records the in-game road tests.

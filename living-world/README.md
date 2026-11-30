@@ -30,6 +30,8 @@ $teardownMods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardow
 
 From **Local files**, open **Thunder Buddies: Living World - Connected Region**. Choose a starting district and a town lighting preset. Follow Oak Street's main road west to Acacia Apartments or east to Grandma's House and Property One. **F6 → City settings → District travel** takes you to any district while on foot.
 
+In **Site setup**, **AI traffic and pedestrians** is **Off** by default. Choose **On** to add up to two drivers and four pedestrians on Oak Street. To compare performance, enter the same starting district with the same lighting in both runs and drive the same route.
+
 The builder writes map credits to `MAP-CREDITS.txt` in the region folder.
 
 An existing career uses the same property IDs and keeps signing coordinates relative to the original district. The region uses Oak Street's standard season, the houses' lighter physics preset, and all three furnished Acacia towers.

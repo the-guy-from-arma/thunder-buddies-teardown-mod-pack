@@ -95,6 +95,17 @@ foreach ($district in $districts) {
     foreach ($node in @($scene.SelectNodes('//environment|//boundary|//spawnpoint|//script[@file="main.lua" or @file="sandbox.lua"]'))) {
         [void]$node.ParentNode.RemoveChild($node)
     }
+    $streetLife = $scene.SelectSingleNode('/scene/script[@file="MOD/districts/oak/living_world_oak_street.lua"]')
+    if ($streetLife) {
+        # Apply the layer to the group so the script itself is absent when street life is off.
+        $streetLifeGroup = $scene.CreateElement('group')
+        $streetLifeGroup.SetAttribute('name','Street life')
+        $streetLifeGroup.SetAttribute('layer','LWStreetLife')
+        $marker = $streetLife.SelectSingleNode('location[@tags="lw_oak_life"]')
+        if ($marker) { $marker.RemoveAttribute('layer') }
+        [void]$streetLife.ParentNode.ReplaceChild($streetLifeGroup,$streetLife)
+        [void]$streetLifeGroup.AppendChild($streetLife)
+    }
     foreach ($node in $scene.SelectNodes('//*[@layer]')) {
         $layers = ($node.GetAttribute('layer') -split '\s+' | Where-Object { $_ } | ForEach-Object {
             $_ -replace '^(-?)(.+)$', ('$1' + $district.Key + '_$2')

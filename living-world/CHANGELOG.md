@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.9-alpha
+
+- Added an **AI traffic and pedestrians** setting to Connected Region site setup. It defaults to **Off** and excludes the street-life script for the next map load.
+
 ## 0.6.8-alpha
 
 - Rewrote the Connected Region's Mod Manager listing and setup screen to introduce the town and its neighborhoods. Map credits are in `MAP-CREDITS.txt`.

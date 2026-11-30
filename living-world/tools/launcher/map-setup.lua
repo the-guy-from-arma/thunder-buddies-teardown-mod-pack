@@ -159,12 +159,13 @@ MapSetup.maps.region={
     description="From tree-lined Oak Street, drive west to the Acacia towers or east to Grandma's quiet neighborhood.",
     scene="region.xml",
     layers=table.concat({
-        districtLayers("oak",string.rep("1",17)),
+        districtLayers("oak",string.rep("1",16).."2"),
         districtLayers("houses","1111"),
         districtLayers("acacia","111"),
     }," "),
     pages={{name="Site setup",options={
         option("Starting district","Choose where to begin your workday.",regionOptions("start")),
         option("Town lighting","Apply the selected district's lighting across town.",regionOptions("look")),
+        option("AI traffic and pedestrians","Enable up to two drivers and four pedestrians.",{{"Off",""},{"On","oak_LWStreetLife"}}),
     }}},
 }

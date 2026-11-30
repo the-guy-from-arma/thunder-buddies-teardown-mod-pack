@@ -20,7 +20,7 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-Take on construction work in a small town. Drive down tree-lined Oak Street, visit Grandma's house in a quiet neighborhood, or head to the three furnished towers at Acacia Apartments. The pack includes the Living World career and installers for seven local editions. [Installation guide](living-world/README.md) · [Living World 0.6.8 Alpha release](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.8-alpha)
+Take on construction work in a small town. Drive down tree-lined Oak Street, visit Grandma's house in a quiet neighborhood, or head to the three furnished towers at Acacia Apartments. The pack includes the Living World career and installers for seven local editions. [Installation guide](living-world/README.md) · [Living World 0.6.9 Alpha release](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/releases/tag/v0.6.9-alpha)
 
 ## Crew career beta
 
