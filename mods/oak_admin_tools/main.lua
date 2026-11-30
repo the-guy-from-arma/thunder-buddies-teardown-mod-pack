@@ -1,4 +1,5 @@
 #version 2
+#include "tool-policy.lua"
 -- Global overlay for the Thunder Buddies Demolition Crew game mode.
 local admins, sessions, frozen, dragged, originals = {}, {}, {}, {}, {}
 local surveys, clock, refreshAt, surveyAt = {}, 0, 0, 0
@@ -9,6 +10,7 @@ local cameraSpeed, cameraVelocity, cameraChat = 16, nil, false
 local cameraRoll, orbitPoint, orbitDistance = 0, nil, 60
 local escortActive = false
 local panelTab, rosterTab, rosterPage = 'admin', 'current', 1
+local toolPage,toolRefresh=1,0
 local roster, departed, rosterSelected, rosterRefresh = {}, {}, nil, 0
 local rosterOwner, rosterAvailable, kickPending = false, false, nil
 local padEnabled, padGain, padDeadzone, padInvert = true, 1, .15, false
@@ -17,6 +19,8 @@ local history, knownPlayers = {}, {}
 local params = {'godMode','flyMode','walkingSpeed','jumpSpeed','disableInteract'}
 local function exists(p) return type(p)=='number' and IsPlayerValid(p) end
 local function permitted(p) return exists(p) and IsPlayerHost(p) end
+local cameraReady='level.thunderbuddies.admin.camera_ready'
+local cameraRequest='level.thunderbuddies.admin.open_camera'
 local function tell(p,s) ClientCall(p,'client.notice',s) end
 local helpKeys, helpNext, helpActive = {}, {}, {}
 local helpToken, helpName, helpUntil, helpPlayer = nil, '', 0, nil
@@ -152,6 +156,15 @@ function server.init()
     shared.players={}; shared.surveys={}; shared.departed={}
     shared.governmentOrder=nil; shared.orderHistory={}; shared.orderRemaining=0
     shared.helpPings={}
+    shared.tools=ToolPolicy.list()
+end
+function server.setTool(actor,credential,id,mode)
+    local auth=sessions[actor]
+    if not permitted(actor) or not auth or credential~=auth.token or clock<auth.next then return end
+    if ToolPolicy.set(id,mode) then
+        auth.next=clock+.12
+        shared.tools=ToolPolicy.list()
+    end
 end
 function server.command(actor,credential,action,target)
     -- Treat client arguments as untrusted. No client-supplied boolean can grant authority.
@@ -237,6 +250,12 @@ function server.command(actor,credential,action,target)
     end
 end
 function server.tick(dt)
+    if clock>=toolRefresh then
+        ToolPolicy.apply(GetAllPlayers())
+        shared.tools=ToolPolicy.list()
+        toolRefresh=clock+.5
+    end
+    for _,player in ipairs(GetRemovedPlayers()) do ToolPolicy.depart(player) end
     clock=clock+dt
     shared.orderRemaining=math.max(0,math.ceil(orderDeadline-clock))
     local now={}
@@ -328,11 +347,17 @@ function server.tick(dt)
     if clock>=refreshAt then publish(); refreshAt=clock+.5 end
 end
 function server.destroy()
+    ToolPolicy.finish()
     for p in pairs(originals) do restore(p) end
 end
 function client.access(value)
     token=(value and IsPlayerHost(GetLocalPlayer())) and value or nil
+    SetBool(cameraReady,token~=nil)
     if not token then uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; cameraChat=false; escortActive=false end
+end
+function client.destroy()
+    ClearKey(cameraReady)
+    ClearKey(cameraRequest)
 end
 local function resetCamera()
     local eye=GetPlayerEyeTransform()
@@ -433,6 +458,10 @@ local function padAxis(a,b)
 end
 function client.tick(dt)
     local menuOpen=worksiteMenuOpen()
+    if token and IsPlayerHost(GetLocalPlayer()) and not menuOpen and GetBool(cameraRequest) then
+        ClearKey(cameraRequest)
+        if not overview then send('overview') end
+    end
     if menuOpen and uiOpen then uiOpen=false; send('close') end
     if helpToken and InputPressed('f4') and not uiOpen and not cameraChat and not menuOpen and not GetBool('game.paused') then
         ServerCall('server.requestHelp',GetLocalPlayer(),helpToken)
@@ -651,6 +680,7 @@ function client.draw()
         rounded(x+24,y+21,50,50,tile); studioMark(x+23,y+20,52)
         txt(x+88,y+30,'Site Supervisor',26,white,'bold.ttf')
         txt(x+88,y+58,'Session administration',16,muted)
+        if button(x+671,y+22,182,36,'Tools & weapons',panelTab=='tools') then panelTab='tools'; toolPage=1 end
         if button(x+866,y+22,110,36,'Close') then uiOpen=false; send('close') end
         if panelTab=='admin' then
         if button(x+24,y+97,215,40,'Toggle my flight') then send('fly') end
@@ -690,7 +720,35 @@ function client.draw()
         if panelTab~='admin' then
             box(x+12,y+90,976,615,{.055,.075,.095},1)
             if button(x+24,y+100,160,35,'Back to Admin') then panelTab='admin' end
-            if panelTab=='orders' then
+            if panelTab=='tools' then
+                txt(x+215,y+105,'Tools & weapons',22,white,'bold.ttf')
+                txt(x+24,y+153,'Session-wide inventory permissions. Changes apply to current and joining workers.',16,muted)
+                txt(x+24,y+178,'Default follows the game mode. Crew rules still require acknowledgment.',15,muted)
+                local rows=shared.tools or {}
+                local pages=math.max(1,math.ceil(#rows/9))
+                toolPage=math.min(toolPage,pages)
+                if #rows==0 then txt(x+24,y+231,'No tools are registered on this map.',17,muted) end
+                for i=1,9 do
+                    local row=rows[(toolPage-1)*9+i]
+                    if not row then break end
+                    local top=y+212+(i-1)*46
+                    rounded(x+24,top,952,42,tile)
+                    UiPush(); UiTextDisableWildcards(true)
+                    txt(x+40,top+9,row.name,17,white,'bold.ttf')
+                    UiPop()
+                    local state=row.mode=='on' and 'Allowed' or row.mode=='off' and 'Blocked' or 'Default'
+                    txt(x+415,top+11,state,15,row.mode=='on' and blue or row.mode=='off' and amber or muted)
+                    for j,option in ipairs({{'on','Allow'},{'off','Block'},{'default','Default'}}) do
+                        local current=row.mode==option[1] or (row.mode=='' and option[1]=='default')
+                        if button(x+596+(j-1)*122,top+4,113,34,option[2],current) then
+                            ServerCall('server.setTool',GetLocalPlayer(),token,row.id,option[1])
+                        end
+                    end
+                end
+                if toolPage>1 and button(x+24,y+648,122,35,'Previous') then toolPage=toolPage-1 end
+                txt(x+161,y+657,toolPage..' / '..pages,15,muted)
+                if toolPage<pages and button(x+231,y+648,122,35,'Next') then toolPage=toolPage+1 end
+            elseif panelTab=='orders' then
                 txt(x+215,y+105,'MUNICIPAL WORKS / GOVERNMENT ORDERS',21)
                 txt(x+24,y+151,'HOST ONLY  |  Broadcast a fictional work directive to all players for 60 seconds.',17,muted)
                 for i,preset in ipairs(orderPresets) do

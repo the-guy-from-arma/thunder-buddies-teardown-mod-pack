@@ -1,0 +1,111 @@
+local progress=LivingWorld.CrewProgress
+lots={oak={id='oak',label='15 Oak St.'},acacia={id='acacia',label='Tower 1'}}
+progress.reset()
+assert(progress.claim(1,'oak',120))
+assert(not progress.claim(2,'oak',125))
+assert(progress.claim(2,'acacia',0))
+progress.observe('oak',280)
+progress.observe('oak',250)
+progress.observe('acacia',210)
+assert(progress.total(1)==160 and progress.total(2)==210)
+
+fleet[1]={vehicle=93,kind=1}
+vehicles[2]=93
+publishCrew(players)
+assert(shared.crewBoard[1].id==2 and shared.crewBoard[1].voxels==210)
+assert(shared.crewBoard[1].assignment=='Tower 1' and shared.crewBoard[1].equipment=='PC-350-B')
+assert(shared.crewBoard[2].assignment=='15 Oak St.' and shared.crewBoard[2].equipment=='On foot')
+
+progress.release(1)
+assert(progress.claim(2,'oak',300))
+assert(progress.owner('acacia')==nil and progress.total(2)==210)
+progress.observe('oak',340)
+assert(progress.total(2)==250 and progress.total(1)==160)
+progress.depart(2)
+assert(progress.owner('oak')==nil and progress.total(2)==0)
+
+local requests=0
+CrewCareer.order=function() requests=requests+1 end
+accepted[1]=true
+crewCredentials[1]='private'
+server.careerOrder(1,'other','building-assign','oak')
+assert(requests==0)
+server.careerOrder(1,'private','building-assign','oak')
+assert(requests==1)
+
+restrictTools(1,ListKeys('game.tool'))
+assert(IsToolEnabled('sledge',1) and not IsToolEnabled('gun',1))
+SetString('level.thunderbuddies.admin.tools.gun','on')
+SetString('level.thunderbuddies.admin.tools.sledge','off')
+restrictTools(1,ListKeys('game.tool'))
+restrictTools(2,ListKeys('game.tool'))
+assert(IsToolEnabled('gun',1) and GetPlayerTool(1)=='gun' and not IsToolEnabled('sledge',1))
+assert(not IsToolEnabled('gun',2))
+accepted[2]=true
+restrictTools(2,ListKeys('game.tool'))
+assert(IsToolEnabled('gun',2))
+ClearKey('level.thunderbuddies.admin.tools')
+restrictTools(1,ListKeys('game.tool'))
+assert(GetPlayerTool(1)=='sledge')
+
+localAccepted,menu,device=true,'',2
+pressed={scoreboard=true}
+client.tick(.016)
+assert(menu=='','ordinary R3 leaves the native scoreboard alone')
+held={grab=true}
+pressed={scroll_down=true}
+client.tick(.016)
+assert(menu=='fleet','LT and D-pad Down opens the Fieldbook')
+pressed={menu_cancel=true}
+client.tick(.016)
+assert(menu=='','B closes')
+
+local function drawFieldbook()
+    Navigation.begin('crew-fieldbook')
+    local work,workPressed=Navigation.control(18,128,174,39,true)
+    local fleetFocused,fleetPressed=Navigation.control(18,174,174,39,true)
+    local board,boardPressed=Navigation.control(18,220,174,39,true)
+    local dispatch=Navigation.control(400,154,174,39,false)
+    return {work,fleetFocused,board,dispatch,workPressed or fleetPressed or boardPressed}
+end
+Navigation.reset()
+pressed={}
+assert(drawFieldbook()[1])
+pressed={menu_down=true}
+assert(drawFieldbook()[2])
+assert(drawFieldbook()[3])
+pressed={menu_accept=true}
+assert(drawFieldbook()[5])
+pressed={menu_right=true}
+assert(drawFieldbook()[4])
+
+local labels,activate={},nil
+function UiWidth() return 1280 end
+function UiHeight() return 720 end
+function UiTextButton(label)
+    labels[label]=true
+    return activate==label
+end
+for _,name in ipairs({'Push','Pop','Scale','Translate','Align','Color','RoundedRect','RoundedRectOutline',
+    'Rect','Image','Font','Text','TextDisableWildcards','Window','ButtonImageBox','ButtonHoverColor',
+    'ButtonPressColor','MakeInteractive','SetCursorState','DisableInput'}) do
+    _G['Ui'..name]=function() end
+end
+shared.limit=12
+shared.title='Oak Street'
+shared.packs={excavators='steam-excavators'}
+SetBool(adminCameraReady,true)
+menu,localPlayer,device,pressed='fleet',2,1,{}
+client.draw()
+assert(labels['Work log'] and labels['Live crew board'] and labels['Request PC-350-B'])
+assert(not labels['Survey camera'])
+activate='Live crew board'
+client.draw()
+activate=nil
+assert(menu=='leaderboard')
+client.draw()
+
+localPlayer,activate=1,'Survey camera'
+client.draw()
+assert(labels['Survey camera'] and GetBool(adminCameraRequest) and menu=='')
+print('PASS: assignments, live ranking, occupied equipment, clearance credit, Crew tool policy, and Xbox menu focus')

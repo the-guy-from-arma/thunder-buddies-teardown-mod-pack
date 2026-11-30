@@ -180,6 +180,22 @@ Tested in a private Oak Street lobby in Teardown 2.2.0 with one host. The lobby 
 
 Guest weather sync, guest permissions, and audible proximity range require a second player. The host checks covered weather visuals and controls. Physical wildfire spread and wind-driven debris remain unverified. The local radio cue passed its automated check. Audibility through the host’s headphones is unconfirmed.
 
+## Demolition Crew 31 and Admin Tools 15
+
+Run `node tools/test-multiplayer.cjs PATH_TO_FENGARI_WEB_JS` from the repository root.
+The Lua checks expand the mod includes and exercise the compiled scripts with engine mocks.
+
+| Check | Result |
+| --- | --- |
+| Crew board | Two simulated workers published independent assignments, score order, and the occupied machine. A worker on foot showed On foot. |
+| Voxel credit | Shared clearance counted only once. Reassignment credited subsequent changes to the new assignee. A departing player released the property. |
+| Xbox Fieldbook | LT plus D-pad Down opened Fleet. Up and Down moved through the sidebar, Right moved into the page, A accepted focus, and B closed. Native R3 was left available. |
+| Host-only controls | A guest view had no Survey camera button. Guest camera and tool requests were rejected by the server handlers. |
+| Tool policy | Allow and Block applied per tool, including for a simulated late joiner. Default restored each player's original policy. Crew rules stayed in effect. |
+| Local install | Crew and Admin files were backed up. The 14 installed files matched the source hashes. |
+
+The checks above use simulated game inputs and players. A Teardown session with a physical Xbox controller and a second client is still required to verify real input and guest synchronization.
+
 ## Two-player retest
 
 1. Host a private Oak Street lobby and invite one player. Both players open Thunder Buddies Comms 0.5.24 or later, turn on voice, and verify **K → Proximity voice** shows all three green checks.

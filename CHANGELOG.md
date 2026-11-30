@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## v52
+
+- Demolition Crew 31 adds the Xbox-navigable Crew Fieldbook, including Work log, Fleet, and a live crew leaderboard visible to every player. The board tracks assignments, equipment in use, and standing voxels cleared per assignee this session.
+- The multiplayer Survey camera routes through the existing host-only Game Master controls in Admin Tools. Nearby worker labels show their assignment and machine.
+- Admin Tools 15 adds session-wide Allow, Block, and Default controls for individual registered tools and weapons. Changes apply during play and to joining players.
+
 ## v51
 
 - Living World 0.6.15-alpha fixes Xbox D-pad focus across Fieldbook pages. Up and Down highlight sidebar entries, and A opens the highlighted page.

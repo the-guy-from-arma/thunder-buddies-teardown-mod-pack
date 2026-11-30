@@ -1,4 +1,4 @@
 [Thunder Buddies Demolition Crew]
-description = "Demolition work orders on Oak Street [MP], Acacia Apartments, and Soviet Yard [MP]. Frustrum is freeform. Accept site rules and press K for Equipment Dispatch."
+description = "Co-op work orders and a live crew board. On foot, press K or hold LT and tap D-pad Down to open the Crew Fieldbook. Frustrum supports freeform demolition."
 path = crew.lua
 restart = false

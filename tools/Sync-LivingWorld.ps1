@@ -11,7 +11,8 @@ New-Item -ItemType Directory -Path $edition,$target,(Join-Path $crew 'gfx/fleet'
 foreach ($item in 'mod','tools','README.md','CHANGELOG.md','DEVELOPMENT_STATUS.md','ROADMAP.md','LICENSE') {
     Copy-Item -LiteralPath (Join-Path $source $item) -Destination $edition -Recurse -Force
 }
-foreach ($file in 'core/world.lua','careers/building.lua','persistence/slots.lua','world/survey.lua','ui/career.lua','PHOTO-CREDITS.txt') {
+# The multiplayer contract renderer adds assign/release controls and is maintained in Crew.
+foreach ($file in 'core/world.lua','careers/building.lua','persistence/slots.lua','world/survey.lua','ui/navigation.lua','PHOTO-CREDITS.txt') {
     Copy-Item -LiteralPath (Join-Path $source "mod/$file") -Destination $target -Force
 }
 Copy-Item -LiteralPath (Join-Path $source 'LICENSE') -Destination $target -Force

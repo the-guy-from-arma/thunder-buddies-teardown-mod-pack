@@ -3,6 +3,7 @@ LivingWorld.CrewCareer=CrewCareer
 local Buildings=LivingWorld.Buildings
 local Save=LivingWorld.Save
 local UI=LivingWorld.CareerUI
+local Progress=LivingWorld.CrewProgress
 Save.prefix="savegame.mod.thunderbuddiescrewcareer."
 local store={read=GetString,write=SetString}
 
@@ -83,6 +84,8 @@ local function publish()
         row.point=lot.point
         local order=world.state.buildings[lot.id]
         row.desk=order and order.desk
+        row.worker=Progress.owner(lot.id)
+        if row.worker and IsPlayerValid(row.worker) then row.workerName=GetPlayerName(row.worker) end
         rows[#rows+1]=row
     end
     local day,time=world:clock()
@@ -94,6 +97,7 @@ local function publish()
 end
 
 function CrewCareer.init()
+    Progress.reset()
     local path=GetString("game.levelpath"):lower():gsub("\\","/")
     local id=GetString("game.levelid"):lower()
     local district=districtFor(path,id)
@@ -112,6 +116,27 @@ function CrewCareer.init()
     readOnly=status=="corrupt"
     world=LivingWorld.newWorld(state or Save.new("Thunder Buddies Crew"))
     publish()
+end
+
+local function measure(lot)
+    lot.progress=Buildings.progress(lot)
+    return math.floor(lot.progress*lot.total+.5)
+end
+
+local function assign(player,lot)
+    local owner=Progress.owner(lot.id)
+    if owner==player then return "This is already your assignment." end
+    if owner then return "This property is already assigned to another worker." end
+    local previous=lots[Progress.assignment(player)]
+    if previous then Progress.observe(previous.id,measure(previous)) end
+    Progress.claim(player,lot.id,measure(lot))
+    publish()
+    return "Assignment selected: "..lot.label
+end
+
+function CrewCareer.worker(player)
+    local lot=lots and lots[Progress.assignment(player)]
+    return lot and lot.label or "",Progress.total(player)
 end
 
 local function nearDesk(order,origin)
@@ -152,8 +177,8 @@ function CrewCareer.tick(dt,players,accepted)
             local lot=ordered[cursor]
             cursor=cursor%#ordered+1
             local order=world.state.buildings[lot.id]
-            if order and order.stage==1 then
-                lot.progress=Buildings.progress(lot)
+            if order and (order.stage==1 or Progress.owner(lot.id)) then
+                Progress.observe(lot.id,measure(lot))
                 if Buildings.inspect(order,lot.progress) then
                     world.changed=true
                     save()
@@ -177,14 +202,30 @@ function CrewCareer.order(player,action,id,scope)
             return "The crew already has a work order here, or the property is damaged."
         end
         save()
+        assign(player,lot)
+        return "Work order signed. Your assignment is "..lot.label.."."
+    elseif action=="building-assign" then
+        local order=world.state.buildings[id]
+        if not order or order.stage==3 then return "Select an active work order." end
+        local lot=nearby(player)
+        if not lot or lot.id~=id then return "Walk up to the property first." end
+        return assign(player,lot)
+    elseif action=="building-release" and Progress.owner(id)==player then
+        Progress.observe(id,measure(lots[id]))
+        Progress.release(player)
         publish()
-        return "Work order signed for the crew."
+        return "Assignment released. Another worker can take it."
     end
     if action=="building-claim" then
         local order=world.state.buildings[id]
         if not nearDesk(order,origin) then return "Return to the signing location to collect payment." end
         local fee=Buildings.claim(world,id)
         if not fee then return "Payment is unavailable or has already been collected." end
+        local owner=Progress.owner(id)
+        if owner then
+            Progress.observe(id,measure(lots[id]))
+            Progress.release(owner)
+        end
         save()
         publish()
         return "Payment deposited in the crew wallet."
@@ -192,6 +233,9 @@ function CrewCareer.order(player,action,id,scope)
 end
 
 function CrewCareer.depart(player)
+    local id=Progress.assignment(player)
+    if id then Progress.observe(id,measure(lots[id])) end
+    Progress.depart(player)
     if shared.crewProperty then shared.crewProperty[tostring(player)]=nil end
 end
 
@@ -214,7 +258,8 @@ function CrewCareer.drawOrder(id,near,notice,send)
     for key,value in pairs(row) do site[key]=value end
     site.onsite=near==id or (row.desk and GetPlayerVehicle()==0
         and Buildings.distance(row.desk,GetPlayerTransform().pos)<=6)
-    return UI.building({region=shared.crewCareer.region,career=shared.crewCareer.career,buildingDesk=site,message=notice},send)
+    return UI.building({region=shared.crewCareer.region,career=shared.crewCareer.career,buildingDesk=site,message=notice,
+        assignment=true},send)
 end
 
 function CrewCareer.drawHud(near)

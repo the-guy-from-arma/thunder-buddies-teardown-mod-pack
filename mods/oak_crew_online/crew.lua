@@ -1,11 +1,28 @@
 #version 2
+do
 #include "living-world/world.lua"
+end
+do
 #include "living-world/building.lua"
+end
+do
 #include "living-world/slots.lua"
+end
+do
 #include "living-world/survey.lua"
+end
+do
+#include "living-world/navigation.lua"
+end
+do
 #include "living-world/career.lua"
+end
+do
+#include "crew-progress.lua"
+end
 #include "crew-career.lua"
 local CrewCareer=LivingWorld.CrewCareer
+local Navigation=LivingWorld.FieldbookNavigation
 -- Thunder Buddies Demolition Crew global game mode.
 local machines={
  {name='PC-350-B',role='ROTATING CLAW',file='rotateclaw.xml',desc='Grip and pull apart walls and framing.',radius=5},
@@ -18,7 +35,7 @@ local machines={
  {name='Armored Dozer',role='HEAVY CRAWLER',pack='dozers',file='vehicles/armored-dozer.xml',desc='A heavy crawler with an enclosed cab and wide blade.',radius=6,blade=true,photo='MOD/gfx/armored-dozer-photo.jpg',credit='Jose Ferrufino / U.S. Army',photoFocus=.44},
  {name='Municipal Plow',role='HEAVY SNOWPLOW',pack='plows',file='vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,photo='MOD/gfx/municipal-plow-photo.jpg',credit='Madelyn S. Yepez / U.S. Space Force',photoFocus=.73},
  {name='Pickup Plow',role='COMPACT SNOWPLOW',pack='plows',file='vehicles/pickup-plow.xml',desc='Steerable blade for smaller roads and driveways.',radius=4,blade=true,angle=true,photo='MOD/gfx/pickup-plow-photo.jpg',credit='Sadenäyttely / CC BY-SA 4.0',photoFocus=.54},
- {name='D155A Dozer',role='TRAINMAN BULLDOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Trainman’s Komatsu-style dozer with hydraulic blade lift.',radius=5,blade=true,dependency='steam-3691177619'}
+ {name='Komatsu D155A',role='TRACKED DOZER',prefab='steam-3691177619:Bulldozer/Bulldozer.xml',desc='Heavy tracked dozer with powered blade lift.',radius=5,blade=true,dependency='steam-3691177619',photo='MOD/gfx/fleet/komatsu-d155a.jpg',credit='Alf van Beem / CC0',photoFocus=.48}
 }
 local packs={
     excavators={name='Thunder Buddies - Excavators MP', workshop='steam-3847424022'},
@@ -32,30 +49,41 @@ local pages={
 }
 local fleet={}; local unassigned={}; local cooldown={}; local tickTime=0; local publishTimer=0
 local menu='beta'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
-local property,careerPage= nil,1
+local controllerNav,navRail=false,false
+local property,careerPage,boardPage=nil,1,1
 local accepted = {}
+local crewCredentials={}
+local crewCredential
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
 local proximityModActive='mods.available.steam-3812301496.active'
 local weatherFireMenuReady='level.thunderbuddies.weather.fire_menu_ready'
 local weatherFireMenuRequest='level.thunderbuddies.weather.open_fire_menu'
 local crewUIActive='level.thunderbuddies.crew.ui_active'
+local adminCameraReady='level.thunderbuddies.admin.camera_ready'
+local adminCameraRequest='level.thunderbuddies.admin.open_camera'
 local voicePhase, voiceChangedAt
 local nextVoiceCheck=0
 local chatKey, controlsPaused
 local confirm=false
 local originalTools={}
 local toolTimer=0
-local function restrictTools(p)
+local toolPolicy='level.thunderbuddies.admin.tools.'
+local crewToolReady='level.thunderbuddies.crew.tool_policy'
+local function restrictTools(p,registered)
     originalTools[p]=originalTools[p] or {}
-    for _,id in ipairs(ListKeys('game.tool')) do
+    local fallback=''
+    for _,id in ipairs(registered) do
         if originalTools[p][id]==nil then originalTools[p][id]=IsToolEnabled(id,p) end
-        SetToolEnabled(id,id=='sledge' and accepted[p] and fleet[p]~=nil,p)
+        local mode=GetString(toolPolicy..id)
+        local enabled=accepted[p]==true and (mode=='on' or (mode~='off' and id=='sledge' and fleet[p]~=nil))
+        if IsToolEnabled(id,p)~=enabled then SetToolEnabled(id,enabled,p) end
+        if enabled and (fallback=='' or id=='sledge') then fallback=id end
     end
-    SetToolEnabled('sledge',accepted[p]==true and fleet[p]~=nil,p)
-    SetPlayerSpawnTool('sledge',p)
-    if (not accepted[p] or not fleet[p]) and GetPlayerVehicle(p)==0 then SetPlayerTool('',p) end
-    if GetPlayerVehicle(p)==0 and accepted[p] and fleet[p] and GetPlayerTool(p)~='sledge' then SetPlayerTool('sledge',p) end
+    local current=GetPlayerTool(p)
+    if GetPlayerVehicle(p)==0 and current~=fallback and (current=='' or not IsToolEnabled(current,p)) then
+        SetPlayerTool(fallback,p)
+    end
 end
 local function valid(h) return h and h~=0 and IsHandleValid(h) end
 local function playerExists(p) for _,id in ipairs(GetAllPlayers()) do if id==p then return true end end return false end
@@ -98,6 +126,27 @@ local function refresh()
         end
         shared.fleet[tostring(p)]=item
     end end
+end
+local function publishCrew(players)
+    local byVehicle={}
+    for _,machine in pairs(fleet) do
+        if valid(machine.vehicle) then byVehicle[machine.vehicle]=machines[machine.kind].name end
+    end
+    for vehicle,machine in pairs(unassigned) do
+        if valid(vehicle) then byVehicle[vehicle]=machines[machine.kind].name end
+    end
+    local rows={}
+    for _,player in ipairs(players) do
+        local vehicle=GetPlayerVehicle(player)
+        local assignment,voxels=CrewCareer.worker(player)
+        rows[#rows+1]={id=player,name=GetPlayerName(player),assignment=assignment,voxels=voxels,
+            equipment=byVehicle[vehicle] or (vehicle~=0 and 'Map vehicle' or 'On foot')}
+    end
+    table.sort(rows,function(a,b)
+        if a.voxels~=b.voxels then return a.voxels>b.voxels end
+        return a.id<b.id
+    end)
+    shared.crewBoard=rows
 end
 local function machineGroups(entities,machine)
     local groups={arm={},cab={},bucket={},claw={},rotate={},angle={},lift={}}
@@ -180,6 +229,8 @@ local function driveMachine(f)
 end
 
 function server.init()
+    SetBool(crewToolReady,true)
+    shared.crewBoard={}
     local level=string.lower(GetString('game.levelid'))
     shared.title=string.find(level,'frustrum',1,true) and 'FRUSTRUM' or 'DEMOLITION DISTRICT'
     shared.packs=resolvePacks()
@@ -195,8 +246,8 @@ end
 function server.modal(p,open)
     if playerExists(p) and type(open)=='boolean' then SetBool('level.oak.modal.'..p,open) end
 end
-function server.careerOrder(player,action,id,scope)
-    if not playerExists(player) or not accepted[player] then return end
+function server.careerOrder(player,credential,action,id,scope)
+    if not playerExists(player) or not accepted[player] or not crewCredentials[player] or crewCredentials[player]~=credential then return end
     local message=CrewCareer.order(player,action,id,scope)
     if message then tell(player,message) end
 end
@@ -292,9 +343,14 @@ function server.tick(dt)
     tickTime=tickTime+dt; publishTimer=publishTimer+dt
     toolTimer=toolTimer-dt
     local players=GetAllPlayers()
+    local registered=toolTimer<=0 and ListKeys('game.tool')
     for _,p in ipairs(players) do
-        if toolTimer<=0 or not originalTools[p] then restrictTools(p) end
-        if GetPlayerVehicle(p)==0 and accepted[p] and fleet[p] and GetPlayerTool(p)~='sledge' then SetPlayerTool('sledge',p) end
+        if not crewCredentials[p] then
+            local value=tostring(math.random(1000000,9999999))..':'..tostring(math.random(1000000,9999999))
+            crewCredentials[p]=value
+            ClientCall(p,'client.crewAccess',value)
+        end
+        if registered or not originalTools[p] then restrictTools(p,registered or ListKeys('game.tool')) end
     end
     if toolTimer<=0 then toolTimer=.25 end
     local departed=GetRemovedPlayers()
@@ -302,6 +358,8 @@ function server.tick(dt)
         CrewCareer.depart(p)
         SetBool('level.oak.modal.'..p,false)
         accepted[p]=nil
+        originalTools[p]=nil
+        crewCredentials[p]=nil
         cooldown[p]=nil
         if fleet[p] then
             unassigned[fleet[p].vehicle]=fleet[p]
@@ -318,10 +376,13 @@ function server.tick(dt)
             unassigned[vehicle]=nil
         end
     end
-    if shared.limit~=GetMaxPlayers() or #departed>0 or publishTimer>1 then refresh(); publishTimer=0 end
     CrewCareer.tick(dt,players,accepted)
+    if shared.limit~=GetMaxPlayers() or #departed>0 or publishTimer>1 then
+        refresh(); publishCrew(players); publishTimer=0
+    end
 end
 function server.destroy()
+    ClearKey(crewToolReady)
     CrewCareer.finish()
     for _,f in pairs(fleet) do deleteMachine(f) end
     for _,f in pairs(unassigned) do deleteMachine(f) end
@@ -332,7 +393,7 @@ end
 function client.init()
     menu='beta'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
     SetBool(crewUIActive,true)
-    property,careerPage=nil,1
+    property,careerPage,boardPage,crewCredential=nil,1,1,nil
     voicePhase,voiceChangedAt,nextVoiceCheck=nil,nil,0
     local configuredKey=GetString('savegame.mod.steam-3620875552.open_chat')
     chatKey=configuredKey~='' and configuredKey or 't'
@@ -340,9 +401,11 @@ end
 function client.destroy() ClearKey(crewUIActive) end
 function client.rulesAccepted() localAccepted=true; menu='fleet' end
 function client.message(s) notice=s; noticeTime=8 end
+function client.crewAccess(value) crewCredential=value end
 local function setMenu(value)
     if not localAccepted and value~='proximity' and value~='voice' and value~='beta' then value='rules' end
     menu=value; confirm=false
+    if value=='property' or value=='' then LivingWorld.CareerUI.close() end
     if menu~='property' then property=nil end
 end
 local function openProperty(id)
@@ -387,13 +450,15 @@ function client.tick(dt)
     else localChat=false end
     -- Chat owns its input on the client. Its close key may never reach the server.
     local chatFocused=chatHasFocus(player,openingChat)
+    local pad=LivingWorld.Survey.usingPad()
+    local padOpen=pad and GetPlayerVehicle()==0 and InputDown('grab',player)
+        and (InputPressed('scroll_down',player) or InputPressed('scrolldown',player) or InputPressed('menu_down',player))
     if not chatFocused and menu~='beta' then
-        if InputPressed('k',player) or InputPressed('extra3',player) then
+        if InputPressed('k',player) or (not pad and InputPressed('extra3',player)) or (menu=='' and padOpen) then
             localChat=false
-            setMenu(menu=='fleet' and '' or 'fleet')
-        end
-        if InputPressed('j',player) then setMenu(menu=='brief' and '' or 'brief') end
-        if menu~='' and (InputPressed('esc',player) or InputPressed('menu_cancel',player)) then
+            setMenu((menu=='fleet' or menu=='career' or menu=='leaderboard') and '' or 'fleet')
+        elseif InputPressed('j',player) then setMenu(menu=='brief' and '' or 'brief')
+        elseif menu~='' and (InputPressed('esc',player) or (pad and Navigation.backPressed())) then
             setMenu(menu=='property' and 'career' or '')
         elseif menu=='' and localAccepted and InputPressed('interact',player) and GetPlayerInteractBody()==0 then
             openProperty(shared.crewProperty and shared.crewProperty[tostring(player)])
@@ -412,10 +477,21 @@ local function rect(x,y,w,h,c,a) UiPush(); UiTranslate(x,y); color(c,a); UiRect(
 local function text(x,y,s,size,c,bold)
     UiPush(); UiTranslate(x,y); UiFont(bold and 'bold.ttf' or 'regular.ttf',size); color(c or white); UiAlign('left top'); UiText(s); UiPop()
 end
+local function menuButton(x,y,w,h,label)
+    if controllerNav then UiDisableInput() end
+    local clicked=UiTextButton(label,w,h)
+    if not controllerNav then return clicked end
+    local focused,pressed=Navigation.control(x,y,w,h,navRail)
+    if focused then
+        UiColor(.41,.74,1,1)
+        UiRoundedRectOutline(w,h,4,2)
+    end
+    return pressed
+end
 local function button(x,y,w,h,s,primary)
     UiPush(); UiTranslate(x,y); UiAlign('left top'); local bg=primary and amber or {.22,.24,.22}; UiButtonImageBox('ui/common/box-solid-6.png',6,6,bg[1],bg[2],bg[3])
     UiFont('bold.ttf',18); color(white)
-    local hit=UiTextButton(s,w,h); UiPop(); return hit
+    local hit=menuButton(x,y,w,h,s); UiPop(); return hit
 end
 local function label(x,y,key,s)
     rect(x,y,44,25,{.16,.20,.23}); text(x+7,y+3,key,16,amber,true); text(x+57,y+3,s,17,white)
@@ -481,7 +557,7 @@ local function arrivalNotice(w,h)
     typeAt(30,610,'By accepting, you agree to follow these site rules and understand that violations may result in a kick.',17)
     UiPush(); UiTranslate(x+30,y+648); UiFont('bold.ttf',18); color(white)
     UiButtonImageBox('ui/common/box-solid-6.png',6,6,navy[1],navy[2],navy[3])
-    if UiTextButton(localAccepted and 'RULES ACCEPTED  /  EQUIPMENT REGISTER' or 'ACCEPT RULES & OPEN EQUIPMENT REGISTER',560,34) then
+    if menuButton(x+30,y+648,560,34,localAccepted and 'Rules accepted · Open Fieldbook' or 'Accept rules and open Fieldbook') then
         ServerCall('server.acceptRules',GetLocalPlayer())
     end
     UiPop()
@@ -508,7 +584,7 @@ local function action(x,y,w,h,label,bg,fg,size)
     UiButtonHoverColor(1.22,1.22,1.22,1)
     UiButtonPressColor(.86,.86,.86,1)
     UiFont('bold.ttf',size or 18); color(fg or white)
-    local clicked = UiTextButton(label,w,h)
+    local clicked = menuButton(x,y,w,h,label)
     UiPop()
     return clicked
 end
@@ -523,13 +599,6 @@ local function pulseDot(x,y)
     color(signal,.34*pulse); UiCircle(10)
     color(signal,pulse); UiCircle(4)
     UiPop()
-end
-
-local function discordInviteButton(x,y)
-    local pulse = voicePulse()
-    rounded(x-3,y-3,163,48,7,signal,.08+.26*pulse)
-    rounded(x-1,y-1,159,44,6,signal,.32+.68*pulse)
-    return action(x,y,157,42,'Discord invite',{.08+.04*pulse,.22+.16*pulse,.50+.26*pulse},white,17)
 end
 
 local photoRows = {0,341,682,1024}
@@ -794,12 +863,6 @@ local function proximityPanel(w,h)
     if action(x+795,y+686,217,38,'Easier option: Discord',discord,white,16) then setMenu('voice') end
 end
 
-local function keycap(x,y,key,label)
-    rounded(x,y,24,21,3,divider)
-    text(x+8,y+3,key,14,white,true)
-    text(x+32,y+3,label,15,muted)
-end
-
 local function worksiteHud(h,own,vehicle)
     if vehicle~=0 then
         local machine=own and own.vehicle==vehicle and machines[own.kind]
@@ -842,7 +905,7 @@ local function worksiteHud(h,own,vehicle)
     text(35,h-96,own and own.name..' assigned' or 'Equipment required',19,white,true)
     pulseDot(44,h-62)
     text(58,h-69,'Voice chat here',15,signal,true)
-    keycap(177,h-73,'K','Dispatch & keybinds')
+    text(35,h-47,LivingWorld.Survey.usingPad() and 'LT + D-pad Down   Fieldbook' or 'K   Fieldbook',15,muted,true)
 end
 
 local function photoShade(x,y,w,h)
@@ -889,9 +952,9 @@ local function keybindPanel(w,h)
     local talkKey=GetString('savegame.mod.pcvxkey')
     if talkKey=='' then talkKey='B' else talkKey=string.upper(talkKey) end
     local siteRows={
-        {'Equipment Dispatch','K','R3 + D-pad Down'},
+        {'Crew Fieldbook','K','Hold LT + D-pad Down on foot'},
         {'Site declaration','J','Open from Dispatch'},
-        {'Close a Crew panel','Esc','Select Close in the panel'},
+        {'Close a Crew panel','Esc','B'},
         {'Enter / exit machinery','E','X'},
     }
     if proximity or oldChat then
@@ -924,181 +987,211 @@ local function keybindPanel(w,h)
     text(x+36,y+618,'Controller labels use Xbox defaults. Remapped Teardown controls follow your profile.',14,muted)
 end
 
-local function fleetPanel(w,h,own)
-    local x,y=(w-1168)/2,(h-746)/2
+local function fieldText(x,y,w,h,value,size,shade,bold)
+    UiPush(); UiTranslate(x,y); UiWindow(w,h,true); UiTextDisableWildcards(true)
+    text(0,0,value,size,shade,bold)
+    UiPop()
+end
+
+local function number(value)
+    return (tostring(value):reverse():gsub('(%d%d%d)','%1,'):gsub(',$',''):reverse())
+end
+
+local function fleetPanel(x,y,own)
     local count=shared.count or 0
     local limit=shared.limit or GetMaxPlayers()
-    rounded(x+4,y+8,1168,746,9,{0,0,0},.6)
-    rounded(x,y,1168,746,9,charcoal)
-
-    studioLogo(x+23,y+21,42)
-    text(x+80,y+19,'THUNDER BUDDIES STUDIOS',12,safety,true)
-    text(x+80,y+36,'Equipment Dispatch',28,white,true)
-    if action(x+584,y+20,114,42,'Keybinds',steel,white,17) then keybindPage=fleetPage+1; setMenu('keybinds'); return end
-    if action(x+710,y+20,158,42,'Proximity voice',steel,white,17) then setMenu('proximity') end
-    if discordInviteButton(x+880,y+20) then setMenu('voice') end
-    if action(x+1047,y+20,97,42,'Close',steel,white,17) then setMenu('') end
-
-    local machine=machines[selected]
-    if machine.photo then
-        equipmentPhoto(x+24,y+80,1120,465,selected)
-        photoShade(x+24,y+306,1120,239)
-        rounded(x+752,y+103,364,108,6,charcoal,.92)
-        text(x+766,y+116,'BLADE CONTROLS',14,safety,true)
-        text(x+766,y+140,'LMB / RMB   Raise / lower',17,white)
-        text(x+766,y+163,machine.angle and 'Z / X   Angle left / right' or 'RB / LB   Raise / lower',17,white)
-        text(x+766,y+187,machine.credit,13,muted)
-    elseif machine.blade then
-        rounded(x+24,y+80,1120,465,6,steel)
-        rect(x+48,y+108,44,3,safety)
-        text(x+48,y+129,'Blade controls',23,white,true)
-        text(x+48,y+175,'Left mouse raises the blade. Right mouse lowers it.',20,white)
-        if machine.angle then text(x+48,y+210,'Z angles the blade left. X angles it right.',20,white) end
-        text(x+48,y+255,'Controller uses your vehicle raise and lower bindings.',17,muted)
-        if machine.angle then text(x+48,y+280,'Vehicle Extra 4 and Extra 5 angle the blade.',17,muted) end
-        rect(x+48,y+375,1072,1,divider)
-    else
-        equipmentPhoto(x+24,y+80,1120,465,selected)
-        photoShade(x+24,y+306,1120,239)
-    end
-    text(x+48,y+413,machine.role,17,safety,true)
-    text(x+45,y+433,machine.name,54,white,true)
-    text(x+48,y+498,machine.desc,machine.blade and 18 or 21,white,true)
-
-    local player=GetLocalPlayer()
-    if own then
-        text(x+727,y+448,'YOUR ASSIGNMENT  /  '..own.name,14,signal,true)
-        if action(x+725,y+478,196,45,confirm and 'Confirm return' or 'Return machine',steel,white,17) then
-            if confirm then ServerCall('server.returnMachine',player) end
-            confirm=not confirm
-        end
-        if action(x+931,y+478,188,45,'Enter cab',safety,ink,17) then
-            ServerCall('server.enterMachine',player)
-        end
-    else
-        text(x+776,y+451,'Delivery finds clear ground within 22 m',15,white)
-        if count>=limit then
-            rounded(x+776,y+478,343,45,4,steel)
-            text(x+798,y+489,'Fleet is full',20,muted,true)
-        elseif not (shared.packs and shared.packs[machinePack(machine)]) then
-            rounded(x+776,y+478,343,45,4,steel)
-            local pack=packs[machinePack(machine)]
-            text(x+793,y+490,pack and 'Enable '..pack.name or 'Enable Trainman’s Bulldozer Pack',16,muted,true)
-        elseif action(x+776,y+478,343,45,'Request '..machine.name,safety,ink,20) then
-            ServerCall('server.request',player,selected)
-        end
-    end
-
-    rect(x+24,y+545,1120,2,safety)
+    text(x,y,'Equipment dispatch',32,white,true)
+    text(x+755,y+10,count..' / '..limit..' assigned',15,muted,true)
     for i,page in ipairs(pages) do
-        if action(x+24+(i-1)*151,y+554,138,29,page.name,fleetPage==i and amber or steel,white,15) and fleetPage~=i then
+        if action(x+(i-1)*140,y+52,132,35,page.name,fleetPage==i and amber or steel,white,15) and fleetPage~=i then
             fleetPage=i; selected=page.items[1]; confirm=false
         end
     end
-    text(x+997,y+564,count..' / '..limit..' assigned',14,muted,true)
     local items=pages[fleetPage].items
     local visibleCount=#items+(fleetPage==2 and shared.packs and shared.packs.trainman and 1 or 0)
-    for slot=1,visibleCount do
-        local i=items[slot] or 11
+    for position=1,visibleCount do
+        local i=items[position] or 11
+        local top=y+105+(position-1)*63
         local item=machines[i]
-        local cardX=x+24+(slot-1)*188
-        local cardY=y+590
-        local isSelected=selected==i
-        rect(cardX,cardY,180,95,isSelected and safety or divider)
-        if item.blade and not item.photo then
-            rect(cardX+2,cardY+2,176,63,steel)
-            text(cardX+12,cardY+24,item.role,12,muted,true)
-        else
-            equipmentPhoto(cardX+2,cardY+2,176,63,i)
+        if action(x,top,255,47,item.name,selected==i and amber or steel,white,18) then
+            selected=i; confirm=false
         end
-        rect(cardX+2,cardY+65,176,28,isSelected and {.22,.19,.13} or steel)
-        UiPush(); UiTranslate(cardX,cardY); UiAlign('left top')
-        if UiIsMouseInRect(180,95) then
-            color(white,.10); UiRect(180,95)
+        if own and own.kind==i then rect(x+12,top+18,4,11,safety) end
+    end
+    local machine=machines[selected]
+    local detail=x+275
+    rounded(detail,y+105,635,470,6,steel)
+    equipmentPhoto(detail,y+105,635,282,selected)
+    photoShade(detail,y+218,635,169)
+    text(detail+19,y+278,machine.role,13,safety,true)
+    text(detail+18,y+299,machine.name,39,white,true)
+    text(detail+20,y+350,machine.desc,17,white)
+    if machine.credit then text(detail+20,y+399,machine.credit,12,muted) end
+    local player=GetLocalPlayer()
+    if own then
+        text(detail+20,y+434,'Assigned to you  /  '..own.name,17,signal,true)
+        if action(detail+20,y+478,225,44,confirm and 'Confirm return' or 'Return machine',divider,white,16) then
+            if confirm then ServerCall('server.returnMachine',player) end
+            confirm=not confirm
         end
-        UiButtonImageBox('ui/common/box-solid-6.png',6,6,1,1,1,0)
-        UiFont('bold.ttf',15); color(white,0)
-        local clicked=UiTextButton(' ',180,95)
-        UiPop()
-        if clicked then
-            selected=i
-            confirm=false
+        if action(detail+257,y+478,358,44,'Enter assigned cab',safety,ink,18) then
+            ServerCall('server.enterMachine',player)
         end
-        text(cardX+10,cardY+69,item.name,15,isSelected and safety or white,true)
-        if own and own.kind==i then rect(cardX+165,cardY+74,6,14,signal) end
+    else
+        text(detail+20,y+434,'Delivery finds clear, level ground within 22 m.',16,muted)
+        if count>=limit then
+            text(detail+20,y+490,'Fleet is full',20,muted,true)
+        elseif not (shared.packs and shared.packs[machinePack(machine)]) then
+            local pack=packs[machinePack(machine)]
+            text(detail+20,y+490,'Enable '..(pack and pack.name or 'Trainman’s Bulldozer Pack'),17,muted,true)
+        elseif action(detail+20,y+478,595,44,'Request '..machine.name,safety,ink,18) then
+            ServerCall('server.request',player,selected)
+        end
     end
-
-    rect(x+24,y+697,1120,1,divider)
-    if action(x+24,y+707,154,28,'Site declaration',steel,white,14) then setMenu('brief') end
-    if action(x+185,y+707,100,28,'Site rules',steel,white,14) then setMenu('rules') end
-    if action(x+292,y+707,110,28,'Beta notice',steel,white,14) then setMenu('beta') end
-    if shared.crewCareer and action(x+409,y+707,150,28,'Crew career',amber,white,14) then
-        setMenu('career')
-    end
-    if IsPlayerHost(player) and GetBool(weatherFireMenuReady) and
-        action(x+566,y+707,150,28,'Wildfire settings',amber,white,14) then
-        SetBool(weatherFireMenuRequest,true)
-        setMenu('')
-    end
-    text(x+1068,y+714,'ESC  Close',14,muted)
 end
 
-local function careerPanel(w,h,near)
+local function careerPanel(x,y,near)
+    text(x,y,'Work log',32,white,true)
     local view=shared.crewCareer
-    if not view then setMenu('fleet'); return end
-    UiMakeInteractive()
-    local x,y=(w-948)/2,(h-655)/2
-    rounded(x,y,948,655,8,charcoal)
-    rect(x,y,948,3,safety)
-    studioLogo(x+23,y+23,46)
-    text(x+82,y+21,'THUNDER BUDDIES STUDIOS',13,safety,true)
-    text(x+82,y+39,'Crew career',31,white,true)
-    if action(x+795,y+24,130,38,'Dispatch',steel,white,16) then setMenu('fleet'); return end
-    rect(x+24,y+87,900,1,divider)
-    text(x+25,y+103,view.region..'  /  Day '..view.career.day..'  ·  '..view.career.time,17,white,true)
-    local bank=tostring(view.career.balance):reverse():gsub('(%d%d%d)','%1,'):gsub(',$',''):reverse()
-    text(x+550,y+101,'Crew wallet  $'..bank,19,safety,true)
-    text(x+25,y+136,'Sign at a property, clear the agreed scope together, then collect at the signing spot.',16,muted)
-    text(x+25,y+172,'PROPERTY',13,muted,true)
-    text(x+448,y+172,'WORK ORDER',13,muted,true)
+    if not view then
+        text(x,y+70,'This site has no surveyed properties. Fleet and freeform demolition are available.',18,muted)
+        return
+    end
+    fieldText(x+501,y+8,409,40,'Crew wallet  $'..number(view.career.balance),20,safety,true)
+    text(x,y+48,'Walk up to a property to sign. Return to the signing location to collect payment.',16,muted)
+    text(x+12,y+100,'PROPERTY',13,muted,true)
+    text(x+232,y+100,'WORK ORDER',13,muted,true)
+    text(x+482,y+100,'ASSIGNEE',13,muted,true)
     local perPage=8
-    local pages=math.max(1,math.ceil(#view.properties/perPage))
-    careerPage=math.min(careerPage,pages)
+    local pageCount=math.max(1,math.ceil(#view.properties/perPage))
+    careerPage=math.min(careerPage,pageCount)
     local stages={[0]='Available','In progress','Ready for payment','Paid'}
     local start=(careerPage-1)*perPage
     for i=1,perPage do
         local row=view.properties[start+i]
         if not row then break end
-        local top=y+195+(i-1)*49
-        rounded(x+24,top,900,43,3,steel)
-        text(x+38,top+10,row.label,18,white,true)
+        local top=y+124+(i-1)*47
+        rounded(x,top,910,42,4,steel)
+        fieldText(x+12,top+10,208,25,row.label,16,white,true)
         local state=stages[row.stage]
         if row.stage==1 then state=state..'  ·  '..math.floor(row.progress*100+.5)..'%' end
-        text(x+448,top+12,state,16,row.stage>=2 and signal or white)
-        if action(x+746,top+5,165,33,near==row.id and 'Open contract' or 'View property',amber,white,15) then
-            openProperty(row.id)
+        fieldText(x+232,top+11,238,25,state,16,row.stage>=2 and signal or white)
+        fieldText(x+482,top+11,226,25,row.workerName or '—',16,muted)
+        if action(x+735,top+4,165,34,near==row.id and 'Open contract' or 'View property',amber,white,15) then
+            openProperty(row.id); return
         end
     end
-    if view.readOnly then text(x+25,y+602,'The host save could not be read. This session will not overwrite it.',15,safety) end
-    if careerPage>1 and action(x+747,y+600,36,29,'<',steel,white,16) then careerPage=careerPage-1 end
-    text(x+790,y+605,careerPage..' / '..pages,15,muted)
-    if careerPage<pages and action(x+884,y+600,36,29,'>',steel,white,16) then careerPage=careerPage+1 end
+    if view.readOnly then text(x,y+538,'The host save is read-only for this session.',15,safety) end
+    if careerPage>1 and action(x+656,y+525,84,32,'Previous',steel,white,14) then careerPage=careerPage-1 end
+    text(x+756,y+531,careerPage..' / '..pageCount,15,muted)
+    if careerPage<pageCount and action(x+818,y+525,92,32,'Next',steel,white,14) then careerPage=careerPage+1 end
+end
+
+local function crewBoard(x,y,player)
+    text(x,y,'Live crew board',32,white,true)
+    text(x,y+51,'Voxels cleared are credited to the assigned worker. Shared work and collapse count.',16,muted)
+    local rows=shared.crewBoard or {}
+    local perPage=12
+    local pageCount=math.max(1,math.ceil(#rows/perPage))
+    boardPage=math.min(boardPage,pageCount)
+    text(x+12,y+96,'RANK   WORKER',13,muted,true)
+    text(x+281,y+96,'ASSIGNMENT',13,muted,true)
+    text(x+525,y+96,'EQUIPMENT IN USE',13,muted,true)
+    text(x+754,y+96,'VOXELS CLEARED',13,muted,true)
+    if #rows==0 then text(x+12,y+137,'Waiting for the host to publish the crew roster.',16,muted) end
+    for i=1,perPage do
+        local rank=(boardPage-1)*perPage+i
+        local row=rows[rank]
+        if not row then break end
+        local top=y+118+(i-1)*34
+        local own=row.id==player
+        rounded(x,top,910,31,3,own and {.12,.24,.30} or steel)
+        if own then rect(x,top,3,31,signal) end
+        text(x+12,top+5,string.format('%02d',rank),15,rank==1 and safety or muted,true)
+        fieldText(x+61,top+5,207,22,row.name,16,white,true)
+        fieldText(x+281,top+5,229,22,row.assignment~='' and row.assignment or 'Unassigned',16,row.assignment~='' and white or muted)
+        fieldText(x+525,top+5,213,22,row.equipment,16,row.equipment=='On foot' and muted or white)
+        fieldText(x+754,top+5,143,22,number(row.voxels),16,row.voxels>0 and safety or muted,true)
+    end
+    if boardPage>1 and action(x+656,y+532,84,32,'Previous',steel,white,14) then boardPage=boardPage-1 end
+    if pageCount>1 then text(x+756,y+538,boardPage..' / '..pageCount,15,muted) end
+    if boardPage<pageCount and action(x+818,y+532,92,32,'Next',steel,white,14) then boardPage=boardPage+1 end
+end
+
+local function fieldbookPanel(w,h,own,near,player)
+    local x,y=(w-1168)/2,(h-746)/2
+    rounded(x+4,y+8,1168,746,9,{0,0,0},.6)
+    rounded(x,y,1168,746,9,charcoal)
+    rect(x+208,y+23,1,699,divider)
+    studioLogo(x+22,y+24,49)
+    text(x+77,y+29,'THUNDER BUDDIES',10,safety,true)
+    text(x+77,y+45,'STUDIOS',11,muted,true)
+    text(x+22,y+86,'Crew Fieldbook',22,white,true)
+    local view=shared.crewCareer
+    fieldText(x+231,y+31,752,25,view and view.region..'    /    Day '..view.career.day..'  ·  '..view.career.time
+        or shared.title or 'Demolition Crew',15,muted)
+    rect(x+231,y+76,910,1,divider)
+    navRail=true
+    local entries={{'career','Work log'},{'fleet','Fleet'},{'leaderboard','Live crew board'},
+        {'keybinds','Keybinds'},{'rules','Site rules'},{'brief','Site declaration'},
+        {'proximity','Proximity voice'},{'voice','Discord invite'},{'beta','Beta notice'}}
+    for i,entry in ipairs(entries) do
+        local top=y+128+(i-1)*46
+        local bg=menu==entry[1] and amber or steel
+        if entry[1]=='voice' then
+            local pulse=voicePulse()
+            bg={.08+.04*pulse,.22+.16*pulse,.50+.26*pulse}
+            rounded(x+16,top-2,178,43,5,signal,.12+.40*pulse)
+        end
+        if action(x+18,top,174,39,entry[2],bg,white,16) and menu~=entry[1] then
+            if entry[1]=='keybinds' then keybindPage=fleetPage+1 end
+            setMenu(entry[1]); navRail=false; return
+        end
+    end
+    local host=IsPlayerHost(player)
+    if host and GetBool(adminCameraReady) and action(x+18,y+559,174,39,'Survey camera',steel,white,16) then
+        SetBool(adminCameraRequest,true); setMenu(''); navRail=false; return
+    end
+    if host and GetBool(weatherFireMenuReady) and action(x+18,y+605,174,39,'Wildfire settings',steel,white,16) then
+        SetBool(weatherFireMenuRequest,true); setMenu(''); navRail=false; return
+    end
+    navRail=false
+    if action(x+1034,y+23,107,40,'Close',steel,white,16) then setMenu(''); return end
+    if menu=='fleet' then fleetPanel(x+231,y+98,own)
+    elseif menu=='career' then careerPanel(x+231,y+98,near)
+    else crewBoard(x+231,y+98,player) end
+    rect(x+231,y+685,910,1,divider)
+    local footer=noticeTime>0 and notice or (menu=='leaderboard' and 'Scores cover the current session.' or '')
+    fieldText(x+231,y+703,727,25,footer,15,noticeTime>0 and safety or muted)
+    text(x+984,y+703,controllerNav and 'D-pad  /  A select  /  B back' or 'K or Esc to close',14,muted)
 end
 
 function client.draw()
     local player=GetLocalPlayer()
     local chatFocused=chatHasFocus(player)
     local near=shared.crewProperty and shared.crewProperty[tostring(player)]
+    local fieldbook=menu=='fleet' or menu=='career' or menu=='leaderboard'
+    controllerNav=menu~='' and not chatFocused and LivingWorld.Survey.usingPad()
+    navRail=false
     if menu=='property' then
         local result=CrewCareer.drawOrder(property,near,noticeTime>0 and notice or '',function(action,id,scope)
-            ServerCall('server.careerOrder',player,action,id,scope)
+            if crewCredential then ServerCall('server.careerOrder',player,crewCredential,action,id,scope) end
         end)
         if result=='close' then setMenu('career') end
         return
     end
+    if controllerNav then
+        UiMakeInteractive()
+        UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK)
+        Navigation.begin(fieldbook and 'crew-fieldbook' or menu)
+    else
+        Navigation.reset()
+    end
     -- World anchored overhead names, clipped to visible nearby players.
     if menu=='' then
         local camera=GetCameraTransform()
+        local roster={}
+        for _,row in ipairs(shared.crewBoard or {}) do roster[row.id]=row end
         for _,p in ipairs(GetAllPlayers()) do if p~=GetLocalPlayer() then
             local head=VecAdd(GetPlayerPos(p),Vec(0,2.3,0))
             local delta=VecSub(head,camera.pos); local distance=VecLength(delta)
@@ -1107,9 +1200,12 @@ function client.draw()
                 local blocked=QueryRaycast(camera.pos,VecNormalize(delta),math.max(0,distance-.3))
                 local sx,sy,depth=UiWorldToPixel(head)
                 if not blocked and depth>0 and sx>0 and sx<UiWidth() and sy>0 and sy<UiHeight() then
-                    UiPush(); UiTranslate(sx,sy); UiAlign('center middle'); UiFont('bold.ttf',17)
-                    UiColor(0,0,0,.72); UiRect(220,27); UiColor(1,1,1)
-                    UiText(string.sub(GetPlayerName(p),1,26)); UiPop()
+                    local row=roster[p]
+                    local detail=row and ((row.assignment~='' and row.assignment..'  /  ' or '')..row.equipment)
+                    local left,top=sx-119,sy-(detail and 37 or 23)
+                    rounded(left,top,238,detail and 44 or 26,4,charcoal,.86)
+                    fieldText(left+9,top+4,220,21,row and row.name or GetPlayerName(p),16,white,true)
+                    if detail then fieldText(left+9,top+23,220,18,detail,13,signal) end
                 end
             end
         end end
@@ -1136,10 +1232,8 @@ function client.draw()
         UiMakeInteractive(); voicePanel(w,h)
     elseif menu=='proximity' then
         UiMakeInteractive(); proximityPanel(w,h)
-    elseif menu=='fleet' then
-        UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.48); fleetPanel(w,h,own)
-    elseif menu=='career' then
-        rect(0,0,w,h,{0,0,0},.40); careerPanel(w,h,near)
+    elseif fieldbook then
+        UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.48); fieldbookPanel(w,h,own,near,player)
     elseif menu=='keybinds' then
         UiMakeInteractive(); rect(0,0,w,h,{0,0,0},.58); keybindPanel(w,h)
     else
@@ -1182,10 +1276,10 @@ function client.draw()
         if button(x+28,y+525,300,32,'Acknowledge & choose machinery',true) then setMenu('fleet') end
         text(x+460,y+533,'J  View order',16,muted)
     end
-    if noticeTime>0 and not chatFocused and menu~='voice' and menu~='proximity' and menu~='beta' then
+    if noticeTime>0 and not fieldbook and not chatFocused and menu~='voice' and menu~='proximity' and menu~='beta' then
         local nw=math.min(w-48,850)
         local nx=(w-nw)/2
-        local ny=menu=='fleet' and (h+746)/2+8 or (menu~='' and (h+570)/2+14 or 24)
+        local ny=menu~='' and (h+570)/2+14 or 24
         rect(nx,ny,nw,54,{.12,.15,.12},.97)
         text(nx+16,ny+17,notice,16,white)
     end

@@ -47,6 +47,13 @@ Published Unlisted: https://steamcommunity.com/sharedfiles/filedetails/?id=38474
 Enable alongside Crew Online and Machinery MP; do not select it as a game mode.
 Use only one copy (local during offline testing, subscribed Workshop online).
 
+TOOLS & WEAPONS (VERSION 15)
+As host, open F9 or LT + Y and choose Tools & weapons. Use Allow, Block, or Default
+next to each tool. The setting takes effect this session, including for players who
+join later. Default restores the game mode's policy. In Demolition Crew, players
+still need to accept the rules. Tool availability uses the session's existing ammo.
+Tool overrides reset when the level ends.
+
 References:
 https://www.teardowngame.com/modding/api.html
 https://teardowngame.com/modding-mp/index.html

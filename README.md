@@ -28,13 +28,15 @@ Decommission a prison complex at **Ironridge Correctional Center**, take roadsid
 | **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.15-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.15-alpha.zip) |
 | **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.15-alpha/Thunder-Buddies-Riverside-Quarter-0.6.15-alpha.zip) |
 
-## Crew career beta
+## Multiplayer Crew Fieldbook
 
-Version 30 is available on the existing Unlisted Workshop item. Use the original map subscriptions when hosting. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Live verification record](docs/oak-street-verification.md)
+The GitHub source includes **Demolition Crew 31** and **Admin Tools 15**. Steam hosts use the versions delivered by the existing Unlisted Workshop items. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
 
-Accept the rules, then open **K → Crew career** in Equipment Dispatch. The ledger shows available, signed, ready, and paid properties. Walk to a property and use your bound **Interact** action to open the same work-order panel used in Living World.
+In Crew 31, open the Fieldbook on foot with **K** or **LT + D-pad Down**. Use **D-pad Up/Down** to highlight Work log, Fleet, or Live crew board. Press **A** to open the selected page, **Right** to move into it, and **B** to go back. The **Survey camera** button appears only for the host when Admin Tools is enabled.
 
-Sign a partial or full contract before demolition. The crew shares the clearance threshold, payout, clock, and balance. Any crewmate can return to the signing location to collect an inspected job once for the team. The host retains the career between sessions. Reloading the map restores physical structures. Frustrum remains available for freeform demolition.
+Walk up to a property, use **Interact**, and sign a partial or full contract. Signing assigns the lot to you. Another worker can take an unassigned order at the property. The board ranks connected players by standing voxels cleared and shows their current assignment and vehicle in use. Shared demolition and collapse contribute to the current assignee’s score. The host retains the team wallet and contracts between sessions. Scores cover the current session. Frustrum permits freeform demolition.
+
+In Admin Tools 15, the host can open **F9 → Tools & weapons** and choose **Allow**, **Block**, or **Default** beside each item. The session-wide policy applies in play, including to late joiners. Default restores the game mode’s policy.
 
 ## Dynamic Weather
 

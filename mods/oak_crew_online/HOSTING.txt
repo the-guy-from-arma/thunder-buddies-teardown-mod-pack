@@ -20,25 +20,32 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
 5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
 6. On Oak Street and Acacia, complete the original map's settings and start the worksite.
    Soviet Yard [MP] and Frustrum load directly. Accept the crew rules and choose your machine.
-7. J opens the order. K or R3 + D-pad Down opens Equipment Dispatch. Nearby clear level ground is
-   searched within 22 m. The Keybinds button shows the keyboard, mouse, and default controller controls.
+7. J opens the declaration. On foot, press K or hold LT and tap D-pad Down to open Crew Fieldbook.
+   Use D-pad Up/Down on the sidebar, Right to move into the page, A to select, and B to go back.
+   Fleet requests search for clear level ground within 22 m. Keybinds lists the equipment controls.
    Crew controls pause while either supported chat mod owns the player's input.
-   Rules acceptance and an assigned machine are required before hand tools are enabled.
-   Other workers have overhead name tags when visible within 65 m.
+   By default, accepting the rules and assigning a machine enables the sledgehammer.
+   Nearby visible workers have overhead name, assignment, and equipment labels.
 8. The fleet capacity follows Number of Players in the lobby setup. A 12-player lobby starts with
    12 slots, and a 6-player lobby starts with 6. Each worker can hold one machine. Return it through K.
    Occupied machines cannot be returned. Disconnected players' vehicles retire when empty.
 9. Share the current lobby invite code with a second Teardown player to verify joining, delivery, and independent controls.
 
-CREW CAREER (DEMOLITION CREW 30)
+CREW CAREER (DEMOLITION CREW 31)
 1. Load the modern Oak Street [MP] layout, Acacia Apartments, or Soviet Yard [MP] and accept the crew rules.
-2. Press K and select Crew career to see the property ledger and team wallet.
+2. In the Crew Fieldbook, select Work log to see the property ledger, assignees, and team wallet.
 3. Walk to the chosen building and use the displayed Interact control. Sign a partial
    (40% clearance) or full (90% clearance) demolition work order before starting.
-4. Work together to reach the clearance target. Return to the signing location when
+4. Signing assigns the property to that worker. At an active property, an unassigned
+   work order can be claimed with Take assignment. Assigned workers can release it.
+   Work together to reach the clearance target. Return to the signing location when
    the work order shows Ready for payment. One worker collects once for the team.
 5. The host's career save retains the team balance and signed or paid contracts.
    Teardown reloads the physical map between sessions. Frustrum is freeform.
+6. Open Live crew board to see everyone's assignment, equipment in use, and session
+   voxels cleared. New clearance at a property is credited to its current assignee.
+   Shared work and structural collapse count. Previous clearance stays with the prior
+   assignee. Scores cover players currently in the session.
 
 PROXIMITY COMMS
 1. Press Enter for text. Text chat runs in Teardown and requires no companion app.
@@ -68,7 +75,10 @@ Original vehicle models: Realistic Excavators (3332495015), TurtleBravo85.
 The original V1 item is excluded online; Machinery MP supplies the converted assets and the crew server supplies controls.
 Only the host must run the session. This does not provide an always-on cloud host.
 
-Admin: F8 overhead (on foot), F9 panel, F7 release escort. Host is admin automatically.
+Admin: F8 or LT + R3 opens the Game Master camera on foot. F9 or LT + Y opens Admin.
+The Fieldbook camera button and all Admin controls are host-only. Under Tools & weapons,
+Allow, Block or Default for each registered item takes effect during play. The policy
+applies to the session and to joining workers. Crew still requires rules acceptance.
 
 
 Camera update: F8 Game Master; hold RMB look, WASD travel, Q/E lower/raise; wheel speed.

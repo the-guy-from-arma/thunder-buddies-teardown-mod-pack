@@ -1,11 +1,14 @@
 local UI={}
 LivingWorld.CareerUI=UI
+local Navigation=LivingWorld.FieldbookNavigation
 
 local page,slot,operator="Work log",1,""
 local selectedJob,selectedContact
 local fleetGroup,selectedMachine="Excavators",1
 local settingsPage,voxelGroup,clockInput="City conditions",1,""
 local mode,entryText,confirm="choices","",false
+local editor,edited
+local pad,navOffset,sidebar=false,0,false
 local c={
     backdrop={.036,.052,.064}, panel={.067,.093,.110}, surface={.104,.135,.152},
     line={.202,.26,.280}, light={.95,.96,.97}, muted={.72,.77,.79},
@@ -40,24 +43,52 @@ local function text(x,y,value,size,color,bold,wrap)
     UiPop()
 end
 
+local function beginScreen(name)
+    UiMakeInteractive()
+    UiPush()
+    UiAlign("left top")
+    UiWindow(UiWidth(),UiHeight())
+    pad,navOffset,sidebar=LivingWorld.Survey.usingPad(),0,name=="fieldbook"
+    if pad then
+        UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK)
+        Navigation.begin(name)
+    else
+        Navigation.reset()
+    end
+end
+
+local function control(x,y,w,h)
+    if not pad then return false,UiBlankButton(w,h) end
+    return Navigation.control(x+navOffset,y,w,h,sidebar)
+end
+
 local function button(x,y,w,h,value,kind,left)
     UiPush()
     UiTranslate(x,y)
-    local focused=false
-    if LivingWorld.Survey.usingPad() then focused=UiIsComponentInFocus(UiNavComponent(w,h)) end
-    local hover=focused or UiIsMouseInRect(w,h)
+    local focused,hit=control(x,y,w,h)
+    local hover=focused or (not pad and UiIsMouseInRect(w,h))
     local bg=kind=="accent" and (hover and {1,.77,.42} or c.gold) or (hover and {.15,.20,.22} or c.surface)
     card(0,0,w,h,bg,3)
     if kind=="accent" then card(0,0,4,h,c.rust,1)
     else line(0,0,w,h,3,(focused or kind=="selected" or hover) and c.gold or c.line) end
-    local hit=UiBlankButton(w,h) or (focused and InputPressed("menu_accept"))
+    if focused then line(0,0,w,h,3,kind=="accent" and c.blue or c.gold) end
     UiAlign(left and "left middle" or "center middle")
     text(left and 14 or w/2,h/2,value,16,kind=="accent" and c.backdrop or (kind=="danger" and c.red or c.light),true)
     UiPop()
     return hit
 end
 
-local function field(x,y,w,h,value,limit)
+local function field(x,y,w,h,value,limit,label,layout)
+    if edited and edited.label==label then
+        value=edited.value
+        edited=nil
+    end
+    if pad then
+        if button(x,y,w,h,value~="" and value or "Enter "..label:lower(),nil,true) then
+            editor={value=value,limit=limit,label=label,layout=layout}
+        end
+        return value
+    end
     card(x,y,w,h,c.backdrop,6)
     line(x,y,w,h,6,c.line)
     UiPush()
@@ -72,14 +103,13 @@ end
 local function tab(x,y,w,h,label,active)
     UiPush()
     UiTranslate(x,y)
-    local focused=LivingWorld.Survey.usingPad() and UiIsComponentInFocus(UiNavComponent(w,h))
-    local hover=focused or UiIsMouseInRect(w,h)
+    local focused,clicked=control(x,y,w,h)
+    local hover=focused or (not pad and UiIsMouseInRect(w,h))
     if hover or active then card(0,0,w,h,active and c.gold or c.surface,3) end
-    if focused then line(0,0,w,h,3,c.gold) end
+    if focused then line(0,0,w,h,3,active and c.blue or c.gold) end
     UiAlign("center middle")
     text(w/2,h/2,label,15,active and c.ink or c.light,true)
     UiAlign("left top")
-    local clicked=UiBlankButton(w,h) or (focused and InputPressed("menu_accept"))
     UiPop()
     return clicked
 end
@@ -87,16 +117,72 @@ end
 local function nav(x,y,w,h,label,active)
     UiPush()
     UiTranslate(x,y)
-    local focused=false
-    if LivingWorld.Survey.usingPad() then focused=UiIsComponentInFocus(UiNavComponent(w,h)) end
-    if active or focused or UiIsMouseInRect(w,h) then card(0,0,w,h,c.surface,3) end
+    local focused,clicked=control(x,y,w,h)
+    if active or focused or (not pad and UiIsMouseInRect(w,h)) then card(0,0,w,h,c.surface,3) end
     if active or focused then card(0,0,4,h,c.gold,1) end
+    if focused then line(0,0,w,h,3,c.blue) end
     UiAlign("left middle")
     text(16,h/2,label,17,active and c.gold or c.muted,true)
     UiAlign("left top")
-    local clicked=UiBlankButton(w,h) or (focused and InputPressed("menu_accept"))
     UiPop()
     return clicked
+end
+
+local keyboardRows={"1234567890","qwertyuiop","asdfghjkl","zxcvbnm", ".,?!'-"}
+
+local function keyboard()
+    local state=editor
+    beginScreen("keyboard")
+    card(0,0,UiWidth(),UiHeight(),c.backdrop,0,.74)
+    UiTranslate(UiCenter(),UiMiddle())
+    UiScale(math.min(1.12,UiWidth()/738,UiHeight()/495))
+    UiTranslate(-332,-212)
+    card(0,0,664,424,c.panel,6)
+    card(0,0,664,3,c.gold)
+    text(22,15,state.label,24,c.light,true)
+    text(22,51,"D-pad move   ·   A select   ·   B cancel",14,c.muted)
+    card(22,82,620,62,c.backdrop,4)
+    text(34,93,state.value~="" and state.value or "Enter text",18,c.light,false,593)
+    local rows=state.layout=="clock" and {"1234567890:"}
+        or state.layout=="amount" and {"1234567890"} or keyboardRows
+    for row,keys in ipairs(rows) do
+        for col=1,#keys do
+            local letter=keys:sub(col,col)
+            if state.upper then letter=letter:upper() end
+            if button(22+(col-1)*52,154+(row-1)*39,48,36,letter) and #state.value<state.limit then
+                state.value=state.value..letter
+            end
+        end
+    end
+    local y=368
+    if not state.layout then
+        if button(22,y,84,37,state.upper and "Lowercase" or "Uppercase") then state.upper=not state.upper end
+        if button(112,y,119,37,"Space") and #state.value<state.limit then state.value=state.value.." " end
+    end
+    if button(237,y,104,37,"Backspace") then state.value=state.value:gsub("[^\128-\191][\128-\191]*$","") end
+    if button(347,y,78,37,"Clear") then state.value="" end
+    if button(431,y,95,37,"Cancel") then editor=nil end
+    if button(532,y,110,37,"Done","accent") then edited=state; editor=nil end
+    UiPop()
+end
+
+function UI.close()
+    editor,edited=nil,nil
+    Navigation.reset()
+end
+
+function UI.togglePressed(view,open)
+    if InputPressed("f6") then return true end
+    if not view.localEdition or view.entry or not LivingWorld.Survey.usingPad() then return false end
+    -- R3 is Scoreboard in gameplay and Extra 0 in the menu profile.
+    if InputDown("grab") or (open and InputDown("rmb")) then return false end
+    return InputPressed("scoreboard") or (open and InputPressed("extra0"))
+end
+
+function UI.cancel(conversation)
+    if editor then editor=nil; return true end
+    if conversation and mode~="choices" then mode,entryText="choices",""; return true end
+    return false
 end
 
 local function logo(x,y,size)
@@ -119,6 +205,22 @@ local function find(rows,id)
     for _,row in ipairs(rows or {}) do
         if row.id==id then return row end
     end
+end
+
+local function pageOf(rows,selected)
+    for index,row in ipairs(rows) do
+        if row.id==selected then return math.floor((index-1)/5)*5+1 end
+    end
+    return 1
+end
+
+local function listFooter(rows,first,y)
+    if #rows<=5 then return end
+    local previous=first>1 and button(32,y,98,32,"Previous")
+    local nextPage=first+5<=#rows and button(244,y,98,32,"Next")
+    text(142,y+9,math.ceil(first/5).." / "..math.ceil(#rows/5),14,c.muted)
+    if previous then return rows[first-5].id end
+    if nextPage then return rows[first+5].id end
 end
 
 local function dispatch(action,id,extra)
@@ -148,6 +250,7 @@ local photos={
     {"armored-dozer","Jose Ferrufino · U.S. Army",.47},
     {"municipal-plow","Madelyn S. Yepez · U.S. Space Force",.73},
     {"pickup-plow","Sadenäyttely · CC BY-SA 4.0",.57},
+    {"komatsu-d155a","Alf van Beem · CC0",.48},
 }
 
 local function photo(index,x,y,w,h,tint)
@@ -203,10 +306,14 @@ local function workLog(view,rental)
     end
     local selected=find(jobs,selectedJob) or jobs[1]
     selectedJob=selected.id
-    for index,row in ipairs(jobs) do
-        local y=244+(index-1)*76
-        if button(32,y,312,58,row.title,row.id==selectedJob and "selected" or nil,true) then selectedJob=row.id end
+    local first=pageOf(jobs,selectedJob)
+    for index=first,math.min(first+4,#jobs) do
+        local row=jobs[index]
+        local y=244+(index-first)*55
+        if button(32,y,312,48,row.title,row.id==selectedJob and "selected" or nil,true) then selectedJob=row.id end
     end
+    selectedJob=listFooter(jobs,first,520) or selectedJob
+    selected=find(jobs,selectedJob)
     card(363,244,587,300,c.panel,10)
     text(386,260,selected.address,15,c.gold,true)
     text(386,287,selected.title,28,c.light,true)
@@ -237,10 +344,14 @@ local function directory(view)
     end
     local selected=find(rows,selectedContact) or rows[1]
     selectedContact=selected.id
-    for index,row in ipairs(rows) do
-        local y=244+(index-1)*50
+    local first=pageOf(rows,selectedContact)
+    for index=first,math.min(first+4,#rows) do
+        local row=rows[index]
+        local y=244+(index-first)*50
         if button(32,y,310,42,row.name,row.id==selectedContact and "selected" or nil,true) then selectedContact=row.id end
     end
+    selectedContact=listFooter(rows,first,510) or selectedContact
+    selected=find(rows,selectedContact)
     card(360,244,590,298,c.panel,10)
     text(386,265,selected.name,30,c.light,true)
     text(387,307,selected.role.."   /   "..selected.address,16,c.gold,true)
@@ -267,7 +378,7 @@ local function saves(view)
     else
         text(390,267,"Create an operator",26,c.light,true)
         text(391,311,"Name",15,c.muted)
-        operator=field(390,341,524,41,operator,24)
+        operator=field(390,341,524,41,operator,24,"Operator name")
         if button(390,397,524,44,"Start career","accent") then dispatch("new",slot,operator); page="Work log" end
     end
 end
@@ -296,14 +407,15 @@ local function fleetPage(view)
             UiPush()
             UiTranslate(32,y)
             local active=i==selectedMachine
-            local focused=LivingWorld.Survey.usingPad() and UiIsComponentInFocus(UiNavComponent(318,49))
-            if active or focused or UiIsMouseInRect(318,49) then card(0,0,318,49,c.surface,3) end
+            local focused,clicked=control(32,y,318,49)
+            if active or focused or (not pad and UiIsMouseInRect(318,49)) then card(0,0,318,49,c.surface,3) end
             if active then card(0,5,3,39,c.gold,1) end
+            if focused then line(0,0,318,49,3,c.gold) end
             photo(i,9,4,66,41,active and 1 or .84)
             text(86,3,model.name,18,active and c.gold or c.light,true)
             text(86,27,model.detail,13,c.muted,false,225)
             card(8,49,304,1,c.line)
-            if UiBlankButton(318,49) or (focused and InputPressed("menu_accept")) then selectedMachine=i end
+            if clicked then selectedMachine=i end
             UiPop()
             row=row+1
         end
@@ -317,6 +429,7 @@ local function fleetPage(view)
     text(388,475,model.detail,16,c.muted)
     local keys=model.pack=="excavator" and "LMB / RMB arm · F / H cab · R / Y bucket"
         or model.pack=="plow" and "LMB raise · RMB lower · Z / X angle" or "LMB raise blade · RMB lower blade"
+    if model.pack=="komatsu" then keys="LMB / RMB blade · controller Vehicle raise / lower" end
     if model.pack=="excavator" and (model.name:find("350%-[BC]") or selectedMachine==6) then
         keys=keys.." · Z / X claw"
     end
@@ -324,7 +437,7 @@ local function fleetPage(view)
     if view.fleet.packs[model.pack] then
         if button(713,451,219,44,"Dispatch "..model.name,"accent") then dispatch("fleet-spawn",selectedMachine) end
     else
-        text(713,446,"Install the "..model.group.." pack.",16,c.red,false,208)
+        text(713,446,model.missing or "Install the "..model.group.." pack.",16,c.red,false,208)
     end
     card(32,567,918,1,c.line)
     text(32,577,"Deployed equipment",15,c.muted,true)
@@ -383,7 +496,7 @@ local function conditions(view)
         end
     end
     text(34,474,"Custom time (HH:MM)",15,c.muted)
-    clockInput=field(206,462,113,38,clockInput,5)
+    clockInput=field(206,462,113,38,clockInput,5,"Time","clock")
     local minute=Settings.clock(clockInput)
     if button(330,462,126,38,"Set time",minute and "accent" or nil) and minute then dispatch("time",minute) end
 
@@ -429,7 +542,11 @@ local function settings(view)
     text(32,102,"City settings",39,c.light,true)
     if not view.settings then return end
     if settingsPage=="Original map controls" and not view.voxelControls then settingsPage="City conditions" end
+    if settingsPage=="District travel" and not view.districts then settingsPage="City conditions" end
     if tab(32,160,170,34,"City conditions",settingsPage=="City conditions") then settingsPage="City conditions" end
+    if view.districts and tab(212,160,170,34,"District travel",settingsPage=="District travel") then
+        settingsPage="District travel"
+    end
     if view.voxelControls and tab(212,160,201,34,"Original map controls",settingsPage=="Original map controls") then
         settingsPage="Original map controls"
     end
@@ -438,16 +555,18 @@ local function settings(view)
     end
     if GetBool("level.thunderbuddies.weather.menu_ready") then text(648,169,"Weather events also open with F10",14,c.muted) end
     card(32,198,918,1,c.line)
-    if settingsPage=="Original map controls" then originalControls(view)
+    if settingsPage=="District travel" then
+        text(32,212,"Travel to an original starting point",21,c.light,true)
+        for index,district in ipairs(view.districts) do
+            if button(32,254+(index-1)*52,258,42,district.name) then dispatch("district-travel",district.key) end
+        end
+    elseif settingsPage=="Original map controls" then originalControls(view)
     else return conditions(view) end
 end
 
 function UI.panel(view)
-    UiMakeInteractive()
-    UiPush()
-    UiAlign("left top")
-    UiWindow(UiWidth(),UiHeight())
-    if LivingWorld.Survey.usingPad() then UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK) end
+    if editor then keyboard(); return end
+    beginScreen("fieldbook")
     card(0,0,UiWidth(),UiHeight(),c.backdrop,0,.53)
     UiTranslate(UiCenter(),UiMiddle())
     UiScale(math.min(1.12,UiWidth()/1235,UiHeight()/744))
@@ -474,13 +593,15 @@ function UI.panel(view)
     end
 
     UiTranslate(212,0)
+    navOffset,sidebar=212,false
     photo(5,0,4,986,80,.57)
     card(0,4,986,80,c.backdrop,0,.79)
     text(32,17,"CONTRACTOR FIELDBOOK",14,c.gold,true)
+    if pad then text(586,39,"D-pad move   ·   A select   ·   B back",14,c.muted) end
     local context=view.region
     if view.career then context=context.."   /   Day "..view.career.day.."   "..view.career.time end
     text(32,41,context,25,c.light,true)
-    local close=button(842,27,108,36,"Close")
+    local close=button(842,27,108,36,pad and "B  Close" or "Close")
     card(32,84,918,1,c.line)
     local action
     if page=="People" then directory(view)
@@ -594,11 +715,7 @@ function UI.building(view,send)
     local stage=site.stage
     local hero=site.scope==2 and 3 or 5
     local accent=stage>=2 and c.green or c.gold
-    UiMakeInteractive()
-    UiPush()
-    UiAlign("left top")
-    UiWindow(UiWidth(),UiHeight())
-    if LivingWorld.Survey.usingPad() then UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK) end
+    beginScreen("work order")
     card(0,0,UiWidth(),UiHeight(),c.backdrop,0,.34)
     UiTranslate(UiCenter(),UiHeight()*.54)
     UiScale(math.min(1.13,UiWidth()/1030,UiHeight()/555))
@@ -660,7 +777,18 @@ function UI.building(view,send)
         local nextStep="Demolish this building, then collect at the signing location."
         if stage==2 then nextStep="The contract has cleared inspection. Collect your payment." end
         if stage==3 then nextStep="This work order is closed." end
-        text(380,324,nextStep,15,c.gray,false,555)
+        if view.assignment and stage<3 then
+            local own=site.worker==GetLocalPlayer()
+            local label=own and "Your assignment" or site.workerName or "Unassigned work order"
+            UiPush(); UiTextDisableWildcards(true)
+            text(380,313,label,15,c.ink,true,345)
+            UiPop()
+            if (own or not site.worker) and button(730,303,208,38,own and "Release assignment" or "Take assignment","accent") then
+                send(own and "building-release" or "building-assign",site.id)
+            end
+        else
+            text(380,324,nextStep,15,c.gray,false,555)
+        end
     end
     card(24,363,924,1,c.line)
     contractTimeline(stage)
@@ -671,15 +799,12 @@ end
 
 
 function UI.conversation(view,id)
+    if editor then keyboard(); return end
     local person=find(view.contacts,id)
     if not person then return end
     local job=find(view.jobs,person.job)
     local owner=person.role=="Property owner"
-    UiMakeInteractive()
-    UiPush()
-    UiAlign("left top")
-    UiWindow(UiWidth(),UiHeight())
-    if LivingWorld.Survey.usingPad() then UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK) end
+    beginScreen("conversation "..mode)
     UiTranslate(UiCenter(),UiHeight()-24)
     UiScale(math.min(1.05,UiWidth()/920,UiHeight()/530))
     UiTranslate(-432,-320)
@@ -703,15 +828,15 @@ function UI.conversation(view,id)
         text(23,194,"Move closer to continue the conversation.",18,c.muted)
     elseif mode=="offer" then
         text(23,177,"Your counteroffer",15,c.muted,true)
-        entryText=field(23,205,294,43,entryText,5)
-        if button(330,205,238,43,"Make counteroffer","accent") then
+        entryText=field(23,205,294,43,entryText,5,"Counteroffer","amount")
+        if button(330,205,238,43,"Make counteroffer","accent") and tonumber(entryText) then
             dispatch("counter",id,tonumber(entryText))
             mode,entryText="choices",""
         end
         if button(584,205,258,43,"Back to conversation") then mode="choices" end
     elseif mode=="ask" then
         text(23,177,"What would you like to ask?",15,c.muted,true)
-        entryText=field(23,205,519,43,entryText,125)
+        entryText=field(23,205,519,43,entryText,125,"Conversation line")
         if button(553,205,112,43,"Send","accent") and entryText:match("%S") then
             dispatch("ask",id,entryText)
             mode,entryText="choices",""
@@ -733,15 +858,10 @@ function UI.conversation(view,id)
         end
         if button(572,239,275,44,"Type your own line") then mode,entryText="ask","" end
         if owner and job and not job.robbed then
-            UiPush()
-            UiTranslate(23,290)
-            UiColor(c.red[1],c.red[2],c.red[3])
-            UiFont("regular.ttf",14)
-            if UiTextButton(confirm and "Confirm robbery  /  −15 reputation" or "Rob this contact") then
+            if button(22,285,330,27,confirm and "Confirm robbery  /  −15 reputation" or "Rob this contact","danger",true) then
                 if confirm then dispatch("rob",id) end
                 confirm=not confirm
             end
-            UiPop()
         end
     end
     UiPop()
@@ -758,7 +878,7 @@ function UI.hud(view,top)
     text(69,y+7,view.region,15,c.light,true)
     local career=view.career
     if not career then
-        local shortcut=LivingWorld.Survey.usingPad() and "Pause → Fieldbook" or "F6"
+        local shortcut=LivingWorld.Survey.usingPad() and "R3  Fieldbook" or "F6"
         text(69,y+32,"Choose a career",14,c.muted)
         UiAlign("right top")
         text(317,y+32,shortcut,13,c.gold,true)
@@ -768,6 +888,9 @@ function UI.hud(view,top)
     text(69,y+30,"Day "..career.day.."  ·  "..career.time,15,c.muted)
     UiPush()
     UiAlign("right top")
+    if view.localEdition and not view.entry and LivingWorld.Survey.usingPad() then
+        text(317,y+7,"R3",13,c.gold,true)
+    end
     text(317,y+29,money(career.balance),17,c.gold,true)
     UiPop()
     if view.tracked then
