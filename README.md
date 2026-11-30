@@ -20,13 +20,13 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. Each of the ten standalone maps has an editable ZIP and uses the same career saves, work orders, and equipment dispatch. The Unlisted Workshop item supplies the shared runtime. Install the map adapters using the Windows pack. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Living-World-0.6.16-alpha.zip)
+Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. Each of the ten standalone maps has an editable ZIP and uses the same career saves, work orders, and equipment dispatch. The Unlisted Workshop item supplies the shared runtime. Install the map adapters using the Windows pack. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Living-World-0.6.17-alpha.zip)
 
 | New map | Work you can take | Download |
 | --- | --- | --- |
-| **Ironridge Correctional Center** | Take work orders at intake, the vehicle bay, and two cell wings. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.16-alpha.zip) |
-| **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.16-alpha.zip) |
-| **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.16-alpha/Thunder-Buddies-Riverside-Quarter-0.6.16-alpha.zip) |
+| **Ironridge Correctional Center** | Take work orders at intake, the vehicle bay, and two cell wings. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.17-alpha.zip) |
+| **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.17-alpha.zip) |
+| **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Riverside-Quarter-0.6.17-alpha.zip) |
 
 ## Multiplayer Crew Fieldbook
 

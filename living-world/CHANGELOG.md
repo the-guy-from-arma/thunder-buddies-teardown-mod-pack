@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.17-alpha
+
+- Added **Tools & weapons** to the single-player Fieldbook. Set individual tools to **On**, **Off**, or **Default** during play, using a mouse or the Xbox D-pad and A.
+- If an equipped tool is disabled, the game switches to an available tool or leaves your hands empty. Overrides last for the current run.
+- Ironridge keeps its sledgehammer-only loadout under **Default**. Update the Ironridge map adapter to use live overrides.
+
 ## 0.6.16-alpha
 
 - Survey Camera stops descending when B is released, even if Teardown's crouch action is still toggled on. Input layers that only report the toggle move one short step per tap.

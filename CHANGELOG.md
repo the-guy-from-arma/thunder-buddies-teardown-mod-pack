@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v54
+
+- Living World 0.6.17-alpha adds individual On, Off, and Default switches under **Fieldbook → Tools & weapons**. Changes apply for the current single-player run.
+- Ironridge's updated adapter hands tool control to the Fieldbook and keeps the sledgehammer-only default. [Verification record](living-world/DEVELOPMENT_STATUS.md)
+
 ## v53
 
 - Living World 0.6.16-alpha and Admin Tools 16 fix the Xbox camera descent latch in Survey Camera and Game Master. Releasing B stops button-driven descent, including while moving the stick. Toggle-only input uses a short step per tap.

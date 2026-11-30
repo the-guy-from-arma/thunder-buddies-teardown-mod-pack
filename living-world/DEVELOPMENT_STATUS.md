@@ -1,3 +1,10 @@
+## 0.6.17-alpha · Single-player tool controls
+
+- The Lua checks exercise tool availability and restoration across all ten local map editions, including the normal loadout, Ironridge's sledgehammer default, and tools registered after loading.
+- The Fieldbook test drives Xbox D-pad focus from the sidebar through the individual switches and uses A to disable the tool. It also checks paging, On, and Default through the UI.
+- On a live Ironridge restart, the local build enabled the extinguisher, let the player equip it, disabled it while equipped, and returned to the sledgehammer. Default restored Ironridge's original setting. Xbox input for this page was tested in simulation.
+- Teardown confirmed the update to the existing [Unlisted Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434).
+
 ## 0.6.16-alpha · Survey Camera descent
 
 - The installed Xbox player profile maps B to the latched crouch action. The camera now reads the mapped physical button when it is reported. A profile that exposes only the toggle makes one bounded step per tap.

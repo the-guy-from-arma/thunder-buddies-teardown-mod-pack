@@ -6,6 +6,7 @@ local page,slot,operator="Work log",1,""
 local selectedJob,selectedContact
 local fleetGroup,selectedMachine="Excavators",1
 local settingsPage,voxelGroup,clockInput="City conditions",1,""
+local toolPage=1
 local mode,entryText,confirm="choices","",false
 local editor,edited
 local pad,navOffset,sidebar=false,0,false
@@ -564,6 +565,49 @@ local function settings(view)
     else return conditions(view) end
 end
 
+local toolModes={{"default","Default"},{"on","On"},{"off","Off"}}
+
+local function toolsPage(view)
+    text(32,106,"Tools & weapons",37,c.light,true)
+    text(32,154,"Choose what you can carry and use on this worksite.",17,c.muted)
+    local tools=view.tools
+    if not tools then return end
+    if tools.updateRequired then
+        text(32,202,"Update the Ironridge map adapter to manage tools here.",18,c.gold,true)
+        return
+    end
+    local note=tools.sledgeOnly and "Ironridge defaults to the sledgehammer. Overrides last for this run."
+        or "Default follows the map's loadout. Overrides last for this run."
+    text(32,182,note,15,c.muted)
+    local rows=tools.rows
+    if #rows==0 then
+        text(32,219,"No tools are registered yet.",17,c.muted)
+        return
+    end
+    local perPage=7
+    local pages=math.ceil(#rows/perPage)
+    toolPage=math.min(toolPage,pages)
+    local first=(toolPage-1)*perPage+1
+    for index=first,math.min(first+perPage-1,#rows) do
+        local row=rows[index]
+        local y=209+(index-first)*54
+        card(32,y,918,48,c.panel,3)
+        card(32,y,3,48,row.enabled and c.green or c.line,1)
+        text(49,y+13,row.name,16,c.light,true,380)
+        text(454,y+15,row.enabled and "Enabled" or "Disabled",14,row.enabled and c.green or c.muted,true)
+        for option,mode in ipairs(toolModes) do
+            if button(586+(option-1)*120,y+6,110,36,mode[2],row.mode==mode[1] and "accent" or nil) then
+                dispatch("tool-mode",row.id,mode[1])
+            end
+        end
+    end
+    if pages>1 then
+        if button(586,598,110,34,"Previous") and toolPage>1 then toolPage=toolPage-1 end
+        if button(826,598,110,34,"Next") and toolPage<pages then toolPage=toolPage+1 end
+        text(735,607,toolPage.." / "..pages,14,c.muted,true)
+    end
+end
+
 function UI.panel(view)
     if editor then keyboard(); return end
     beginScreen("fieldbook")
@@ -580,8 +624,11 @@ function UI.panel(view)
     text(29,118,"THUNDER BUDDIES",13,c.gold,true)
     text(29,138,"STUDIOS",13,c.muted,true)
     card(26,161,147,1,c.line)
-    for i,name in ipairs({"Work log","People","Fleet","Careers","City settings"}) do
-        if nav(16,180+(i-1)*49,170,43,name,page==name) then page=name end
+    local pages={"Work log","People","Fleet","Careers","City settings"}
+    if view.localEdition and not view.entry then pages[#pages+1]="Tools & weapons"
+    elseif page=="Tools & weapons" then page="Work log" end
+    for i,name in ipairs(pages) do
+        if nav(16,180+(i-1)*42,170,38,name,page==name) then page=name end
     end
     text(29,444,"FIELD CONTROLS",12,c.muted,true)
     local survey=not view.entry and nav(16,465,170,41,"Survey camera",false)
@@ -608,6 +655,7 @@ function UI.panel(view)
     elseif page=="Fleet" then fleetPage(view)
     elseif page=="Careers" then saves(view)
     elseif page=="City settings" then action=settings(view)
+    elseif page=="Tools & weapons" then toolsPage(view)
     else workLog(view,LivingWorld.Site.rental) end
     card(32,653,918,1,c.line)
     if view.message and view.message~="" then text(32,668,view.message,14,c.muted,false,854) end

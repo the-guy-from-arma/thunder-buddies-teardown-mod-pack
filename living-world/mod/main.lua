@@ -10,6 +10,7 @@
 #include "npc/contacts.lua"
 #include "construction/site.lua"
 #include "construction/fleet.lua"
+#include "construction/tools.lua"
 #include "world/settings.lua"
 #include "world/winter.lua"
 #include "world/camera-input.lua"
@@ -19,7 +20,7 @@
 
 local Save,Regions,Property=LivingWorld.Save,LivingWorld.Regions,LivingWorld.Property
 local Foreman,Contacts,Equipment=LivingWorld.Foreman,LivingWorld.Contacts,LivingWorld.Site
-local Fleet,Winter=LivingWorld.Fleet,LivingWorld.Winter
+local Fleet,Winter,Tools=LivingWorld.Fleet,LivingWorld.Winter,LivingWorld.Tools
 local Buildings=LivingWorld.Buildings
 local VoxelControls=LivingWorld.VoxelControls
 local Settings,Survey,UI=LivingWorld.Settings,LivingWorld.Survey,LivingWorld.CareerUI
@@ -33,6 +34,7 @@ local sites,people,offers={},{},{}
 local fleet,installed={},{}
 local winter=Winter.new()
 local fieldbook,reportedMenu=false,false
+local toolPolicy,nextToolScan=nil,0
 local lots,buildingDesk,buildingEntry,buildingPrompt
 local districtOrigins,districtEntries={},{}
 local lotCount=0
@@ -128,6 +130,7 @@ local function sync(full)
     if environment then shared.settings={sky=environment.sky,fog=environment.fog,minute=environment.minute} end
     if voxelEdition then shared.voxelControls=VoxelControls.status() end
     if localEdition then
+        if fieldbook and toolPolicy then shared.tools=Tools.list(toolPolicy) end
         local vehicles={}
         for _,machine in ipairs(fleet) do
             vehicles[#vehicles+1]={id=machine.vehicle,model=machine.model}
@@ -242,12 +245,17 @@ function server.init()
     voxelEdition=localEdition and region.id=="voxelplaza"
     if not entry then environment=Settings.capture() end
     if localEdition then installed=Fleet.resolve() end
+    if localEdition and not entry then
+        toolPolicy=Tools.new(region.id=="ironridge")
+        if toolPolicy.sledgeOnly then SetBool(Tools.ironridgeManaged,true) end
+    end
     sync(true)
 end
 
 function server.fieldbook(open)
     if not localEdition then return end
     fieldbook=open==true
+    if fieldbook and toolPolicy then shared.tools=Tools.list(toolPolicy) end
     if voxelEdition then SetBool(VoxelControls.prefix.."block_keys",fieldbook or surveying) end
     for _,player in ipairs(GetAllPlayers()) do
         SetBool("level.oak.modal."..player,fieldbook)
@@ -374,6 +382,9 @@ function server.command(action,argument,extra)
     elseif action=="clear-snow" and localEdition then
         Winter.clear(winter)
         message="Accumulated snow cleared."
+    elseif action=="tool-mode" and toolPolicy and fieldbook then
+        if Tools.set(toolPolicy,argument,extra) then shared.tools=Tools.list(toolPolicy) end
+        return
     elseif action=="fleet-spawn" and localEdition then
         local machine,result=Fleet.spawn(argument,installed,fleet)
         if machine then fleet[#fleet+1]=machine end
@@ -490,6 +501,10 @@ function server.tick(dt)
     if not region or entry then return end
     if surveying then DisablePlayerInput(0) end
     elapsed=elapsed+dt
+    if toolPolicy and elapsed>=nextToolScan then
+        nextToolScan=elapsed+.2
+        Tools.apply(toolPolicy)
+    end
     if localEdition and region.properties and elapsed>=nextSurvey then
         nextSurvey=elapsed+5
         surveySites()
@@ -528,6 +543,10 @@ end
 function server.destroy()
     if world and world.changed then persist() end
     if fieldbook then server.fieldbook(false) end
+    if toolPolicy then
+        Tools.restore(toolPolicy)
+        if toolPolicy.sledgeOnly then ClearKey(Tools.ironridgeManaged) end
+    end
 end
 
 local function close()

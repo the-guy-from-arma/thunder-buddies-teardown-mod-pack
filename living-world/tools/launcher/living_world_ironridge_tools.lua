@@ -3,9 +3,14 @@
 local allowedTool="sledge"
 local priorTools={}
 local scanIn=0
+local scope="level.thunderbuddies.livingworld."
+
+function server.init()
+    SetBool(scope.."tools_adapter",true)
+end
 
 function server.tick(dt)
-    if GetMaxPlayers()~=1 then return end
+    if GetMaxPlayers()~=1 or GetBool(scope.."tools_managed") then return end
     scanIn=scanIn-dt
     if scanIn<=0 then
         scanIn=.2
