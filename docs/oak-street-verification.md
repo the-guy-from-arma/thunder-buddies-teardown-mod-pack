@@ -198,7 +198,24 @@ The checks above use simulated game inputs and players. A Teardown session with 
 
 ## Admin Tools 16 · Game Master descent
 
-The Lua regression test keeps the crouch action latched after B release while the stick keeps strafing. The camera holds its altitude for the next 20 frames and continues strafing. The local Admin Tools files matched the source after installation. Teardown confirmed the Unlisted uploads of Demolition Crew 31, Admin Tools 16, and the Living World 0.6.16-alpha runtime. Physical Xbox verification remains pending.
+The Lua regression test keeps the crouch action latched after B release while the stick keeps strafing. The camera holds its altitude for the next 20 frames and continues strafing. The local Admin Tools files matched the source after installation. In Teardown single-player, Ironridge loaded and F8 entered and exited Survey Camera. Physical Xbox verification remains pending.
+
+## Workshop release verification
+
+Teardown confirmed all eight uploads with Unlisted visibility. The revised Workshop descriptions cover each mod's features and setup. Required attribution is included in the distributed notices.
+
+| Workshop item | Update |
+| --- | --- |
+| [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) | Version 31 and revised description |
+| [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) | Version 16 and revised description |
+| [Living World](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) | First upload of the 0.6.16 Alpha runtime |
+| [Dynamic Weather](https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254) | Version 12 and revised description. The downloaded script and metadata matched the release. |
+| [Fire Overhaul](https://steamcommunity.com/sharedfiles/filedetails/?id=3847695083) | Revised description |
+| [Excavators MP](https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022) | Revised description and bundled notice |
+| [Bulldozers](https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166) | Revised description |
+| [Plows](https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477) | Revised description |
+
+The ten map installers and a combined ZIP are available in the [Living World GitHub release](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/tag/living-world-v0.6.16-alpha).
 
 ## Two-player retest
 
