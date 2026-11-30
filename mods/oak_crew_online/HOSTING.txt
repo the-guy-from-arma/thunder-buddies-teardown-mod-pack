@@ -79,6 +79,13 @@ The cab HUD displays the blade position. Komatsu D155A has a row under Fleet > B
 and requires Trainman's original prefab. Teardown lists that Workshop item under Maps.
 On sites where Teardown has not mounted it, Dispatch marks the D155A unavailable.
 
+EXCAVATOR ATTACHMENTS
+On bucket machines, Z opens and X closes. On Xbox, D-pad Left opens and D-pad Right closes.
+The same pair opens and closes the jaws on claw machines. On the PC-350-B, hold R3
+(click and hold the right stick) and use D-pad Left/Right to rotate the claw. C/V rotates on keyboard.
+Ctrl + LMB/RMB and B + RB/LB also open/close the bucket or tilt the PC-25-C mini claw.
+The cab HUD labels your attachment, and Fieldbook > Keybinds shows the full controls.
+
 Original vehicle models: Realistic Excavators (3332495015), TurtleBravo85.
 The original V1 item is excluded online; Machinery MP supplies the converted assets and the crew server supplies controls.
 Only the host must run the session. This does not provide an always-on cloud host.

@@ -134,6 +134,7 @@ assert(labels['Survey camera'] and GetBool(adminCameraRequest) and menu=='')
 function GetEntityType(handle) return handle==91 and 'vehicle' or 'joint' end
 function HasTag(handle,tag) return handle==92 and tag=='arm1' end
 function IsPlayerVehicleDriver() return true end
+function IsJointBroken() return false end
 local armMotor
 function SetJointMotor(joint,velocity) if joint==92 then armMotor=velocity end end
 SetString(adminPlacements..'.91','1 92')
@@ -149,3 +150,67 @@ refreshAdminEquipment()
 assert(not adminEquipment[91],'removed placements are unregistered')
 print('PASS: assignments, live ranking, occupied equipment, clearance credit, Crew tool policy, and Xbox menu focus')
 print('PASS: guest Dispatch offers both bundled dozers and reports D155A mount availability')
+
+local tags={[92]='arm5',[94]='arm3',[95]='bucket',[96]='arm7',[97]='bucket1',[98]='bucket2',
+    [99]='claw2',[100]='clawjoint',[101]='shovel2'}
+function HasTag(handle,tag) return tags[handle]==tag end
+local speeds,targets={},{}
+function SetJointMotor(joint,speed) speeds[joint]=speed end
+function GetJointMovement(joint) return joint-90 end
+function SetJointMotorTarget(joint,target) targets[joint]=target end
+local highReach={kind=3,vehicle=91,groups=machineGroups({92,94,95,96,101},machines[3])}
+vehicles[1],vehicles[2]=0,91
+function InputDown(key,player) return player==2 and held[key] or false end
+held={vehicleraise=true,extra4=true}
+driveMachine(highReach)
+assert(speeds[92]==-.2 and speeds[94]==-.4 and not speeds[96],'the PC-450 drives the boom and long stick only')
+assert(speeds[95]==-.8,'the D-pad opens the PC-450 bucket')
+held={x=true}
+driveMachine(highReach)
+assert(speeds[95]==.8 and targets[92]==2 and targets[94]==4,'close the bucket while holding the boom and stick angles')
+held={extra6=true,vehicleraise=true}
+driveMachine(highReach)
+assert(speeds[95]==-.8,'controller bucket chord remains available')
+SetBool('proxchat.typing.2',true)
+driveMachine(highReach)
+assert(targets[95]==5,'typing holds the bucket at its current angle')
+targets={}
+driveMachine(highReach)
+assert(not targets[95],'a held angle is captured only once')
+ClearKey('proxchat.typing.2')
+held={y=true}
+driveMachine(highReach)
+vehicles[2]=0
+driveMachine(highReach)
+assert(targets[95]==5,'leaving the seat stops motion and holds the bucket')
+
+vehicles[2]=91
+local splitBucket={kind=5,vehicle=91,groups=machineGroups({92,94,97,98},machines[5])}
+held={lmb=true,z=true}
+driveMachine(splitBucket)
+assert(speeds[94]==-.55 and speeds[97]==-.8 and speeds[98]==-.8,'both PC-375 hinges open under Guest input')
+held={extra5=true}
+driveMachine(splitBucket)
+assert(speeds[97]==.8 and speeds[98]==.8,'both PC-375 hinges close')
+
+local rotatingClaw={kind=1,vehicle=91,groups=machineGroups({99,100},machines[1])}
+held={extra4=true}
+driveMachine(rotatingClaw)
+assert(speeds[99]==-.75 and not speeds[100],'plain D-pad opens the claw')
+held={scoreboard=true,extra4=true}
+driveMachine(rotatingClaw)
+assert(speeds[100]==.9 and targets[99]==9,'R3 rotates and holds the jaws')
+held={gamepad_button_r3=true,extra5=true}
+driveMachine(rotatingClaw)
+assert(speeds[100]==-.9,'physical R3 reverses the rotation with D-pad Right')
+held={extra5=true}
+driveMachine(rotatingClaw)
+assert(speeds[99]==.75 and targets[100]==10,'releasing R3 restores the close command')
+
+worksiteHud(806,{kind=3,vehicle=91},91)
+assert(drawnText['Z / X  Open / close bucket'])
+device=2
+worksiteHud(806,{kind=1,vehicle=91},91)
+assert(drawnText['D-pad Left / Right  Open / close claw']
+    and drawnText['Hold R3 + D-pad Left / Right  Rotate claw'])
+print('PASS: PC-450 hydraulics, both PC-375 bucket hinges, held angles, and Xbox R3 claw rotation')

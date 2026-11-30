@@ -40,12 +40,12 @@ local CrewCareer=LivingWorld.CrewCareer
 local Navigation=LivingWorld.FieldbookNavigation
 -- Thunder Buddies Demolition Crew global game mode.
 local machines={
- {name='PC-350-B',role='ROTATING CLAW',file='rotateclaw.xml',desc='Grip and pull apart walls and framing.',radius=5},
+ {name='PC-350-B',role='ROTATING CLAW',file='rotateclaw.xml',desc='Grip and pull apart walls and framing.',radius=5,rotates=true},
  {name='PC-350-C',role='LOGGING CLAW',file='loggingclaw.xml',desc='Handle timber and loose demolition material.',radius=5},
- {name='PC-450',role='HIGH REACH',file='excavatorbig.xml',desc='Reach upper floors and roof structures.',radius=6},
- {name='PC-350',role='STANDARD EXCAVATOR',file='excavator.xml',desc='General demolition with a bucket.',radius=5},
- {name='PC-375',role='DEMOLITION BUCKET',file='excavatorbucket.xml',desc='Break down structures and shift rubble.',radius=5},
- {name='PC-25-C',role='MINI CLAW',file='excavatorsmallclaw.xml',desc='Compact machine for tight work areas.',radius=3},
+ {name='PC-450',role='HIGH REACH',file='excavatorbig.xml',desc='Reach upper floors and roof structures.',radius=6,bucket=true,stickSpeed=.4},
+ {name='PC-350',role='STANDARD EXCAVATOR',file='excavator.xml',desc='General demolition with a bucket.',radius=5,bucket=true},
+ {name='PC-375',role='DEMOLITION BUCKET',file='excavatorbucket.xml',desc='Break down structures and shift rubble.',radius=5,bucket=true,stickSpeed=.55},
+ {name='PC-25-C',role='MINI CLAW',file='excavatorsmallclaw.xml',desc='Compact machine for tight work areas.',radius=3,tilts=true},
  {name='Compact Dozer',role='COMPACT CRAWLER',pack='dozers',file='vehicles/compact-dozer.xml',desc='A compact crawler for tight sites and cleanup.',radius=4,blade=true,photo='MOD/gfx/compact-dozer-photo.jpg',credit='Spielvogel / CC BY-SA 3.0',photoFocus=.65},
  {name='Armored Dozer',role='HEAVY CRAWLER',pack='dozers',file='vehicles/armored-dozer.xml',desc='A heavy crawler with an enclosed cab and wide blade.',radius=6,blade=true,photo='MOD/gfx/armored-dozer-photo.jpg',credit='Jose Ferrufino / U.S. Army',photoFocus=.44},
  {name='Municipal Plow',role='HEAVY SNOWPLOW',pack='plows',file='vehicles/municipal-plow.xml',desc='Full-width blade for wide roads and winter work.',radius=5,blade=true,angle=true,photo='MOD/gfx/municipal-plow-photo.jpg',credit='Madelyn S. Yepez / U.S. Space Force',photoFocus=.73},
@@ -156,20 +156,26 @@ end
 local function publishCrew(players)
     local byVehicle={}
     for _,machine in pairs(fleet) do
-        if valid(machine.vehicle) then byVehicle[machine.vehicle]=machines[machine.kind].name end
+        if valid(machine.vehicle) then byVehicle[machine.vehicle]=machine.kind end
     end
     for vehicle,machine in pairs(unassigned) do
-        if valid(vehicle) then byVehicle[vehicle]=machines[machine.kind].name end
+        if valid(vehicle) then byVehicle[vehicle]=machine.kind end
     end
     for vehicle,machine in pairs(adminEquipment) do
-        if valid(vehicle) then byVehicle[vehicle]=machines[machine.kind].name end
+        if valid(vehicle) then byVehicle[vehicle]=machine.kind end
     end
+    local excavators={}
+    for vehicle,kind in pairs(byVehicle) do
+        if machinePack(machines[kind])=='excavators' then excavators[tostring(vehicle)]=kind end
+    end
+    shared.excavators=excavators
     local rows={}
     for _,player in ipairs(players) do
         local vehicle=GetPlayerVehicle(player)
+        local machine=machines[byVehicle[vehicle]]
         local assignment,voxels=CrewCareer.worker(player)
         rows[#rows+1]={id=player,name=GetPlayerName(player),assignment=assignment,voxels=voxels,
-            equipment=byVehicle[vehicle] or (vehicle~=0 and 'Map vehicle' or 'On foot')}
+            equipment=machine and machine.name or (vehicle~=0 and 'Map vehicle' or 'On foot')}
     end
     table.sort(rows,function(a,b)
         if a.voxels~=b.voxels then return a.voxels>b.voxels end
@@ -178,14 +184,19 @@ local function publishCrew(players)
     shared.crewBoard=rows
 end
 local function machineGroups(entities,machine)
-    local groups={arm={},cab={},bucket={},claw={},rotate={},angle={},lift={}}
+    local groups={arm={},stick={},cab={},bucket={},claw={},rotate={},lift={}}
     for _,j in ipairs(entities) do if IsHandleValid(j) and GetEntityType(j)=='joint' then
-        for i=1,6 do if HasTag(j,'arm'..i) then groups.arm[#groups.arm+1]=j end end
+        if HasTag(j,'arm3') or HasTag(j,'arm4') then
+            groups.stick[#groups.stick+1]=j
+        elseif HasTag(j,'arm1') or HasTag(j,'arm2') or HasTag(j,'arm5') or HasTag(j,'arm6') then
+            groups.arm[#groups.arm+1]=j
+        end
         if HasTag(j,'shovel1') or HasTag(j,'shovel2') then groups.cab[#groups.cab+1]=j end
-        if HasTag(j,'bucket') then groups.bucket[#groups.bucket+1]=j end
+        if HasTag(j,'bucket') or HasTag(j,'bucket1') or HasTag(j,'bucket2') or HasTag(j,'clawangle') then
+            groups.bucket[#groups.bucket+1]=j
+        end
         if HasTag(j,'claw1') or HasTag(j,'claw2') then groups.claw[#groups.claw+1]=j end
         if HasTag(j,'clawjoint') then groups.rotate[#groups.rotate+1]=j end
-        if HasTag(j,'clawangle') then groups.angle[#groups.angle+1]=j end
         if machine and machine.dependency and GetJointType(j)=='prismatic' then
             local lo,hi=GetJointLimits(j)
             -- The D155A has guidance joints as well as one 1.5 m hydraulic joint per cylinder.
@@ -221,8 +232,14 @@ local function deleteMachine(f)
     for _,e in ipairs(f.entities) do if valid(e) then Delete(e) end end
     if machines[f.kind].pack then ClearKey('level.tb.blade.'..f.vehicle) end
 end
-local function motor(list,v)
-    for _,j in ipairs(list) do if valid(j) then SetJointMotor(j,v) end end
+local function motor(list,speed,speeds)
+    for _,j in ipairs(list) do
+        if valid(j) and not IsJointBroken(j) and speeds[j]~=speed then
+            if speed==0 then SetJointMotorTarget(j,GetJointMovement(j),.5)
+            else SetJointMotor(j,speed) end
+            speeds[j]=speed
+        end
+    end
 end
 local function positionTrainmanBlade(f,driver)
     if f.bladeDriving and not driver and valid(f.groups.lift[1]) then
@@ -255,29 +272,44 @@ local function driveMachine(f)
         positionTrainmanBlade(f,active and driver)
         return
     end
-    local a,c,b,z,r=0,0,0,0,0
+    if not active and not f.motorSpeeds then return end
+    local arm,cab,bucket,claw,rotation=0,0,0,0,0
     if active then
         local function down(k) return InputDown(k,driver) end
-        local lmb,rmb=down('lmb'),down('rmb')
-        local up=down('vehicleraise') and not lmb
-        local dn=down('vehiclelower') and not rmb
+        local function direction(left,right) return (left and -1 or 0)+(right and 1 or 0) end
+        local mouse=direction(down('lmb'),down('rmb'))
+        local pad=direction(down('vehicleraise') and not down('lmb'),down('vehiclelower') and not down('rmb'))
         -- T can reach the server before the client's chat pause does.
-        local raiseKey=down('t') and not GetBool(chatModActive)
-        if raiseKey or (up and not down('handbrake') and not down('extra6')) or (lmb and not down('shift') and not down('ctrl')) then a=-.2 end
-        if down('g') or (dn and not down('handbrake') and not down('extra6')) or (rmb and not down('shift') and not down('ctrl')) then a=.2 end
-        if down('f') or (up and down('handbrake')) or (lmb and down('shift') and not down('ctrl')) then c=-.25 end
-        if down('h') or (dn and down('handbrake')) or (rmb and down('shift') and not down('ctrl')) then c=.25 end
-        if down('r') or (up and down('extra6') and not down('handbrake')) or (lmb and down('ctrl')) then b=-.8 end
-        if down('y') or (dn and down('extra6') and not down('handbrake')) or (rmb and down('ctrl')) then b=.8 end
-        if down('z') or down('extra4') then z=-.75 end
-        if down('x') or down('extra5') then z=.75 end
-        if down('c') then r=.9 end
-        if down('v') then r=-.9 end
+        arm=direction(down('t') and not GetBool(chatModActive),down('g'))
+        cab=direction(down('f'),down('h'))
+        bucket=direction(down('r'),down('y'))
+        if mouse~=0 then
+            if down('ctrl') then bucket=mouse
+            elseif down('shift') then cab=mouse
+            else arm=mouse end
+        end
+        if pad~=0 then
+            if down('handbrake') then cab=pad
+            elseif down('extra6') then bucket=pad
+            else arm=pad end
+        end
+        rotation=direction(down('v'),down('c'))
+        local rotatePad=#groups.rotate>0 and (down('scoreboard') or down('gamepad_button_r3'))
+        local left,right=down('extra4'),down('extra5')
+        local attachment=direction(down('z') or (left and not rotatePad),down('x') or (right and not rotatePad))
+        if rotatePad and left~=right then rotation=-direction(left,right) end
+        if machine.bucket then
+            if attachment~=0 then bucket=attachment end
+        elseif attachment~=0 then claw=attachment
+        elseif #groups.bucket==0 then claw=bucket end
     end
-    motor(groups.arm,a); motor(groups.cab,c); motor(groups.bucket,b)
-    -- Claw-only variants use R/Y as an accessible alternative to Z/X.
-    motor(groups.claw,z~=0 and z or (#groups.bucket==0 and b or 0))
-    motor(groups.rotate,r); motor(groups.angle,b)
+    f.motorSpeeds=f.motorSpeeds or {}
+    motor(groups.arm,arm*.2,f.motorSpeeds)
+    motor(groups.stick,arm*(machine.stickSpeed or .2),f.motorSpeeds)
+    motor(groups.cab,cab*.25,f.motorSpeeds)
+    motor(groups.bucket,bucket*.8,f.motorSpeeds)
+    motor(groups.claw,claw*.75,f.motorSpeeds)
+    motor(groups.rotate,rotation*.9,f.motorSpeeds)
 end
 
 function server.init()
@@ -770,7 +802,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 35',16,warning,true)
+    text(left,y+32,'EARLY BETA',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)
@@ -931,7 +963,9 @@ end
 
 local function worksiteHud(h,own,vehicle)
     if vehicle~=0 then
-        local machine=own and own.vehicle==vehicle and machines[own.kind]
+        if not IsPlayerVehicleDriver(vehicle,GetLocalPlayer()) then return end
+        local kind=own and own.vehicle==vehicle and own.kind or (shared.excavators or {})[tostring(vehicle)]
+        local machine=machines[kind]
         if machine and machine.blade then
             rounded(22,h-126,441,104,6,charcoal,.94)
             rect(22,h-126,441,2,safety)
@@ -958,12 +992,25 @@ local function worksiteHud(h,own,vehicle)
             return
         end
         if not machine then return end
-        rounded(22,h-126,441,104,6,charcoal,.94)
-        rect(22,h-126,441,2,safety)
-        text(38,h-114,'Excavator controls',18,white,true)
-        text(38,h-89,'LMB / RMB  Arm    Shift + LMB / RMB  Cab',16,white)
-        text(38,h-68,'Z / X  Claw    C / V  Rotate claw',16,white)
-        text(38,h-47,'Ctrl + LMB / RMB  Bucket    K  Dispatch',16,muted)
+        local pad=LivingWorld.Survey.usingPad()
+        local attachment=machine.bucket and 'bucket' or 'claw'
+        local extra=machine.rotates or machine.tilts
+        local top=h-(extra and 148 or 126)
+        rounded(22,top,441,h-top-22,6,charcoal,.94)
+        rect(22,top,441,2,safety)
+        text(38,top+11,machine.name..'  /  Excavator controls',18,white,true)
+        text(38,top+37,pad and 'RB / LB  Arm    Hold A + RB / LB  Cab'
+            or 'LMB / RMB  Arm    Shift + LMB / RMB  Cab',16,white)
+        text(38,top+58,pad and ('D-pad Left / Right  Open / close '..attachment)
+            or ('Z / X  Open / close '..attachment),16,white)
+        if machine.rotates then
+            text(38,top+79,pad and 'Hold R3 + D-pad Left / Right  Rotate claw'
+                or 'C / V  Rotate claw left / right',16,white)
+        elseif machine.tilts then
+            text(38,top+79,pad and 'Hold B + RB / LB  Tilt claw'
+                or 'Ctrl + LMB / RMB  Tilt claw',16,white)
+        end
+        text(38,h-47,pad and 'Fieldbook → Keybinds for all controls' or 'K → Keybinds for all controls',15,muted)
         return
     end
     rounded(22,h-108,336,86,6,charcoal,.94)
@@ -995,9 +1042,9 @@ local guideRows={
     {
         {'Raise / lower arm','LMB / RMB','RB / LB'},
         {'Swing cab left / right','Shift + LMB / RMB','Hold A + RB / LB'},
-        {'Curl / uncurl bucket or tilt claw','Ctrl + LMB / RMB','Hold B + RB / LB'},
-        {'Open / close claw','Z / X','D-pad Left / Right'},
-        {'Rotate claw (rotating models)','C / V','Keyboard only'},
+        {'Open / close bucket or claw','Z / X','D-pad Left / Right'},
+        {'Open / close bucket or tilt mini claw','Ctrl + LMB / RMB','Hold B + RB / LB'},
+        {'Rotate claw left / right (PC-350-B)','C / V','Hold R3 + D-pad Left / Right'},
     },
     {liftRow},
     {liftRow,{'Angle blade left / right','Z / X','D-pad Left / Right'}},
@@ -1047,7 +1094,7 @@ local function keybindPanel(w,h)
     if keybindPage==1 and proximity then
         text(x+36,y+577,'Open mic is hands-free. Change the talk key under Enter → Voice.',15,muted)
     elseif keybindPage==2 then
-        text(x+36,y+566,'Claw rotation and tilt depend on the attachment. Hold A or B before pressing a bumper.',15,muted)
+        text(x+36,y+566,'R3 is the right-stick click. Hold it while pressing the D-pad to rotate the PC-350-B claw.',15,muted)
         text(x+36,y+586,'Alternate keys  '..(oldChat and 'G lowers the arm' or 'T / G arm')..'  ·  F / H cab  ·  R / Y bucket or claw tilt',15,muted)
     end
     text(x+36,y+618,'Controller labels use Xbox defaults. Remapped Teardown controls follow your profile.',14,muted)

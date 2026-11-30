@@ -1,5 +1,12 @@
 # Multiplayer verification
 
+## Demolition Crew 37 · Excavator hydraulics and controls
+
+- The multiplayer Lua checks exercise PC-450 boom and stick speed independently, neutral position hold at the current angle, PC-375's two bucket hinges, and the PC-350-B rotation chord. They also cover driver changes, joining as a guest in the script harness, and pausing hydraulic inputs while chat or the Fieldbook is open.
+- Steam confirmed the Unlisted upload. All 109 files in the subscribed Workshop copy matched the publishing source.
+- The public Oak Street [MP] host opened the Fieldbook with 12 fleet slots and verified the Excavators keybinds for bucket and claw open and close and PC-350-B rotation.
+- In the furnished round, Dispatch delivered the PC-450. Enter assigned cab worked and the in-cab HUD showed **Z / X** for bucket open and close. A full bucket cycle, load-holding test, and Xbox rotation check with a remote player still need a live pass.
+
 ## Demolition Crew 36 and Admin Tools 23 · Bundled bulldozers
 
 - The existing Host preset included Thunder Buddies Bulldozers. Teardown 2.2.0 listed Trainman's **Bulldozer Pack** in the subscribed map picker, so a host could not select it as a global mod on Oak Street.

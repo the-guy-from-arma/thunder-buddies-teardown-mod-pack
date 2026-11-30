@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v62
+
+- Demolition Crew 37 uses separate boom and stick speeds on the PC-450 and PC-375. Released controls hold joint position, and the PC-375 drives both bucket hinges.
+- **Z / X** and **D-pad Left / Right** open and close buckets and claws. Hold **R3** with **D-pad Left / Right** to rotate the PC-350-B claw. The cab HUD and Fieldbook show the controls.
+
 ## v61
 
 - Demolition Crew 36 includes the Compact and Armored Dozers in Dispatch. The Komatsu D155A keeps its own listing and shows when the site cannot load its original Workshop prefab.
