@@ -532,6 +532,7 @@ local function close()
     if type(menu)=="number" then ServerCall("server.closeConversation",menu)
     elseif menu=="building" then ServerCall("server.closeBuilding") end
     menu=false
+    UI.close()
 end
 
 function client.openContact(id)
@@ -565,9 +566,10 @@ function client.tick(dt)
         close()
         menu=true
         SetPaused(false)
-    elseif InputPressed("f6") then
+    elseif UI.togglePressed(shared) then
         if menu==true then close() else close(); menu=true end
-    elseif menu and (InputPressed("esc") or InputPressed("menu_cancel")) then close()
+    elseif menu and (InputPressed("esc") or InputPressed("menu_cancel")) then
+        if not UI.cancel(type(menu)=="number") then close() end
     elseif not menu and InputPressed("interact") then
         local body=GetPlayerInteractBody()
         local contactId

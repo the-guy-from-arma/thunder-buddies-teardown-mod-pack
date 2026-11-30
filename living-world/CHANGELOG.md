@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.13-alpha
+
+- Press **View** on an Xbox controller to open or close the Contractor Fieldbook on Living World maps. Navigate with the **D-pad**, choose with **A**, and go back with **B**.
+- Added an on-screen keyboard for operator names, custom time, counteroffers, and custom dialogue. **Done** applies the edit to the field. **B** cancels the edit.
+- Added paging to the job and contact lists, visible controller focus, and controller access to conversation confirmations.
+
 ## 0.6.12-alpha
 
 - Added Trainman’s Komatsu D155A to the Bulldozers tab with a real reference photo and keyboard and controller blade controls.

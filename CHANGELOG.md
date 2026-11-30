@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v49
+
+- Living World 0.6.13-alpha adds the Xbox View shortcut, D-pad navigation, and controller text entry to the single-player Fieldbook. Jobs and contacts now support paging.
+
 ## v48
 
 - Living World 0.6.12-alpha adds the Komatsu D155A to Equipment dispatch. The PC-450, PC-375, and PC-350-B passed an eight-second hold under load and full attachment cycles on Ironridge. [Test record](living-world/DEVELOPMENT_STATUS.md#0612-alpha--ironridge-fleet).

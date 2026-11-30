@@ -1,3 +1,9 @@
+## 0.6.13-alpha · Fieldbook controller
+
+- Reloaded Ironridge in Teardown 2.2.0. F6 opened and closed the Fieldbook, and mouse selection reached Fleet and City settings.
+- Checked the installed Xbox profile for the View button’s Map binding and the D-pad and A/B menu bindings. Simulated controller checks exercised opening, page selection, starting a career, dispatch and return, custom time, editor cancellation, contacts and jobs beyond the first page, counteroffers, dialogue, confirmation, and property orders.
+- The launcher matrix passed for all ten maps. A physical Xbox controller check is pending.
+
 ## 0.6.12-alpha · Ironridge fleet
 
 The three excavators were dispatched on Ironridge in Teardown 2.2.0, using the production fleet controller and scripted key states. The test applied a continuous downward load equal to half the measured weight of each moving attachment throughout lifting, holding, cycling the tool, and lowering. The player was seated in the driver's position for each cycle.
