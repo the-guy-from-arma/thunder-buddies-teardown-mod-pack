@@ -63,3 +63,47 @@ for _=1,20 do
 end
 assert(camera.pos[1]>oldX,'release leaves stick movement enabled')
 print('PASS: Game Master B release during stick movement with latched crouch')
+
+-- Start a fresh session and use the same host handshake as the game.
+client.overview(false)
+sessions,originals={},{}
+held,pressed={},{}
+localPlayer,device=1,1
+local playerParams={}
+function GetPlayerParam(name,player) return (playerParams[player] or {})[name] end
+function SetPlayerParam(name,value,player)
+    playerParams[player]=playerParams[player] or {}
+    playerParams[player][name]=value
+end
+function GetRemovedPlayers() return {} end
+GetPlayerTransform=GetPlayerEyeTransform
+function ClientCall(player,method,...)
+    if player==localPlayer then client[method:sub(8)](...) end
+end
+function ServerCall(method,...)
+    server[method:sub(8)](...)
+end
+
+server.init()
+server.tick(.016)
+assert(sessions[1] and not sessions[2],'the server grants access only to the host')
+assert(GetBool(cameraReady) and token==sessions[1].token)
+
+pressed.f8=true
+client.tick(.016)
+assert(overview and sessions[1].overview,'F8 enters Game Master after startup')
+clock=clock+1
+client.tick(.016)
+assert(not overview and not sessions[1].overview,'F8 exits Game Master')
+
+clock=clock+1
+pressed={f9=true}
+client.tick(.016)
+assert(uiOpen and sessions[1].modal,'F9 opens the admin panel')
+
+dragged[1]={target=2}
+escortActive=true
+pressed={f7=true}
+client.tick(.016)
+assert(not escortActive and not dragged[1],'F7 releases an active escort')
+print('PASS: host startup restores F8 camera, F9 panel, and F7 escort release')

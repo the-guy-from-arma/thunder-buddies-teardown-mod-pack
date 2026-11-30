@@ -1,5 +1,11 @@
 # Multiplayer verification
 
+## Admin Tools 17 · Host shortcuts
+
+Admin Tools 16 stopped its server startup and update callbacks when Teardown could not see the included tool policy table. The host never received admin access, so the Site Supervisor shortcuts stopped responding even in gameplay.
+
+The Lua tests start a fresh server, deliver the host access message, and exercise F8 entering and exiting the camera, F9 opening the panel, and F7 clearing an active escort. They also verify that guests cannot obtain host controls and that tool policy and controller descent still pass. Workshop deployment and a live multiplayer check are pending.
+
 ## Demolition Crew 33 · Proximity chat
 
 - A private Frustrum run exposed a Lua include scope error in build 32. Build 33 exports the chat module across the include boundary. The corrected build was published as Unlisted. All 106 distributed files matched the subscribed Steam download.

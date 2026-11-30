@@ -1,7 +1,7 @@
 name = Thunder Buddies - Admin Tools
 author = Thunder Buddies Studios
 description = Host controls for a demolition session. F8 opens the Game Master camera, F9 opens the Site Supervisor panel, and F7 releases an escort. Issue work orders, review players, survey damaged properties, and use Tools & weapons to allow or block each item during play. On Xbox, hold LT and click the right stick for the camera or press Y for the panel. B descends.
-version = 16
+version = 17
 tags = Gameplay
 preview = admin-preview.png
 

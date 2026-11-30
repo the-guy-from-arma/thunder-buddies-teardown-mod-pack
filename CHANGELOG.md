@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v56
+
+- Admin Tools 17 restores host access on multiplayer startup. F8 toggles Game Master, F9 opens the Site Supervisor panel, and F7 releases an active escort.
+
 ## v55
 
 - Demolition Crew 33 includes proximity chat. Enter opens the composer in the upper left. New messages show the sender's name and fade after nine seconds. This build corrects the Lua module scope error found in the first Workshop upload.

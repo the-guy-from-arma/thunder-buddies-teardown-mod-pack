@@ -1,7 +1,10 @@
 #version 2
+do
 #include "tool-policy.lua"
+end
 #include "camera-input.lua"
 -- Global overlay for the Thunder Buddies Demolition Crew game mode.
+local ToolPolicy=AdminToolPolicy
 local admins, sessions, frozen, dragged, originals = {}, {}, {}, {}, {}
 local surveys, clock, refreshAt, surveyAt = {}, 0, 0, 0
 local uiOpen, token, selected, message, messageUntil = false, nil, nil, '', 0

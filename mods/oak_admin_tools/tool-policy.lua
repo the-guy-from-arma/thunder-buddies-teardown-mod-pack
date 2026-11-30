@@ -1,4 +1,5 @@
-local ToolPolicy={}
+AdminToolPolicy={}
+local ToolPolicy=AdminToolPolicy
 local prefix='level.thunderbuddies.admin.tools.'
 local crewReady='level.thunderbuddies.crew.tool_policy'
 local originals={}
