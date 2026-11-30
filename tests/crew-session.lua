@@ -108,4 +108,21 @@ client.draw()
 localPlayer,activate=1,'Survey camera'
 client.draw()
 assert(labels['Survey camera'] and GetBool(adminCameraRequest) and menu=='')
+
+function GetEntityType(handle) return handle==91 and 'vehicle' or 'joint' end
+function HasTag(handle,tag) return handle==92 and tag=='arm1' end
+function IsPlayerVehicleDriver() return true end
+local armMotor
+function SetJointMotor(joint,velocity) if joint==92 then armMotor=velocity end end
+SetString(adminPlacements..'.91','1 92')
+refreshAdminEquipment()
+vehicles[1]=91
+held={lmb=true}
+driveMachine(adminEquipment[91])
+assert(armMotor==-.2,'admin-spawned excavators use Crew arm input')
+publishCrew(players)
+assert(shared.crewBoard[1].equipment=='PC-350-B' or shared.crewBoard[2].equipment=='PC-350-B')
+ClearKey(adminPlacements..'.91')
+refreshAdminEquipment()
+assert(not adminEquipment[91],'removed placements are unregistered')
 print('PASS: assignments, live ranking, occupied equipment, clearance credit, Crew tool policy, and Xbox menu focus')

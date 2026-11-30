@@ -107,3 +107,69 @@ pressed={f7=true}
 client.tick(.016)
 assert(not escortActive and not dragged[1],'F7 releases an active escort')
 print('PASS: host startup restores F8 camera, F9 panel, and F7 escort release')
+
+function VecSub(a,b) return Vec(a[1]-b[1],a[2]-b[2],a[3]-b[3]) end
+function GetPlayerTransform() return Transform(Vec(100,0,100),QuatEuler()) end
+local ground,obstacles,solidObstruction=true,{},false
+function QueryRequire() end
+function QueryRaycast(_,_,_,radius)
+    if radius then return solidObstruction end
+    return ground,1.2,Vec(0,1,0)
+end
+function QueryAabbShapes() return obstacles end
+local spawned,removed,position=0,{},nil
+function Spawn(path)
+    spawned=spawned+1
+    assert(path=='BUILT-IN/prefab/vehicle/land/pickup_red.xml'
+        or path=='steam-3847424022:realistic/Spawnable/rotateclaw.xml')
+    return {99,100,101}
+end
+function IsHandleValid(handle) return handle>0 and not removed[handle] end
+function GetEntityType(handle) return ({[99]='vehicle',[100]='body',[101]='joint'})[handle] end
+function GetBodyBounds() return Vec(24,48,-10),Vec(27,51,-4) end
+function GetBodyTransform() return Transform(Vec(25.5,48,-7),QuatEuler()) end
+function SetBodyTransform(_,transform) position=transform.pos end
+function SetBodyVelocity() end
+function SetBodyAngularVelocity() end
+function Delete(handle) removed[handle]=true end
+
+local credential=sessions[1].token
+function tryPlace(player,token,id)
+    clock=clock+1
+    server.vehiclePlacement(player,token,'place',id,0,0,0,0)
+end
+tryPlace(1,credential,'pickup')
+assert(spawned==0,'placement requires active Game Master')
+sessions[1].overview=true
+tryPlace(2,credential,'pickup')
+tryPlace(1,'bad-token','pickup')
+tryPlace(1,credential,'MOD/uncatalogued.xml')
+tryPlace(1,credential,'claw')
+assert(spawned==0,'guest, invalid token, invalid prefab, and unavailable pack cannot spawn')
+ground=false
+tryPlace(1,credential,'pickup')
+ground=true
+obstacles={400}
+solidObstruction=true
+tryPlace(1,credential,'pickup')
+assert(spawned==0,'invalid or occupied ground must be rejected')
+solidObstruction=false
+tryPlace(1,credential,'pickup')
+assert(spawned==1 and shared.vehicleCount==1 and position[1]==0 and position[3]==0,
+    'bounds of a terrain shape alone must not block clear ground')
+assert(math.abs(position[2]-.16)<.001,'all bodies must be moved out of the spawn staging position')
+vehicles[2]=99
+clock=clock+1
+server.vehiclePlacement(1,credential,'undo')
+assert(shared.vehicleCount==1 and not removed[99],'undo cannot remove an occupied vehicle')
+vehicles[2]=0
+clock=clock+1
+server.vehiclePlacement(1,credential,'undo')
+assert(shared.vehicleCount==0 and removed[99] and removed[100] and removed[101])
+
+removed={}
+SetBool('mods.available.steam-3847424022.present',true)
+SetBool('level.thunderbuddies.crew.vehicle_controls',true)
+tryPlace(1,credential,'claw')
+assert(spawned==2 and GetString('level.thunderbuddies.admin.vehicles.99')=='1 101')
+print('PASS: host vehicle authority, ground checks, prefab alignment, safe undo and Crew controls handoff')

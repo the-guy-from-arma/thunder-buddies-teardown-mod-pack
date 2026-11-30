@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v58
+
+- Admin Tools 20 adds a host-only vehicle browser to F8 Game Master with stock cars, trucks, heavy equipment, and enabled fleet packs. The host can click the placement location from the free camera, rotate a vehicle, or remove the latest unoccupied placement. The footprint changes color on obstructed ground and checks the actual geometry above the road.
+- Demolition Crew 35 runs the usual excavator controls on eligible machinery placed by Game Master. Crew assignments and fleet reservations use the existing Fieldbook.
+
 ## v57
 
 - Demolition Crew 34 starts the multiplayer clock at Day 1, 07:00 in every new lobby. The host's career save continues tracking the crew wallet and work orders.

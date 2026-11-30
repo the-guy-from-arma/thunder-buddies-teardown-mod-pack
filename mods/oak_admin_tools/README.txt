@@ -14,6 +14,20 @@ Mouse wheel adjusts speed (2-120 m/s); Shift triples speed, Ctrl uses precise sp
 R resets the camera above the character. F8 exits back to the character.
 The character stays at the entry position while the camera travels independently.
 Camera movement pauses during admin UI, supported chat, and the native pause menu.
+
+GAME MASTER VEHICLES
+Enter F8 Game Master, then press P to browse. Select a category or search by name.
+Choose a vehicle and press Aim placement. Hover over clear, level ground.
+The footprint turns green when there is room. Rotate with the wheel and click
+the spot to place the vehicle. Hold RMB to look around. P reopens the
+browser. Remove last removes the latest placement after everyone exits it.
+On Xbox, hold LT and press X to browse. LB/RB change category, the D-pad moves
+selection, A starts placement, and B closes. In placement, D-pad Left/Right
+rotates and X places. Other camera controls remain available while aiming.
+Only the host can browse or place. Up to 12 placed vehicles per map. Stock road
+vehicles work with Admin Tools alone. Crew fleet entries need their Workshop
+packs. Excavators and the D155A use the controls from Demolition Crew 35.
+Stock photos are generated category references. See vehicles/PHOTO-CREDITS.txt.
 Host is admin automatically and god mode starts enabled. Camera temporarily
 overrides flight, god mode, movement, and interaction. F8 restores the values
 that were active when you entered the camera and re-equips your previous tool

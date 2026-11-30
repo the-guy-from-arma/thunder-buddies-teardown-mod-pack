@@ -63,6 +63,9 @@ local pages={
     {name='Plows', items={9,10}},
 }
 local fleet={}; local unassigned={}; local cooldown={}; local tickTime=0; local publishTimer=0
+local adminEquipment={}
+local adminPlacements='level.thunderbuddies.admin.vehicles'
+local crewVehicleControls='level.thunderbuddies.crew.vehicle_controls'
 local menu='beta'; local selected=1; local fleetPage=1; local keybindPage=1; local notice=''; local noticeTime=0
 local controllerNav,navRail=false,false
 local property,careerPage,boardPage=nil,1,1
@@ -149,6 +152,9 @@ local function publishCrew(players)
     for vehicle,machine in pairs(unassigned) do
         if valid(vehicle) then byVehicle[vehicle]=machines[machine.kind].name end
     end
+    for vehicle,machine in pairs(adminEquipment) do
+        if valid(vehicle) then byVehicle[vehicle]=machines[machine.kind].name end
+    end
     local rows={}
     for _,player in ipairs(players) do
         local vehicle=GetPlayerVehicle(player)
@@ -178,6 +184,29 @@ local function machineGroups(entities,machine)
         end
     end end
     return groups
+end
+local function refreshAdminEquipment()
+    local mounted={}
+    for _,key in ipairs(ListKeys(adminPlacements)) do
+        local vehicle=tonumber(key)
+        if vehicle and valid(vehicle) and GetEntityType(vehicle)=='vehicle' then
+            local entry=adminEquipment[vehicle]
+            if not entry then
+                local descriptor=GetString(adminPlacements..'.'..key)
+                local kind=tonumber(descriptor:match('^%d+'))
+                local machine=machines[kind]
+                if machine and not machine.pack then
+                    local joints={}
+                    for joint in descriptor:match('^%d+%s*(.*)$'):gmatch('%d+') do
+                        joints[#joints+1]=tonumber(joint)
+                    end
+                    entry={vehicle=vehicle,kind=kind,groups=machineGroups(joints,machine)}
+                end
+            end
+            mounted[vehicle]=entry
+        end
+    end
+    adminEquipment=mounted
 end
 local function deleteMachine(f)
     for _,e in ipairs(f.entities) do if valid(e) then Delete(e) end end
@@ -245,6 +274,7 @@ end
 function server.init()
     CrewComms.initServer()
     SetBool(crewToolReady,true)
+    SetBool(crewVehicleControls,true)
     shared.crewBoard={}
     local level=string.lower(GetString('game.levelid'))
     shared.title=string.find(level,'frustrum',1,true) and 'FRUSTRUM' or 'DEMOLITION DISTRICT'
@@ -383,6 +413,7 @@ function server.tick(dt)
         end
     end
     for _,f in pairs(fleet) do driveMachine(f) end
+    for _,f in pairs(adminEquipment) do driveMachine(f) end
     for vehicle,f in pairs(unassigned) do
         local occupied=false
         for _,id in ipairs(players) do if GetPlayerVehicle(id)==vehicle then occupied=true; break end end
@@ -394,11 +425,13 @@ function server.tick(dt)
     end
     CrewCareer.tick(dt,players,accepted)
     if shared.limit~=GetMaxPlayers() or #departed>0 or publishTimer>1 then
+        refreshAdminEquipment()
         refresh(); publishCrew(players); publishTimer=0
     end
 end
 function server.destroy()
     ClearKey(crewToolReady)
+    ClearKey(crewVehicleControls)
     CrewCareer.finish()
     for _,f in pairs(fleet) do deleteMachine(f) end
     for _,f in pairs(unassigned) do deleteMachine(f) end
@@ -725,7 +758,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 34',16,warning,true)
+    text(left,y+32,'EARLY BETA  /  BUILD 35',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)

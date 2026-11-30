@@ -3,8 +3,15 @@ do
 #include "tool-policy.lua"
 end
 #include "camera-input.lua"
+do
+#include "vehicle-placement.lua"
+end
+do
+#include "vehicle-browser.lua"
+end
 -- Global overlay for the Thunder Buddies Demolition Crew game mode.
 local ToolPolicy=AdminToolPolicy
+local Vehicles,Browser=AdminVehicles,AdminVehicleBrowser
 local admins, sessions, frozen, dragged, originals = {}, {}, {}, {}, {}
 local surveys, clock, refreshAt, surveyAt = {}, 0, 0, 0
 local uiOpen, token, selected, message, messageUntil = false, nil, nil, '', 0
@@ -19,6 +26,7 @@ local roster, departed, rosterSelected, rosterRefresh = {}, {}, nil, 0
 local rosterOwner, rosterAvailable, kickPending = false, false, nil
 local padEnabled, padGain, padDeadzone, padInvert = true, 1, .15, false
 local padChord = false
+local vehicleChord = false
 local padDescend
 local history, knownPlayers = {}, {}
 local params = {'godMode','flyMode','walkingSpeed','jumpSpeed','disableInteract'}
@@ -162,6 +170,7 @@ function server.init()
     shared.governmentOrder=nil; shared.orderHistory={}; shared.orderRemaining=0
     shared.helpPings={}
     shared.tools=ToolPolicy.list()
+    shared.vehicleCount=0
 end
 function server.setTool(actor,credential,id,mode)
     local auth=sessions[actor]
@@ -170,6 +179,18 @@ function server.setTool(actor,credential,id,mode)
         auth.next=clock+.12
         shared.tools=ToolPolicy.list()
     end
+end
+function server.vehiclePlacement(actor,credential,action,id,x,y,z,yaw)
+    local auth=sessions[actor]
+    if not permitted(actor) or not auth or auth.token~=credential or not auth.overview then return end
+    if clock<(auth.vehicleNext or 0) then return end
+    auth.vehicleNext=clock+.75
+    local _,result
+    if action=='place' then _,result=Vehicles.place(id,x,y,z,yaw)
+    elseif action=='undo' then _,result=Vehicles.undo()
+    else return end
+    shared.vehicleCount=Vehicles.count()
+    tell(actor,result)
 end
 function server.command(actor,credential,action,target)
     -- Treat client arguments as untrusted. No client-supplied boolean can grant authority.
@@ -349,7 +370,11 @@ function server.tick(dt)
         surveyAt=surveyAt+1
         sampleSurvey(surveys[(surveyAt-1)%#surveys+1])
     end
-    if clock>=refreshAt then publish(); refreshAt=clock+.5 end
+    if clock>=refreshAt then
+        publish()
+        shared.vehicleCount=Vehicles.count()
+        refreshAt=clock+.5
+    end
 end
 function server.destroy()
     ToolPolicy.finish()
@@ -358,7 +383,10 @@ end
 function client.access(value)
     token=(value and IsPlayerHost(GetLocalPlayer())) and value or nil
     SetBool(cameraReady,token~=nil)
-    if not token then uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; padDescend=nil; cameraChat=false; escortActive=false end
+    if not token then
+        uiOpen=false; overview=false; camera=nil; cameraVelocity=nil; padDescend=nil; cameraChat=false; escortActive=false
+        Browser.cancel()
+    end
 end
 function client.destroy()
     ClearKey(cameraReady)
@@ -374,6 +402,7 @@ local function resetCamera()
 end
 function client.overview(value)
     overview=value; uiOpen=false; cameraChat=false
+    Browser.cancel()
     if overview then
         resetCamera()
         padDescend=NewCameraDescentInput()
@@ -394,6 +423,12 @@ function client.nativeMenu()
 end
 local function send(action,target)
     if token then ServerCall('server.command',GetLocalPlayer(),token,action,target) end
+end
+local function placeVehicle(id,x,y,z,yaw)
+    ServerCall('server.vehiclePlacement',GetLocalPlayer(),token,'place',id,x,y,z,yaw)
+end
+local function undoVehicle()
+    ServerCall('server.vehiclePlacement',GetLocalPlayer(),token,'undo')
 end
 local function refreshRoster()
     rosterAvailable=false; rosterOwner=false
@@ -472,7 +507,10 @@ function client.tick(dt)
         ClearKey(cameraRequest)
         if not overview then send('overview') end
     end
-    if menuOpen and uiOpen then uiOpen=false; send('close') end
+    if menuOpen then
+        Browser.cancel()
+        if uiOpen then uiOpen=false; send('close') end
+    end
     if helpToken and InputPressed('f4') and not uiOpen and not cameraChat and not menuOpen and not GetBool('game.paused') then
         ServerCall('server.requestHelp',GetLocalPlayer(),helpToken)
     end
@@ -482,24 +520,41 @@ function client.tick(dt)
     local chord=modifier and (InputDown('scoreboard') or InputDown('flashlight'))
     if token and not cameraChat and not menuOpen and not GetBool('game.paused') and chord and not padChord then
         if InputDown('scoreboard') then send('overview')
-        else uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
+        else Browser.cancel(); uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
     end
     padChord=chord
     if token and GetTime()>=rosterRefresh then refreshRoster(); rosterRefresh=GetTime()+.5 end
     if token and InputPressed('f7') then send('releaseEscort') end
     if token and not menuOpen and InputPressed('f8') then send('overview') end
-    if token and not menuOpen and InputPressed('f9') then uiOpen=not uiOpen; send(uiOpen and 'open' or 'close') end
+    if token and not menuOpen and InputPressed('f9') then
+        Browser.cancel(); uiOpen=not uiOpen; send(uiOpen and 'open' or 'close')
+    end
     if uiOpen and InputPressed('esc') then uiOpen=false; send('close') end
     if HasKey('mods.available.steam-3620875552') then
         if InputPressed('t') then cameraChat=true end
         if InputPressed('return') then cameraChat=false end
     else cameraChat=false end
+    local openVehicleChord=modifier and InputDown('interact')
+    local newVehicleChord=openVehicleChord and not vehicleChord
+    vehicleChord=openVehicleChord
+    if token and overview and not uiOpen and not menuOpen and not cameraChat and not GetBool('game.paused') then
+        if newVehicleChord or (not Browser.isOpen() and InputPressed('p')) then
+            Browser.toggle()
+            return
+        end
+        if Browser.isOpen() and (InputPressed('esc') or (pad and InputPressed('menu_cancel'))) then
+            Browser.cancel()
+            return
+        end
+    end
     if overview and camera then
         dt=math.max(0,math.min(dt or GetTimeStep(),.05))
         local descending=padDescend()
-        if uiOpen or cameraChat or menuOpen or GetBool('game.paused') then cameraVelocity=Vec(); orbitPoint=nil; return end
-        if InputPressed('r') or (pad and InputPressed('interact') and not modifier) then resetCamera() end
-        local orbit=InputDown('mmb') or (InputDown('alt') and InputDown('rmb')) or (modifier and not chord)
+        if uiOpen or Browser.isOpen() or cameraChat or menuOpen or GetBool('game.paused') then cameraVelocity=Vec(); orbitPoint=nil; return end
+        local placing=Browser.isPlacing()
+        if InputPressed('r') or (pad and not placing and InputPressed('interact') and not modifier) then resetCamera() end
+        if placing then Browser.track(camera,pad,modifier,placeVehicle) end
+        local orbit=InputDown('mmb') or (InputDown('alt') and InputDown('rmb')) or (modifier and not chord and not openVehicleChord)
         if orbit and not orbitPoint then
             local forward=TransformToParentVec(camera,Vec(0,0,-1))
             QueryRejectPlayer(GetLocalPlayer())
@@ -507,8 +562,8 @@ function client.tick(dt)
             orbitDistance=hit and math.max(3,distance) or 60
             orbitPoint=VecAdd(camera.pos,VecScale(forward,orbitDistance))
         elseif not orbit then orbitPoint=nil end
-        local wheel=InputValue('mousewheel')
-        if pad then wheel=wheel+(InputPressed('tool_group_next') and 1 or 0)-(InputPressed('tool_group_prev') and 1 or 0) end
+        local wheel=placing and 0 or InputValue('mousewheel')
+        if pad and not placing then wheel=wheel+(InputPressed('tool_group_next') and 1 or 0)-(InputPressed('tool_group_prev') and 1 or 0) end
         if orbit then orbitDistance=math.max(3,math.min(300,orbitDistance*.85^wheel))
         else cameraSpeed=math.max(2,math.min(120,cameraSpeed*1.25^wheel)) end
         if InputDown('rmb') or orbit or pad then
@@ -539,6 +594,7 @@ end
 function client.render()
     if overview and token and camera then
         SetCameraTransform(camera,70)
+        if not worksiteMenuOpen() and not GetBool('game.paused') then Browser.mark() end
     end
 end
 local white={.94,.96,.98}; local muted={.59,.66,.72}; local accent={.28,.50,.67}
@@ -656,6 +712,21 @@ end
 
 function client.draw()
     if worksiteMenuOpen() then return end
+    local pad=padEnabled and LastInputDevice()==2
+    if token and overview and Browser.isOpen() and not GetBool('game.paused') then
+        UiPush()
+        local scale=math.min(1,UiWidth()/1160,UiHeight()/650)
+        local width,height=UiWidth()/scale,UiHeight()/scale
+        UiScale(scale); UiAlign('left top')
+        Browser.draw(width,height,cameraYaw,pad,undoVehicle)
+        if message~='' and GetTime()<messageUntil then drawNotice(width,height) end
+        UiPop()
+        return
+    end
+    if token and overview and camera and not uiOpen and not cameraChat and not pad
+        and Browser.isPlacing() and not GetBool('game.paused') then
+        Browser.aimAtPointer(camera,placeVehicle)
+    end
     -- World marker is host-only. Its position follows the requester for five seconds.
     if token then
         for _,ping in ipairs(shared.helpPings or {}) do
@@ -677,6 +748,7 @@ function client.draw()
     local showSupervisor=token and not uiOpen
     local helpRemaining=helpName~='' and math.max(0,helpUntil-GetTime()) or 0
     if showSupervisor then drawSupervisor(width,helpRemaining) end
+    if showSupervisor and overview and not cameraChat and not GetBool('game.paused') then Browser.drawDock(width,height,pad) end
     if not token and not uiOpen then
         box(width-240,height-65,220,42,{.04,.07,.10},.90)
         box(width-240,height-65,3,42,{.18,.64,1},1)
