@@ -6,19 +6,20 @@ Thunder Buddies Studios’ standalone single-player Teardown career. Meet proper
 
 Every map ZIP includes the editable Living World runtime, the installer, and a quick-start guide for that map. Subscribe to the linked Workshop dependency so the installer can build the playable edition on your PC.
 
-[Download the combined Windows pack](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Living-World-0.6.10-alpha.zip)
+[Download the combined Windows pack](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Living-World-0.6.11-alpha.zip)
 
 | Living World edition | Worksite | Editable ZIP | Workshop dependency |
 | --- | --- | --- | --- |
-| **Crosswind Expressway** | Highway service roads, a cable-stayed crossing, and four roadside jobs | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2450686704) |
-| **Riverside Quarter** | Furnished apartment blocks and six walk-up work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Riverside-Quarter-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2883159175) |
-| **Downtown** | City streets, freight depots, and service yards | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Downtown-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335) |
-| **Voxel Plaza** | Towers, storefronts, and courtyard contracts | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Voxel-Plaza-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153) |
-| **Fernway City** | Market shops and residential blocks | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Fernway-City-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387) |
-| **Oak Street** | Eleven houses and a gas station | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Oak-Street-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451) |
-| **Grandma’s House & Property One** | Two detailed houses with working utilities | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Grandmas-House-and-Property-One-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716) |
-| **Acacia Apartments** | Three furnished towers with working elevators | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-Acacia-Apartments-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) |
-| **The Soviet Yard** | Apartment blocks and a residential courtyard | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.10-alpha/Thunder-Buddies-The-Soviet-Yard-0.6.10-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3147816419) |
+| **Crosswind Expressway** | Highway service roads, a cable-stayed crossing, and four roadside jobs | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2450686704) |
+| **Riverside Quarter** | Furnished apartment blocks and six walk-up work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Riverside-Quarter-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2883159175) |
+| **Ironridge Correctional Center** | Maximum-security complex with intake, a vehicle bay, and four demolition work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3047993521) |
+| **Downtown** | City streets, freight depots, and service yards | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Downtown-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3003605335) |
+| **Voxel Plaza** | Towers, storefronts, and courtyard contracts | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Voxel-Plaza-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2430961153) |
+| **Fernway City** | Market shops and residential blocks | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Fernway-City-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2414398387) |
+| **Oak Street** | Eleven houses and a gas station | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Oak-Street-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3309314451) |
+| **Grandma’s House & Property One** | Two detailed houses with working utilities | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Grandmas-House-and-Property-One-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716) |
+| **Acacia Apartments** | Three furnished towers with working elevators | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-Acacia-Apartments-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) |
+| **The Soviet Yard** | Apartment blocks and a residential courtyard | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.11-alpha/Thunder-Buddies-The-Soviet-Yard-0.6.11-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3147816419) |
 
 ## Install and play
 
@@ -27,7 +28,7 @@ Every map ZIP includes the editable Living World runtime, the installer, and a q
 3. With Teardown closed, run the installer below from the extracted release or source checkout. Use the Workshop path for your own Steam library. Existing local editions are backed up beside the `mods` folder.
 
 ```powershell
-./tools/Install-LivingWorldCities.ps1 -WorkshopRoot 'D:/SteamLibrary/steamapps/workshop/content/1167630' -Map 'Crosswind Expressway','Riverside Quarter'
+./tools/Install-LivingWorldCities.ps1 -WorkshopRoot 'D:/SteamLibrary/steamapps/workshop/content/1167630' -Map 'Crosswind Expressway','Riverside Quarter','Ironridge Correctional Center'
 ```
 
 4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Pass the names of your chosen maps to `-Map`.
@@ -48,12 +49,13 @@ Each map loads in its own session and uses the shared career saves. The merged C
 | Grandma's House & Property One | `semistatic.xml` and `dynamic.xml` | 2 |
 | Acacia Apartments | `map.xml` | 3 |
 | The Soviet Yard | `main_MAP.xml` and `main_LITE.xml` | 2 |
-| Crosswind Expressway | `freeway.xml` | 4 |
-| Riverside Quarter | `uzhmap.xml` | 6 |
+| Crosswind Expressway | `crosswind_expressway.xml` | 4 |
+| Riverside Quarter | `riverside_quarter.xml` | 6 |
+| Ironridge Correctional Center | `level.xml` | 4 |
 
 Find the new editions under `thunder_buddies_acacia_apartments` and `thunder_buddies_soviet_yard`. Grandma's House is under `thunder_buddies_living_houses`. On its setup screen, turn off **Property One** to play with Grandma's House alone.
 
-Each edition opens with a live aerial view and a compact site setup panel in the lower right. **Pause flyover** holds the camera while you configure the site. Select a weather, season, or layout field to see its presets. **Reset** restores the defaults, and **Enter worksite** loads your chosen setup at street level. [Semi-Realistic Destructible Houses Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=3520589716).
+The city editions open with a live aerial view and a compact site setup panel in the lower right. **Pause flyover** holds the camera while you configure the site. Ironridge uses a still image of the cell block so the full complex only loads when you enter. **Reset** restores the defaults, and **Enter worksite** loads your chosen setup at street level.
 
 | Map | Startup settings |
 | --- | --- |
@@ -66,6 +68,9 @@ Each edition opens with a live aerial view and a compact site setup panel in the
 | The Soviet Yard | **Full**, **Full + extras**, or **Lite** layout. Toggle the furnished and empty apartment blocks independently. Parked vehicles are off by default. The original vehicle assets can be enabled in Site setup. |
 | Crosswind Expressway | Original sunset or clear daylight. Two extra groups of drivable vehicles are off by default. Quote work at one roadside canopy or three bus shelters. |
 | Riverside Quarter | Original lighting or clear daylight. Quote work at six apartment buildings with their original interiors. |
+| Ironridge Correctional Center | Closed for work by default. The **Prison activity** setting can load NPCs in the yard, the wings, or both. Patrol and parked vehicles start off. Facility lights start on. |
+
+Ironridge allows the sledgehammer and dispatched machinery. Use **F6 → Fleet** or **Pause → Fieldbook → Fleet** to bring equipment to the prison. The sandbox Spawn and Creative menus are disabled in this edition.
 
 ## Work orders
 

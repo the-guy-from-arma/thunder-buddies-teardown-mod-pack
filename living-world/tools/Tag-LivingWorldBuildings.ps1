@@ -136,6 +136,64 @@ function Add-LivingWorldUzhBuildings($Xml) {
     }
 }
 
+function Add-LivingWorldIronridgeSites($Xml) {
+    $sites = @(
+        @{ Name='Intake'; Point='-8.99999 30.30001 53.49999'; Key='intake'; Parts='./voxbox[@object="cinderblock"]' }
+        @{ Name='Sally Port'; Point='-15.69999 30.40001 63.19999'; Key='vehicle-bay'; Parts='./group[@name="grp"]/voxbox[@object="concrete_slab_5_reinforced"]' }
+        @{ Name='Cell Block'; Point='-47.0 30.50001 41.6'; Key='east-wing'; Parts='./group[@name="grp"]/voxbox[@object="concrete_slab_5_reinforced"]' }
+        @{ Name='Cell Block'; Point='-75.7 30.50001 51.5'; Key='west-wing'; Parts='./group[@name="grp"]/voxbox[@object="concrete_slab_5_reinforced"]' }
+    )
+    $number = 0
+    foreach ($site in $sites) {
+        $number++
+        $groups = $Xml.SelectNodes("/scene/group[@layer='building']//group[@name='$($site.Name)' and @pos='$($site.Point)']")
+        if ($groups.Count -ne 1) { throw "Ironridge site $($site.Key) was not found uniquely." }
+        $parts = $groups[0].SelectNodes($site.Parts)
+        if (!$parts.Count) { throw "Ironridge site $($site.Key) is missing structural geometry." }
+        $id = Get-LivingWorldBuildingId 'i' $site.Key
+        foreach ($part in $parts) {
+            if ($part.GetAttribute('tags') -match '(?:^|\s)unbreakable(?:\s|$)') {
+                throw "Ironridge site $($site.Key) contains a protected work target."
+            }
+            Add-ContractTag $part 'lw_building' $id
+            Add-ContractTag $part 'lw_building_number' $number
+        }
+    }
+}
+
+function Repair-LivingWorldIronridgeScene($Xml, $Folder) {
+    foreach ($path in 'metal_door.xml','bathroom-door.xml','vox/lua/fire_door.lua') {
+        if (Test-Path -LiteralPath (Join-Path $Folder $path) -PathType Leaf) { continue }
+        $orphans = $Xml.SelectNodes("//instance[@file='MOD/$path'] | //script[@file='MOD/$path' and not(*)]")
+        foreach ($orphan in $orphans) { [void]$orphan.ParentNode.RemoveChild($orphan) }
+    }
+    # The scanners have geometry and triggers but no script file in the Workshop scene.
+    foreach ($wrapper in $Xml.SelectNodes('//script[not(@file) or @file=""]')) {
+        $group = $Xml.CreateElement('group')
+        foreach ($attribute in $wrapper.Attributes) {
+            if ($attribute.Name -in 'name','pos','rot','layer','tags') { $group.SetAttribute($attribute.Name,$attribute.Value) }
+        }
+        while ($wrapper.FirstChild) { [void]$group.AppendChild($wrapper.FirstChild) }
+        [void]$wrapper.ParentNode.ReplaceChild($group,$wrapper)
+    }
+}
+
+function Install-LivingWorldIronridgeTools($Xml, $Folder, $LauncherRoot) {
+    $sandbox = $Xml.SelectSingleNode('/scene/script[@file="sandbox.lua"]')
+    if (!$sandbox) { throw 'Ironridge sandbox script could not be located.' }
+    $sandbox.SetAttribute('param0','spawn=false')
+    $sandbox.SetAttribute('param1','unlimited=false')
+
+    $filename = 'living_world_ironridge_tools.lua'
+    $policy = $Xml.SelectSingleNode("/scene/script[@file='MOD/$filename']")
+    if (!$policy) {
+        $policy = $Xml.CreateElement('script')
+        $policy.SetAttribute('file',"MOD/$filename")
+        [void]$Xml.DocumentElement.AppendChild($policy)
+    }
+    Copy-Item -LiteralPath (Join-Path $LauncherRoot $filename) -Destination $Folder -Force
+}
+
 function Add-LivingWorldClearDay($Xml) {
     $default = $Xml.SelectSingleNode('/scene/environment[not(@layer="lw_clear_day")]')
     if (!$default) { throw 'The original map environment was not found.' }

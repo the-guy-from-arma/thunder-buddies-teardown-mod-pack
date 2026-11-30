@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)] [string] $WorkshopRoot,
     [string] $ModRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'),
-    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter')] [string[]] $Map,
+    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter','Ironridge Correctional Center')] [string[]] $Map,
     [switch] $RefreshWorkshop
 )
 
@@ -20,10 +20,12 @@ $optional = @(
     @{ Id='3520589716'; Key='houses'; Folder='thunder_buddies_living_houses'; Name='Semi-Realistic Destructible Houses'; DisplayName="Grandma's House & Property One"; Credit='Turtlemoose, with electrical assets and scripts by Salad Fries and garage doors by YuLun'; Preview='Script/menu main.png' }
     @{ Id='2498343049'; Key='acacia'; Folder='thunder_buddies_acacia_apartments'; Name='Acacia Apartments'; Credit='David and Deffcolony'; Scene='map.xml'; Preview='teardown_preview.jpg' }
     @{ Id='3147816419'; Key='soviet'; Folder='thunder_buddies_soviet_yard'; Name='The Soviet Yard'; Credit='=HammeR='; Scene='main_MAP.xml' }
-    @{ Id='2450686704'; Key='freeway'; Folder='thunder_buddies_crosswind_expressway'; Name='Crosswind Expressway'; Credit='GasMask'; Scene='freeway.xml'; EntryIsScene=$true
+    @{ Id='2450686704'; Key='freeway'; Folder='thunder_buddies_crosswind_expressway'; Name='Crosswind Expressway'; Credit='GasMask'; Scene='crosswind_expressway.xml'; PreviousScene='freeway.xml'; EntryIsScene=$true
        Description='Thunder Buddies Studios Living World. Take roadside demolition jobs along a sprawling expressway, beside its cable-stayed crossing and service roads.' }
-    @{ Id='2883159175'; Key='uzh'; Folder='thunder_buddies_riverside_quarter'; Name='Riverside Quarter'; Credit='headcrab (servakus97)'; Scene='uzhmap.xml'; EntryIsScene=$true
+    @{ Id='2883159175'; Key='uzh'; Folder='thunder_buddies_riverside_quarter'; Name='Riverside Quarter'; Credit='headcrab (servakus97)'; Scene='riverside_quarter.xml'; PreviousScene='uzhmap.xml'; EntryIsScene=$true
        Description='Thunder Buddies Studios Living World. Quote apartment demolition in a riverside neighborhood of furnished blocks, tree-lined streets, and an island crossing.' }
+    @{ Id='3047993521'; Key='ironridge'; Folder='thunder_buddies_ironridge'; Name='Ironridge Correctional Center'; Credit='PrismDL'; Scene='level.xml'; Preview='previews/preview.jpg'; StaticPreview=$true
+       Description='Thunder Buddies Studios Living World. Decommission a maximum-security complex, from intake offices and the vehicle bay to two enclosed cell wings.' }
 )
 $cities += @($optional | Where-Object {
     $_.Name -in $Map -or (Test-Path -LiteralPath (Join-Path $workshop.FullName "$($_.Id)/info.txt"))
@@ -58,6 +60,7 @@ function Save-Scene($Xml, $Path) {
 $launcherRoot = Join-Path $PSScriptRoot 'launcher'
 . (Join-Path $launcherRoot 'Install-OakStreetLife.ps1')
 . (Join-Path $launcherRoot 'Install-LivingWorldPreviews.ps1')
+. (Join-Path $launcherRoot 'Install-IronridgeSigns.ps1')
 $logo = Join-Path $PSScriptRoot '../mod/gfx/thunder-buddies.png'
 if (!(Test-Path -LiteralPath $logo)) {
     $logo = Join-Path $PSScriptRoot '../thunder_buddies_living_world/gfx/thunder-buddies.png'
@@ -79,7 +82,7 @@ function Install-Launcher($Folder, $City) {
         Copy-Item -LiteralPath $preview -Destination (Join-Path $Folder $asset) -Force
         $script.SetAttribute('param1',"preview=MOD/$asset")
     }
-    Add-LivingWorldPreview $scene $Folder $City
+    if (!$City.StaticPreview) { Add-LivingWorldPreview $scene $Folder $City }
     Save-Scene $scene (Join-Path $Folder 'main.xml')
 }
 
@@ -107,8 +110,13 @@ foreach ($city in $cities) {
         } elseif (-not (Test-Path -LiteralPath (Join-Path $stage 'voxel-plaza-menu.xml'))) {
             Move-Item -LiteralPath $entry -Destination (Join-Path $stage 'original-map-menu.xml')
         }
-    } elseif ($city.Key -in 'oak','houses' -and -not (Test-Path -LiteralPath (Join-Path $stage 'original-map-menu.xml'))) {
-        Copy-Item -LiteralPath $entry -Destination (Join-Path $stage 'original-map-menu.xml')
+    } else {
+        if ($city.Key -in 'oak','houses' -and -not (Test-Path -LiteralPath (Join-Path $stage 'original-map-menu.xml'))) {
+            Copy-Item -LiteralPath $entry -Destination (Join-Path $stage 'original-map-menu.xml')
+        }
+        if ($city.PreviousScene -and !(Test-Path -LiteralPath $scene -PathType Leaf)) {
+            Move-Item -LiteralPath (Join-Path $stage $city.PreviousScene) -Destination $scene
+        }
     }
     switch ($city.Id) {
         '2430961153' {
@@ -246,6 +254,15 @@ foreach ($city in $cities) {
             Add-LivingWorldClearDay $xml
             Save-Scene $xml $scene
             Write-Host 'Riverside Quarter has six apartment contracts.'
+        }
+        '3047993521' {
+            $xml = Get-Scene $scene
+            Add-LivingWorldIronridgeSites $xml
+            Repair-LivingWorldIronridgeScene $xml $stage
+            Install-LivingWorldIronridgeSigns $xml $stage
+            Install-LivingWorldIronridgeTools $xml $stage $launcherRoot
+            Save-Scene $xml $scene
+            Write-Host 'Ironridge Correctional Center has four structural contracts.'
         }
     }
     $options = Join-Path $stage 'options.lua'

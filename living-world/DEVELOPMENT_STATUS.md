@@ -1,3 +1,11 @@
+## 0.6.11-alpha · Ironridge Correctional Center
+
+- Teardown 2.2.0 loaded the branded setup and the full complex with `building` and the default performance settings. F6 opened the Ironridge Fieldbook. Dispatch delivered and returned the PC-350-B excavator. The controller interact prompt appeared at the intake walls.
+- Scene checks found four distinct work-order targets. The nameplate tool generated three Ironridge signs with the source placement, palette, and lower lettering. The adapter removes known missing source references and retains the scanner geometry.
+- Reloaded Ironridge and confirmed the entrance sign in game. Pressing 3 and 6 left only Sledge in the tool selector. The pause menu retained Fieldbook and dropped Spawn and Creative.
+- Automated fleet checks covered position hold after releasing the controls, the PC-450 and PC-375 stick speeds, both PC-375 bucket jaws, claw controls, and menu and vehicle exit handling. A sustained lift under load and a complete demolition and payout remain unverified in game.
+- The installed Crosswind Expressway and Riverside Quarter editions upgraded from the older scene filenames. Automated checks covered all ten launchers, Ironridge lot persistence, and compatibility with both older scene names.
+
 ## 0.6.10-alpha · Standalone highway and town
 
 - Connected Region was removed from the local Mod Manager after the driving comparison. The seven earlier standalone editions still have their original entry files. Legacy region lot coordinates remain readable in existing careers.

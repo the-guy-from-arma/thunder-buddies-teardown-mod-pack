@@ -5,7 +5,7 @@ local Buildings={scopes={
 LivingWorld.Buildings=Buildings
 
 local function validId(id)
-    return #id==11 and id:match("^[adfhosuvy][0-9a-f]+$")
+    return #id==11 and id:match("^[adfhiosuvy][0-9a-f]+$")
 end
 
 function Buildings.index(labels,districts)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.11-alpha
+
+- Added Ironridge Correctional Center as a standalone Living World career. Take contracts on intake walls, the vehicle bay shell, or either of the two cell wing shells.
+- Ironridge starts closed for work with actors, patrols, and parked vehicles off. Site setup retains the Workshop map's optional groups and facility lights.
+- Rebuilt the Ironridge entrance nameplates and removed references to doors and scripts missing from the source map. Scanner geometry stays in place.
+- Ironridge allows the sledgehammer and fleet machinery. Its sandbox spawn and Creative menus are disabled.
+- Excavators now hold their joint positions when the controls are released. The PC-450 and PC-375 use their own stick speeds, and the PC-375 drives both halves of its demolition bucket.
+- Renamed the playable scene files to `crosswind_expressway.xml` and `riverside_quarter.xml`. The installer upgrades earlier local editions and carries forward their work orders.
+
 ## 0.6.10-alpha
 
 - Added Crosswind Expressway and Riverside Quarter with the shared Fieldbook, fleet, aerial setup, and career saves. Registered four roadside structures and six apartment buildings for walk-up demolition orders.

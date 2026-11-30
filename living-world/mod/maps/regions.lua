@@ -96,7 +96,8 @@ Regions.register("freeway", {
     hint="Approach the roadside canopy or one of the three bus shelters for a contract.",
     buildingLabels={"Roadside service canopy","Riverside bus shelter","East bus shelter","West bus shelter"},
     matches=function(id,path)
-        return isLocal(id,path,"thunder_buddies_crosswind_expressway") and path:match("/freeway%.xml$")~=nil
+        return isLocal(id,path,"thunder_buddies_crosswind_expressway")
+            and (path:match("/crosswind_expressway%.xml$") or path:match("/freeway%.xml$"))~=nil
     end
 })
 
@@ -107,7 +108,18 @@ Regions.register("uzh", {
     buildingLabels={"East block · Central","East block · Corner","East block · Courtyard",
         "West block · Corner","West block · Central","West block · Courtyard"},
     matches=function(id,path)
-        return isLocal(id,path,"thunder_buddies_riverside_quarter") and path:match("/uzhmap%.xml$")~=nil
+        return isLocal(id,path,"thunder_buddies_riverside_quarter")
+            and (path:match("/riverside_quarter%.xml$") or path:match("/uzhmap%.xml$"))~=nil
+    end
+})
+
+Regions.register("ironridge", {
+    name="Ironridge Correctional Center",
+    localFolder="thunder_buddies_ironridge",
+    hint="Approach the intake partitions, the vehicle bay walls, or the walls of either cell wing.",
+    buildingLabels={"Intake walls","Vehicle bay shell","East cell wing shell","West cell wing shell"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_ironridge") and path:match("/level%.xml$")~=nil
     end
 })
 

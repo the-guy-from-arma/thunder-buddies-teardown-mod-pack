@@ -9,9 +9,9 @@ local packs={
 Fleet.models={
     {name="PC-350-B",group="Excavators",pack="excavator",file="rotateclaw.xml",detail="Rotating demolition claw",half=3.1,length=5},
     {name="PC-350-C",group="Excavators",pack="excavator",file="loggingclaw.xml",detail="Logging claw",half=3.1,length=5},
-    {name="PC-450",group="Excavators",pack="excavator",file="excavatorbig.xml",detail="High-reach demolition",half=3.3,length=6},
+    {name="PC-450",group="Excavators",pack="excavator",file="excavatorbig.xml",detail="High-reach demolition",half=3.3,length=6,stickSpeed=.4},
     {name="PC-350",group="Excavators",pack="excavator",file="excavator.xml",detail="Standard digging bucket",half=3.1,length=5},
-    {name="PC-375",group="Excavators",pack="excavator",file="excavatorbucket.xml",detail="Heavy demolition bucket",half=3.1,length=5},
+    {name="PC-375",group="Excavators",pack="excavator",file="excavatorbucket.xml",detail="Heavy demolition bucket",half=3.1,length=5,stickSpeed=.55},
     {name="PC-25-C",group="Excavators",pack="excavator",file="excavatorsmallclaw.xml",detail="Compact claw excavator",half=1.8,length=3.2},
     {name="Compact Dozer",group="Bulldozers",pack="dozer",file="compact-dozer.xml",detail="Compact crawler and grading blade",half=2.2,length=3.5},
     {name="Armored Dozer",group="Bulldozers",pack="dozer",file="armored-dozer.xml",detail="Heavy crawler and wide blade",half=3,length=4.8},
@@ -71,12 +71,18 @@ local function parking(model)
 end
 
 local function joints(entities)
-    local groups={arm={},cab={},bucket={},claw={},rotation={}}
+    local groups={arm={},stick={},cab={},bucket={},claw={},rotation={}}
     for _,joint in ipairs(entities) do
         if valid(joint) and GetEntityType(joint)=="joint" then
-            for index=1,6 do if HasTag(joint,"arm"..index) then groups.arm[#groups.arm+1]=joint end end
+            if HasTag(joint,"arm3") or HasTag(joint,"arm4") then
+                groups.stick[#groups.stick+1]=joint
+            elseif HasTag(joint,"arm1") or HasTag(joint,"arm2") or HasTag(joint,"arm5") or HasTag(joint,"arm6") then
+                groups.arm[#groups.arm+1]=joint
+            end
             if HasTag(joint,"shovel1") or HasTag(joint,"shovel2") then groups.cab[#groups.cab+1]=joint end
-            if HasTag(joint,"bucket") or HasTag(joint,"clawangle") then groups.bucket[#groups.bucket+1]=joint end
+            if HasTag(joint,"bucket") or HasTag(joint,"bucket1") or HasTag(joint,"bucket2") or HasTag(joint,"clawangle") then
+                groups.bucket[#groups.bucket+1]=joint
+            end
             if HasTag(joint,"claw1") or HasTag(joint,"claw2") then groups.claw[#groups.claw+1]=joint end
             if HasTag(joint,"clawjoint") then groups.rotation[#groups.rotation+1]=joint end
         end
@@ -120,7 +126,8 @@ function Fleet.spawn(index,installed,entries)
             end
         end
         entry.joints=joints(result)
-        if #entry.joints.arm==0 then Fleet.remove(entry); return nil,"The excavator’s arm did not load." end
+        if #entry.joints.arm+#entry.joints.stick==0 then Fleet.remove(entry); return nil,"The excavator’s arm did not load." end
+        entry.motorSpeeds={}
     elseif not HasTag(vehicle,"tb_blade_vehicle") then
         Fleet.remove(entry)
         return nil,"The vehicle’s blade did not load."
@@ -143,11 +150,25 @@ function Fleet.drive(entry,menuOpen)
     local arm=not (shift or aim) and lever or 0
     local swing=shift and lever or direction("f","h")
     local bucket=aim and lever or direction("r","y")
-    local claw=direction("z","x")
+    local open=down("z") or down("extra4")
+    local shut=down("x") or down("extra5")
+    local claw=(open and -1 or 0)+(shut and 1 or 0)
     if claw==0 and #g.bucket==0 then claw=bucket end
-    local motors={arm=arm*.2,cab=swing*.25,bucket=bucket*.8,claw=claw*.75,rotation=direction("v","c")*.9}
+    local motors={arm=arm*.2,stick=arm*(Fleet.models[entry.model].stickSpeed or .2),
+        cab=swing*.25,bucket=bucket*.8,claw=claw*.75,rotation=direction("v","c")*.9}
     for name,group in pairs(g) do
-        for _,joint in ipairs(group) do if valid(joint) then SetJointMotor(joint,motors[name]) end end
+        local speed=motors[name]
+        for _,joint in ipairs(group) do
+            if valid(joint) and not IsJointBroken(joint) and entry.motorSpeeds[joint]~=speed then
+                if speed~=0 then
+                    SetJointMotor(joint,speed)
+                else
+                    -- Capture the angle once so neutral input holds the pose under load.
+                    SetJointMotorTarget(joint,GetJointMovement(joint),.5)
+                end
+                entry.motorSpeeds[joint]=speed
+            end
+        end
     end
     entry.driven=control
 end

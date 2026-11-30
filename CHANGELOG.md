@@ -1,5 +1,12 @@
 # Thunder Buddies Teardown release history
 
+## v47
+
+- Living World 0.6.11-alpha adds Ironridge Correctional Center with four demolition sites and its own editable ZIP. Inmate groups, traffic, and facility lights are configurable at startup.
+- Ironridge limits tools to the sledgehammer and the Fieldbook fleet. The sandbox Spawn and Creative menus are off.
+- Living World excavators hold their position when controls are released. The PC-450 and PC-375 use separate stick speeds, and both PC-375 bucket jaws respond to the controls. [Test record](living-world/DEVELOPMENT_STATUS.md#0611-alpha--ironridge-correctional-center).
+- Crosswind Expressway and Riverside Quarter use their branded names in the mod listing, launcher, and playable scene files. Existing careers keep their signed orders.
+
 ## v46
 
 - Living World 0.6.10-alpha adds Crosswind Expressway and Riverside Quarter as separate single-player maps. The installer registers four roadside work sites and six apartment blocks and uses the existing Fieldbook and fleet.

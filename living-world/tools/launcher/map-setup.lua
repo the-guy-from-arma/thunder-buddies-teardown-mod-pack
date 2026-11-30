@@ -119,7 +119,7 @@ MapSetup.maps={
     freeway={
         name="Crosswind Expressway",
         description="Work the roadsides of a São Paulo–inspired freeway network and its cable-stayed crossing.",
-        scene="freeway.xml",
+        scene="crosswind_expressway.xml",
         flyover={center={-45,8,23}, angle=18, sweep=110, radius=155, height=94, approach=17, descent=18},
         pages={{name="Site setup",options={
             option("Worksite lighting","Choose the original sunset or clear daylight.",{{"Map default",""},{"Clear daylight","lw_clear_day"}}),
@@ -129,10 +129,25 @@ MapSetup.maps={
     uzh={
         name="Riverside Quarter",
         description="Quote apartment work in a compact riverside town with furnished interiors.",
-        scene="uzhmap.xml",
+        scene="riverside_quarter.xml",
         flyover={center={18,11,65}, angle=17, sweep=116, radius=102, height=65, approach=13, descent=15},
         pages={{name="Site setup",options={
             option("Worksite lighting","Choose the original lighting or clear daylight.",{{"Map default",""},{"Clear daylight","lw_clear_day"}}),
+        }}},
+    },
+    ironridge={
+        name="Ironridge Correctional Center",
+        description="Decommission intake, the vehicle bay and two cell wings at a maximum-security complex.",
+        scene="level.xml",
+        layers="building",
+        pages={{name="Site setup",options={
+            option("Prison activity","Choose which original inmate groups to load.",{
+                {"Closed for work",""},{"Yard only","AIRagdollsYard"},
+                {"Cell wings only","AIRagdollsPrison"},{"Yard and cell wings","AIRagdollsYard AIRagdollsPrison"},
+            }),
+            option("Patrol car","Run the map's original driving routine.",{{"Off",""},{"On","AIPatrolCar"}}),
+            option("Parked vehicles","Load the original parked vehicle group.",{{"Off",""},{"On","cars"}}),
+            option("Facility lights","Keep the original lighting or turn the facility lights off.",{{"On",""},{"Off","nolights"}}),
         }}},
     },
 }
