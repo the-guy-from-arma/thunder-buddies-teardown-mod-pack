@@ -4,7 +4,13 @@
 
 Admin Tools 16 stopped its server startup and update callbacks when Teardown could not see the included tool policy table. The host never received admin access, so the Site Supervisor shortcuts stopped responding even in gameplay.
 
-The Lua tests start a fresh server, deliver the host access message, and exercise F8 entering and exiting the camera, F9 opening the panel, and F7 clearing an active escort. They also verify that guests cannot obtain host controls and that tool policy and controller descent still pass. Workshop deployment and a live multiplayer check are pending.
+The Lua tests start a fresh server, deliver the host access message, and exercise F8 entering and exiting the camera, F9 opening the panel, and F7 clearing an active escort. They also verify that guests cannot obtain host controls and that tool policy and controller descent still pass.
+
+- Steam confirmed the Unlisted upload. All eight distributed files in the subscribed copy matched the published files.
+- In a private 12-slot Oak Street [MP] lobby on Teardown 2.2.0 with Demolition Crew 33, the host saw the Site Supervisor shortcuts. F8 entered and exited the Game Master camera. F9 opened and closed the admin panel, and the Tools & weapons tab loaded. The session log showed zero occurrences of the Admin Tools startup warning.
+- The live test used one host. A second player is needed to verify F7 with a live escort and confirm guest visibility in-game.
+
+[Unlisted Admin Tools Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543)
 
 ## Demolition Crew 33 · Proximity chat
 
