@@ -3,6 +3,7 @@
 ## v44
 
 - Living World 0.6.8-alpha introduces the Connected Region as a small town in Mod Manager and site setup. The area includes tree-lined Oak Street, Grandma's quiet neighborhood, and the furnished Acacia towers.
+- The single-player Connected Region passed full sedan drives in both directions through all three districts. See the [test record](living-world/DEVELOPMENT_STATUS.md#connected-region-live-retest).
 
 ## v43
 

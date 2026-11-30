@@ -3,6 +3,7 @@
 ## 0.6.8-alpha
 
 - Rewrote the Connected Region's Mod Manager listing and setup screen to introduce the town and its neighborhoods. Map credits are in `MAP-CREDITS.txt`.
+- Verified the full drive through all three districts in both directions in Teardown. Recorded the traffic blockage and pavement checks in the development log.
 
 ## 0.6.7-alpha
 

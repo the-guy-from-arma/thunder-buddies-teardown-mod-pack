@@ -2,6 +2,19 @@
 
 Rebuilt the Connected Region and checked the Mod Manager description and launcher copy against the generated files. All eight launcher configurations passed their map and layer checks. The assembled scene matched the installed 0.6.7-alpha scene after XML canonicalization, and the pavement script and map credits matched by SHA-256. The 0.6.7-alpha entry records the in-game road tests.
 
+### Connected Region live retest
+
+On November 29, 2026, opened the installed map from Teardown's Mod Manager with keyboard and mouse and confirmed the revised listing and site setup in game. Entered single-player at Oak Street with the default town lighting. Scripted sedans each drove about 577 m in one loaded scene, crossing both connectors and the main road through Oak Street.
+
+| Drive | Result |
+| --- | --- |
+| Acacia Apartments through Oak Street to Grandma's House | Finished at 100% displayed vehicle health on the first run |
+| Grandma's House through Oak Street to Acacia Apartments | Finished at 100% displayed vehicle health on a single-sedan rerun |
+
+An ambient wagon blocked the first westbound test sedan. Ambient vehicles were also visible during the rerun. The four lane traces sampled 9,444 points at 25 cm intervals, including 1,712 on the Acacia connector and 2,720 on the Grandma's House connector. Both connectors passed their join and center-stripe checks. At four sample positions on the existing Oak Street pavement, a vertical ray reached the lower ground. Follow-up probes found pavement 2.5 cm to either side of each position. Both sedans crossed the Oak Street section successfully on the completed drives.
+
+The installed scene was restored byte for byte after the test. Teardown returned to the Mod Manager with Connected Region selected.
+
 ## Living World 0.6.7-alpha
 
 Verified the Connected Region in Teardown 2.2.0 at 1920 × 1080 with Oak Street lighting. The game loaded at Oak Street, and the live Fieldbook reached Acacia Apartments and Grandma's House using their original district-relative arrival points.
