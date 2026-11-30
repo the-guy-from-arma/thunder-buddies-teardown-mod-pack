@@ -1,5 +1,18 @@
 # Multiplayer verification
 
+## Oak Street canopy collapse · Mass Based Collateral
+
+The mod installed and appeared in the general Mod Manager. Its downloaded metadata lacks the multiplayer declaration, and the item was absent from the private Oak Street lobby's mod picker. [Steam Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=2962034085) · [Teardown multiplayer modding guide](https://teardowngame.com/modding-mp/)
+
+I tested a furnished Oak Street [MP] developer copy with a local host and a second local client. The test used the Thunder Buddies PC-450 prefab and the original Workshop script with telemetry around its damage calls. The comparison used the same scene with the Workshop script removed. The gas-station canopy started each run with all six columns intact. The PC-450 opened gaps in two columns in each run. Controlled cuts then opened gaps in all six columns without cutting the roof itself.
+
+| Physics | Roof sections that dropped more than 1 m | Extra voxels removed by the mod |
+| --- | --- | --- |
+| Workshop script loaded | 16 of 17 | 0 |
+| Built-in physics | 11 of 17 | — |
+
+The canopy visibly buckled in both runs. The PC-450 also moved the canopy before the controlled cuts, so the final positions by themselves do not establish an improvement. The Workshop code checks break events and moving debris for secondary damage, with no check for loss of roof support. This test covered one canopy and one excavator in local multiplayer. It did not validate house roofs or Internet guests. The original subscription remains installed with the mod inactive, and there is no Thunder Buddies release from this test.
+
 ## Demolition Crew 37 · Excavator hydraulics and controls
 
 - The multiplayer Lua checks exercise PC-450 boom and stick speed independently, neutral position hold at the current angle, PC-375's two bucket hinges, and the PC-350-B rotation chord. They also cover driver changes, joining as a guest in the script harness, and pausing hydraulic inputs while chat or the Fieldbook is open.
