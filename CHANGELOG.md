@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## v51
+
+- Living World 0.6.15-alpha fixes Xbox D-pad focus across Fieldbook pages. Up and Down highlight sidebar entries, and A opens the highlighted page.
+
 ## v50
 
 - Living World 0.6.14-alpha moves the Fieldbook shortcut to a right-stick click (**R3**) to resolve the aerial map conflict.

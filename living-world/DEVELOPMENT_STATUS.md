@@ -1,3 +1,9 @@
+## 0.6.15-alpha · Fieldbook D-pad
+
+- An Xbox controller opened the Fieldbook on Ironridge with R3 in 0.6.14-alpha. The player reported that D-pad focus did not move through the sidebar as intended.
+- The navigation tests now draw the Fieldbook and drive the production focus logic through Work log, People, Fleet, Careers, and City settings. They verify that A opens Fleet and that highlighting alone leaves the current page open. The tests cover menu and gameplay input actions.
+- The follow-up physical Xbox controller check on Ironridge confirmed that D-pad Down moved the blue outline from Work log through People to Fleet and A opened Equipment dispatch.
+
 ## 0.6.14-alpha · Fieldbook shortcut
 
 - A physical Xbox controller check showed that **View** activated the native aerial map before the Fieldbook shortcut could handle it. The Fieldbook now uses **R3**, with separate checks for gameplay and menu input. **LT + R3** remains the Survey camera shortcut.

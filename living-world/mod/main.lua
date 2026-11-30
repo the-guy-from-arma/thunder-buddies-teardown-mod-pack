@@ -13,6 +13,7 @@
 #include "world/settings.lua"
 #include "world/winter.lua"
 #include "world/survey.lua"
+#include "ui/navigation.lua"
 #include "ui/career.lua"
 
 local Save,Regions,Property=LivingWorld.Save,LivingWorld.Regions,LivingWorld.Property
@@ -568,7 +569,7 @@ function client.tick(dt)
         SetPaused(false)
     elseif UI.togglePressed(shared,menu~=false) then
         if menu==true then close() else close(); menu=true end
-    elseif menu and (InputPressed("esc") or InputPressed("menu_cancel")) then
+    elseif menu and (InputPressed("esc") or (Survey.usingPad() and LivingWorld.FieldbookNavigation.backPressed())) then
         if not UI.cancel(type(menu)=="number") then close() end
     elseif not menu and InputPressed("interact") then
         local body=GetPlayerInteractBody()

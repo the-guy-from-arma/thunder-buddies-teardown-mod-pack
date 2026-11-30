@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.15-alpha
+
+- The Fieldbook handles D-pad navigation directly. Up and Down move through the sidebar, A opens the highlighted page, and Left and Right move between the sidebar and page controls.
+- Fieldbook controls accept the Xbox input actions exposed by Teardown’s menu, on-foot, and vehicle profiles.
+
 ## 0.6.14-alpha
 
 - Moved the Xbox Fieldbook shortcut to a click of the right stick (**R3**). **View** opens Teardown’s map, and **LT + R3** opens the Survey camera.

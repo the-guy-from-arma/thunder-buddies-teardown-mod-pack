@@ -1,13 +1,14 @@
 local UI={}
 LivingWorld.CareerUI=UI
+local Navigation=LivingWorld.FieldbookNavigation
 
 local page,slot,operator="Work log",1,""
 local selectedJob,selectedContact
 local fleetGroup,selectedMachine="Excavators",1
 local settingsPage,voxelGroup,clockInput="City conditions",1,""
 local mode,entryText,confirm="choices","",false
-local editor,edited,navScreen
-local pad,seedFocus,accepted=false,false,false
+local editor,edited
+local pad,navOffset,sidebar=false,0,false
 local c={
     backdrop={.036,.052,.064}, panel={.067,.093,.110}, surface={.104,.135,.152},
     line={.202,.26,.280}, light={.95,.96,.97}, muted={.72,.77,.79},
@@ -47,26 +48,24 @@ local function beginScreen(name)
     UiPush()
     UiAlign("left top")
     UiWindow(UiWidth(),UiHeight())
-    local controller=LivingWorld.Survey.usingPad()
-    seedFocus=controller and (name~=navScreen or not pad)
-    pad,navScreen,accepted=controller,name,false
-    if pad then UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK) end
+    pad,navOffset,sidebar=LivingWorld.Survey.usingPad(),0,name=="fieldbook"
+    if pad then
+        UiSetCursorState(UI_CURSOR_HIDE_AND_LOCK)
+        Navigation.begin(name)
+    else
+        Navigation.reset()
+    end
 end
 
-local function control(w,h)
+local function control(x,y,w,h)
     if not pad then return false,UiBlankButton(w,h) end
-    local id=UiNavComponent(w,h)
-    if seedFocus then UiForceFocus(id); seedFocus=false end
-    local focused=UiIsComponentInFocus(id)
-    local pressed=focused and not accepted and InputPressed("menu_accept")
-    if pressed then accepted=true end
-    return focused,pressed
+    return Navigation.control(x+navOffset,y,w,h,sidebar)
 end
 
 local function button(x,y,w,h,value,kind,left)
     UiPush()
     UiTranslate(x,y)
-    local focused,hit=control(w,h)
+    local focused,hit=control(x,y,w,h)
     local hover=focused or (not pad and UiIsMouseInRect(w,h))
     local bg=kind=="accent" and (hover and {1,.77,.42} or c.gold) or (hover and {.15,.20,.22} or c.surface)
     card(0,0,w,h,bg,3)
@@ -104,7 +103,7 @@ end
 local function tab(x,y,w,h,label,active)
     UiPush()
     UiTranslate(x,y)
-    local focused,clicked=control(w,h)
+    local focused,clicked=control(x,y,w,h)
     local hover=focused or (not pad and UiIsMouseInRect(w,h))
     if hover or active then card(0,0,w,h,active and c.gold or c.surface,3) end
     if focused then line(0,0,w,h,3,active and c.blue or c.gold) end
@@ -118,9 +117,10 @@ end
 local function nav(x,y,w,h,label,active)
     UiPush()
     UiTranslate(x,y)
-    local focused,clicked=control(w,h)
+    local focused,clicked=control(x,y,w,h)
     if active or focused or (not pad and UiIsMouseInRect(w,h)) then card(0,0,w,h,c.surface,3) end
     if active or focused then card(0,0,4,h,c.gold,1) end
+    if focused then line(0,0,w,h,3,c.blue) end
     UiAlign("left middle")
     text(16,h/2,label,17,active and c.gold or c.muted,true)
     UiAlign("left top")
@@ -167,7 +167,8 @@ local function keyboard()
 end
 
 function UI.close()
-    editor,edited,navScreen=nil,nil,nil
+    editor,edited=nil,nil
+    Navigation.reset()
 end
 
 function UI.togglePressed(view,open)
@@ -406,7 +407,7 @@ local function fleetPage(view)
             UiPush()
             UiTranslate(32,y)
             local active=i==selectedMachine
-            local focused,clicked=control(318,49)
+            local focused,clicked=control(32,y,318,49)
             if active or focused or (not pad and UiIsMouseInRect(318,49)) then card(0,0,318,49,c.surface,3) end
             if active then card(0,5,3,39,c.gold,1) end
             if focused then line(0,0,318,49,3,c.gold) end
@@ -592,6 +593,7 @@ function UI.panel(view)
     end
 
     UiTranslate(212,0)
+    navOffset,sidebar=212,false
     photo(5,0,4,986,80,.57)
     card(0,4,986,80,c.backdrop,0,.79)
     text(32,17,"CONTRACTOR FIELDBOOK",14,c.gold,true)
