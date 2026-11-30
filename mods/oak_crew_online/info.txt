@@ -1,7 +1,7 @@
 name = Thunder Buddies - Demolition Crew
 author = Thunder Buddies Studios
-description = Run a cooperative demolition crew. Sign property work orders, dispatch excavators, bulldozers and plows, and track every worker's assignment, equipment and voxels cleared on the live crew board. Open the Fieldbook with K or hold LT and tap D-pad Down on Xbox. Use Work log for contracts, Fleet for equipment, and Keybinds for controls. Host setup, dependencies, and voice instructions are in the studio's setup guide.
-version = 31
+description = Run a cooperative demolition crew. Sign property work orders, dispatch excavators, bulldozers and plows, and see each worker's assignment and voxels cleared. Press Enter for nearby or lobby-wide text chat. Incoming messages show the sender's name and a notification tells you when someone joins. Open the Fieldbook with K or hold LT and tap D-pad Down on Xbox. Host setup and voice instructions are in the studio's setup guide.
+version = 33
 tags = Gameplay
 preview = crew-preview.png
 preview_image = crew-preview.png

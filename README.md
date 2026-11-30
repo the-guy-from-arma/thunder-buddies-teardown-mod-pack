@@ -9,7 +9,7 @@ Multiplayer demolition roleplay, with property work orders, Equipment Dispatch, 
 1. Subscribe to Demolition Crew and the vehicle packs you want in Dispatch. Admin Tools adds optional moderation. For Oak Street, subscribe to the multiplayer map. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Excavators MP](https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022) · [Bulldozers](https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166) · [Plows](https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Oak Street [MP] by Salad Fries](https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029)
 2. Host via **Multiplayer → Create → Custom Game**. Under **Subscribed**, choose **Oak Street [MP]**, **Acacia Apartments**, or **Soviet Yard [MP]** for a crew career. Built-in **Frustrum** is freeform. Enable Demolition Crew and your vehicle packs in **Global mods**. [Acacia Apartments](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) · [Soviet Yard [MP]](https://steamcommunity.com/sharedfiles/filedetails/?id=3714829395)
 3. Select **Thunder Buddies Demolition Crew** as the starting mode and hit **Play**. On Oak Street and Acacia, complete the map's setup screen and start the worksite. If the crew briefing opens over site setup, continue through the rules and close Equipment Dispatch to reach the map controls. The briefing opens again when the worksite loads.
-4. Read the early beta notice and accept the site rules. Press **K** or **R3 + D-pad Down** to open Equipment Dispatch. Open **Excavators**, **Bulldozers**, or **Plows**, pick a machine, and click **Request**. Choose **Enter cab** to drive it. Fleet capacity matches **Number of Players** in the lobby setup. Each worker can hold one assigned machine.
+4. Read the early beta notice and accept the site rules. Press **K** or **LT + D-pad Down** to open Equipment Dispatch. Open **Excavators**, **Bulldozers**, or **Plows**, pick a machine, and click **Request**. Choose **Enter cab** to drive it. Fleet capacity matches **Number of Players** in the lobby setup. Each worker can hold one assigned machine.
 5. Click **Keybinds** in Dispatch for keyboard, mouse, and default controller controls. **LMB / RMB** or **RB / LB** raise and lower the blade. **Z / X** or **D-pad Left / Right** angle either plow. The cab HUD shows blade position.
 
 For winter roleplay, turn **Winter** on in Oak Street's map options before pressing **START**. The pack supplies the equipment and controls. Oak Street supplies the weather and ground snow.
@@ -30,7 +30,7 @@ Decommission a prison complex at **Ironridge Correctional Center**, take roadsid
 
 ## Multiplayer Crew Fieldbook
 
-**Demolition Crew 31** and **Admin Tools 16** are available from their existing Unlisted Workshop listings. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
+**Demolition Crew 33** and **Admin Tools 16** are available from their existing Unlisted Workshop listings. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
 
 In Crew 31, open the Fieldbook on foot with **K** or **LT + D-pad Down**. Use **D-pad Up/Down** to highlight Work log, Fleet, or Live crew board. Press **A** to open the selected page, **Right** to move into it, and **B** to go back. The **Survey camera** button appears only for the host when Admin Tools is enabled.
 
@@ -50,7 +50,9 @@ Install **Thunder Buddies Fire Overhaul** for single-player sandbox. Press **U**
 
 ## Voice and text
 
-Enable Proximity Comms as the only chat mod in the lobby. **Enter** opens in-game text chat. For proximity voice, each player who wants to speak or listen runs the Windows companion. **K → Proximity voice** shows three live checks for the lobby, the companion link, and the voice room and microphone. Use Thunder Buddies Comms 0.5.24 or newer to keep the checks and voice bridge running when minimized. [Proximity Comms Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3812301496) · [Thunder Buddies Comms download and setup](https://github.com/the-guy-from-arma/thunder-buddies-comms)
+Demolition Crew 33 includes proximity chat. In the lobby's **Global mods**, uncheck the standalone Proximity Comms and other chat mods. **Enter** opens the composer in the upper left, **Tab** switches channels, and **Esc** closes it. On controller, click the left stick twice for the quick-chat wheel. New messages briefly show the sender's name. A separate notice shows when a player joins.
+
+For proximity voice, run Thunder Buddies Comms 0.5.24 or newer on each PC that wants to speak or listen. **K → Proximity voice** shows the lobby, companion and voice-room checks. [Thunder Buddies Comms download and setup](https://github.com/the-guy-from-arma/thunder-buddies-comms)
 
 ## Included source and dependencies
 

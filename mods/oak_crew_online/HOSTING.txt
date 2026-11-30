@@ -14,16 +14,15 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
 2. Multiplayer > Create > Custom Game. For a vanilla town choose Built-In > Frustrum.
    For career contracts, choose modern Oak Street [MP], Acacia Apartments, or Soviet Yard [MP].
 3. Enable Demolition Crew and the subscribed equipment packs under Global mods. Enable Admin Tools for host commands.
-4. Disable weapon/tool mods. For proximity chat, enable Proximity Comms (3812301496) in Global mods.
-   Turn off In-Game Chat [Multiplayer], Easy Chat and any other text chat mod in that lobby.
-   Keep your subscriptions if you want to switch back. In-Game Chat [Multiplayer] uses T.
+4. Disable weapon/tool mods. Crew 33 includes proximity chat. Uncheck the separate Proximity Comms
+   item and other chat mods in Global mods, including in any saved Host setup.
 5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
 6. On Oak Street and Acacia, complete the original map's settings and start the worksite.
    Soviet Yard [MP] and Frustrum load directly. Accept the crew rules and choose your machine.
 7. J opens the declaration. On foot, press K or hold LT and tap D-pad Down to open Crew Fieldbook.
    Use D-pad Up/Down on the sidebar, Right to move into the page, A to select, and B to go back.
    Fleet requests search for clear level ground within 22 m. Keybinds lists the equipment controls.
-   Crew controls pause while either supported chat mod owns the player's input.
+   Crew controls pause while chat owns the player's input.
    By default, accepting the rules and assigning a machine enables the sledgehammer.
    Nearby visible workers have overhead name, assignment, and equipment labels.
 8. The fleet capacity follows Number of Players in the lobby setup. A 12-player lobby starts with
@@ -48,7 +47,10 @@ CREW CAREER (DEMOLITION CREW 31)
    assignee. Scores cover players currently in the session.
 
 PROXIMITY COMMS
-1. Press Enter for text. Text chat runs in Teardown and requires no companion app.
+1. Press Enter to type or click the left stick twice for the controller quick-chat wheel.
+   The chat opens in the top left by default. Tab changes the keyboard channel.
+   New messages show the sender's name, then fade. A separate notice shows who joined.
+   Text chat runs in Teardown and requires no companion app.
 2. For live voice, install a companion on every PC that wants to speak or listen.
    On your PC, open https://github.com/the-guy-from-arma/thunder-buddies-comms/releases/latest .
    Under Assets, download the Windows portable ZIP. Choose Extract All and open Thunder Buddies Comms.exe.

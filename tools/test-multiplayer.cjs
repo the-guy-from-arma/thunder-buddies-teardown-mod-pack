@@ -17,6 +17,7 @@ function script(file) {
 const mock = read(path.join(root, 'tests', 'multiplayer-engine.lua'));
 for (const [source, checks] of [
     ['mods/oak_crew_online/crew.lua', 'crew-session.lua'],
+    ['mods/oak_crew_online/crew.lua', 'crew-comms.lua'],
     ['mods/oak_admin_tools/main.lua', 'admin-tool-policy.lua'],
 ]) {
     try {

@@ -1,5 +1,19 @@
 #version 2
 do
+#include "proximity/chat_core.lua"
+#include "proximity/voice.lua"
+#include "proximity/devices.lua"
+#include "proximity/heads.lua"
+#include "proximity/apicheck.lua"
+#include "proximity/padui.lua"
+#include "proximity/ping.lua"
+#include "proximity/agents.lua"
+end
+do
+#include "crew-comms.lua"
+end
+local CrewComms=CrewComms
+do
 #include "living-world/world.lua"
 end
 do
@@ -57,7 +71,6 @@ local crewCredentials={}
 local crewCredential
 local localAccepted, localChat = false, false
 local chatModActive='mods.available.steam-3620875552.active'
-local proximityModActive='mods.available.steam-3812301496.active'
 local weatherFireMenuReady='level.thunderbuddies.weather.fire_menu_ready'
 local weatherFireMenuRequest='level.thunderbuddies.weather.open_fire_menu'
 local crewUIActive='level.thunderbuddies.crew.ui_active'
@@ -230,6 +243,7 @@ local function driveMachine(f)
 end
 
 function server.init()
+    CrewComms.initServer()
     SetBool(crewToolReady,true)
     shared.crewBoard={}
     local level=string.lower(GetString('game.levelid'))
@@ -344,6 +358,7 @@ function server.tick(dt)
     tickTime=tickTime+dt; publishTimer=publishTimer+dt
     toolTimer=toolTimer-dt
     local players=GetAllPlayers()
+    CrewComms.serverTick(dt,players)
     local registered=toolTimer<=0 and ListKeys('game.tool')
     for _,p in ipairs(players) do
         if not crewCredentials[p] then
@@ -392,6 +407,7 @@ function server.destroy()
     end
 end
 function client.init()
+    CrewComms.initClient()
     menu='beta'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
     SetBool(crewUIActive,true)
     property,careerPage,boardPage,crewCredential=nil,1,1,nil
@@ -418,14 +434,14 @@ local function openProperty(id)
 end
 function client.entered() setMenu(''); notice='Cab ready. Controls are shown at the lower left.'; noticeTime=6 end
 local function chatHasFocus(player,openingChat)
-    if GetBool(proximityModActive) and GetBool('proxchat.typing.'..player) then return true end
+    if CrewComms.available() and GetBool('proxchat.typing.'..player) then return true end
     return localChat and (openingChat or GetBool('game.cursor.enabled'))
 end
 local function checkVoiceReady()
     local now=GetTime()
     if now<nextVoiceCheck then return end
     nextVoiceCheck=now+.4
-    if not GetBool(proximityModActive) or GetBool(chatModActive) then
+    if not CrewComms.available() or GetBool(chatModActive) then
         voicePhase,voiceChangedAt=nil,nil
         return
     end
@@ -441,6 +457,7 @@ local function checkVoiceReady()
 end
 function client.tick(dt)
     noticeTime=math.max(0,noticeTime-dt)
+    CrewComms.clientTick(dt,menu~='')
     checkVoiceReady()
     local player=GetLocalPlayer()
     local chatEnabled=GetBool(chatModActive)
@@ -471,6 +488,9 @@ function client.tick(dt)
         ServerCall('server.modal',player,paused)
         controlsPaused=paused
     end
+end
+function client.postUpdate()
+    CrewComms.postUpdate()
 end
 local amber={.17,.43,.59}; local white={.94,.96,.98}; local muted={.6,.67,.73}
 local function color(c,a) UiColor(c[1],c[2],c[3],a or 1) end
@@ -658,7 +678,7 @@ local function briefingFeatures()
         features[#features+1]={'Dynamic Weather','Host-run thunderstorms, windstorms, tornadoes, wildfires and hurricanes.',
             fireHelp}
     end
-    if GetBool(proximityModActive) and not GetBool(chatModActive) then
+    if CrewComms.available() and not GetBool(chatModActive) then
         features[#features+1]={'Crew communications','Press Enter for text. For nearby voice, open K → Proximity voice.',
             'Voice requires Thunder Buddies Comms. Choose open mic or push-to-talk.'}
     elseif GetBool(chatModActive) then
@@ -705,7 +725,7 @@ local function betaNotice(w,h)
     text(x+207,y+659,'Scan to join',13,muted)
 
     local left,right=x+356,x+1146
-    text(left,y+32,'EARLY BETA  /  BUILD 30',16,warning,true)
+    text(left,y+32,'EARLY BETA  /  BUILD 33',16,warning,true)
     text(left-3,y+58,'Demolition Crew',65,rulesInk,true)
     text(left,y+142,'Choose a property to demolish or preserve.',24,rulesInk,true)
     text(left,y+181,'Agree on work boundaries with nearby crews and follow any site orders.',19,secondary)
@@ -788,7 +808,7 @@ local function voiceConnectionLine(x,y,w,lobby,bridge,ready)
 end
 
 local function proximityPanel(w,h)
-    local enabled=GetBool(proximityModActive)
+    local enabled=CrewComms.available()
     local lobby=enabled and not GetBool(chatModActive)
     local ready=lobby and voiceChangedAt and GetTime()-voiceChangedAt<3
     local bridge=lobby and (ready or GetString('proxchat.key.talk')~='')
@@ -809,7 +829,7 @@ local function proximityPanel(w,h)
         return
     end
     local x,y=(w-1040)/2,(h-744)/2
-    local chatStatus='Ask the host to enable Proximity Comms in Global mods.'
+    local chatStatus='Restart the session with Demolition Crew as the starting mode.'
     local statusColor=safety
     if enabled then
         if GetBool(chatModActive) then chatStatus='The host must turn off In-Game Chat to use Proximity Comms.'
@@ -948,7 +968,7 @@ local function keybindPanel(w,h)
     for i,name in ipairs(guideTabs) do
         if action(x+26+(i-1)*153,y+86,142,36,name,keybindPage==i and amber or steel,white,16) then keybindPage=i end
     end
-    local proximity=GetBool(proximityModActive)
+    local proximity=CrewComms.available()
     local oldChat=GetBool(chatModActive)
     local talkKey=GetString('savegame.mod.pcvxkey')
     if talkKey=='' then talkKey='B' else talkKey=string.upper(talkKey) end
@@ -959,7 +979,7 @@ local function keybindPanel(w,h)
         {'Enter / exit machinery','E','X'},
     }
     if proximity or oldChat then
-        siteRows[#siteRows+1]={'Text chat',proximity and 'Enter' or string.upper(chatKey or 't'),'Keyboard only'}
+        siteRows[#siteRows+1]={'Text chat',proximity and 'Enter' or string.upper(chatKey or 't'),proximity and 'Click left stick twice' or 'Keyboard only'}
     end
     if proximity then siteRows[#siteRows+1]={'Proximity push to talk','Hold '..talkKey,'Keyboard only'} end
 
@@ -1179,6 +1199,7 @@ function client.draw()
             if crewCredential then ServerCall('server.careerOrder',player,crewCredential,action,id,scope) end
         end)
         if result=='close' then setMenu('career') end
+        CrewComms.draw()
         return
     end
     if controllerNav then
@@ -1285,5 +1306,6 @@ function client.draw()
         text(nx+16,ny+17,notice,16,white)
     end
     UiPop()
+    CrewComms.draw()
 end
 

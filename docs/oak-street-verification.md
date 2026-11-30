@@ -1,5 +1,14 @@
 # Multiplayer verification
 
+## Demolition Crew 33 · Proximity chat
+
+- A private Frustrum run exposed a Lua include scope error in build 32. Build 33 exports the chat module across the include boundary. The corrected build was published as Unlisted. All 106 distributed files matched the subscribed Steam download.
+- In a private Frustrum lobby on Teardown 2.2.0, the subscribed build opened the site rules and Equipment Dispatch. Enter opened the upper-left composer. Sending a test message closed the composer and displayed the channel, sender name, and text in the upper-left feed. The running companion app reported that it was connected.
+- Lua tests verified that eligible proximity and Global messages appear, distant whispers and muted messages stay hidden, and the feed expires. The simulated roster delivered one on-screen join notification to each existing player, including when a player reconnected.
+- The live tests used one client. Guest-to-guest delivery, join notices on a remote screen, and live voice range still require a second client.
+
+[Unlisted Demolition Crew Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870)
+
 ## Demolition Crew 30 · Mod pack v41
 
 Steam confirmed the Unlisted upload. The subscribed scripts and metadata matched the release. Both original maps appeared in **Multiplayer → Create → Custom Game → Subscribed**. The following checks used a private lobby with one host in Teardown 2.2.0.

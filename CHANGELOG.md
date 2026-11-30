@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## v55
+
+- Demolition Crew 33 includes proximity chat. Enter opens the composer in the upper left. New messages show the sender's name and fade after nine seconds. This build corrects the Lua module scope error found in the first Workshop upload.
+- Players see a six-second notification when another player joins. The bundled chat keeps the existing range, mute, and voice companion behavior. Leave the standalone chat mod unchecked in the Crew lobby to use the new layout.
+
 ## v54
 
 - Living World 0.6.17-alpha adds individual On, Off, and Default switches under **Fieldbook → Tools & weapons**. Changes apply for the current single-player run.
