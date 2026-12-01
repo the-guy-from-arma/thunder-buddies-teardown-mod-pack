@@ -48,6 +48,46 @@ ClearKey('level.thunderbuddies.admin.tools')
 restrictTools(1,ListKeys('game.tool'))
 assert(GetPlayerTool(1)=='sledge')
 
+SetString('game.tool.blowtorch.name','Blowtorch')
+SetString('game.tool.none.name','No tool')
+SetToolEnabled('none',true,1)
+SetString('level.thunderbuddies.admin.tools.blowtorch','on')
+restrictTools(1,ListKeys('game.tool'))
+assert(IsToolEnabled('blowtorch',1) and GetToolAmmo('blowtorch',1)==20 and IsToolEnabled('none',1))
+SetPlayerTool('blowtorch',1)
+for _=1,12 do restrictTools(1,ListKeys('game.tool')) end
+assert(GetPlayerTool(1)=='blowtorch')
+SetToolAmmo('blowtorch',0,1)
+SetPlayerTool('none',1)
+for _=1,12 do restrictTools(1,ListKeys('game.tool')) end
+assert(GetPlayerTool(1)=='none' and GetToolAmmo('blowtorch',1)==0)
+ClearKey('level.thunderbuddies.admin.tools')
+restrictTools(1,ListKeys('game.tool'))
+
+for _,id in ipairs({'3681291029','2498343049','3380825756'}) do
+    SetString('game.levelid','steam-'..id)
+    SetString('game.levelpath','D:/SteamLibrary/steamapps/workshop/content/1167630/'..id..'/main.xml')
+    server.init()
+    client.init()
+    assert(worksiteUnavailable and menu=='' and not GetBool(crewUIActive))
+    pressed={k=true}
+    client.tick(.016)
+    client.draw() -- No game UI or interactive input functions are installed yet.
+    assert(menu=='','setup must not open Crew UI')
+end
+SetString('game.levelid','steam-3714829395')
+SetString('game.levelpath','MOD/main.xml')
+assert(not IsThunderBuddiesMapSetup(),'The Soviet Yard multiplayer main.xml is a playable level')
+SetString('game.levelid','steam-3380825756')
+SetString('game.levelpath','MOD/BeforeLite.xml')
+assert(not IsThunderBuddiesMapSetup(),'Moonrise activates as soon as the host starts a variant')
+function IsMultiplayer() return false end
+server.init()
+client.init()
+assert(worksiteUnavailable and menu=='','Crew stays inactive in single-player')
+function IsMultiplayer() return true end
+worksiteUnavailable=false
+
 localAccepted,menu,device=true,'',2
 pressed={scoreboard=true}
 client.tick(.016)

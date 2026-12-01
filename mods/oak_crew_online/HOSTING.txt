@@ -22,10 +22,11 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
 4. Disable weapon/tool mods. Crew 33 includes proximity chat. Uncheck the separate Proximity Comms
    item and other chat mods in Global mods, including in any saved Host setup.
 5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
-6. On Oak Street and Acacia, complete the original map's settings and start the worksite.
-   Soviet Yard [MP] and Frustrum load directly. Accept the crew rules and choose your machine.
+6. On Oak Street and Acacia, complete the map settings and start the worksite.
    On Moonrise, choose Before(Lite) or Before(Sandbox), then Metro Station.
    Both routes have four career sites. Lite is the recommended first launch.
+   Soviet Yard [MP] and Frustrum load directly. Once the worksite loads,
+   the Crew briefing opens. Accept the rules and choose your machine.
 7. J opens the declaration. On foot, press K or hold LT and tap D-pad Down to open Crew Fieldbook.
    Use D-pad Up/Down on the sidebar, Right to move into the page, A to select, and B to go back.
    Fleet requests search for clear level ground within 22 m. Keybinds lists the equipment controls.
@@ -97,6 +98,7 @@ Admin: F8 or LT + R3 opens the Game Master camera on foot. F9 or LT + Y opens Ad
 The Fieldbook camera button and all Admin controls are host-only. Under Tools & weapons,
 Allow, Block or Default for each registered item takes effect during play. The policy
 applies to the session and to joining workers. Crew still requires rules acceptance.
+Allowing an empty Blowtorch for the first time gives it the game's standard starter fuel.
 
 
 Camera update: F8 Game Master; hold RMB look, WASD travel, Q/E lower/raise; wheel speed.

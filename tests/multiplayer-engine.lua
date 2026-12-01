@@ -3,6 +3,7 @@ local players={1,2}
 local registry={['game.tool.sledge.name']='Sledgehammer',['game.tool.gun.name']='Gun'}
 local inventory={}
 local equipped={}
+local ammo={}
 local vehicles={}
 local pressed,held={},{}
 local host,localPlayer,device=1,1,1
@@ -39,6 +40,7 @@ function GetPlayerName(player) return 'Worker '..player end
 function GetPlayerVehicle(player) return vehicles[player or localPlayer] or 0 end
 function GetLocalPlayer() return localPlayer end
 function GetTime() return 5 end
+function IsMultiplayer() return true end
 function LastInputDevice() return device end
 function InputPressed(key) return pressed[key] or false end
 function InputDown(key) return held[key] or false end
@@ -52,5 +54,10 @@ function SetToolEnabled(id,enabled,player)
 end
 function GetPlayerTool(player) return equipped[player] or '' end
 function SetPlayerTool(id,player) equipped[player]=id end
+function GetToolAmmo(id,player) return (ammo[player] or {})[id] or 0 end
+function SetToolAmmo(id,amount,player)
+    ammo[player]=ammo[player] or {}
+    ammo[player][id]=amount
+end
 function ServerCall() end
 function ClientCall() end

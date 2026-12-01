@@ -1,3 +1,9 @@
+## 0.6.19-alpha · Tool selection and map setup
+
+- On Teardown 2.2.0, Grandma's House & Property One displayed its site options during the aerial flyover without the career HUD or Fieldbook. F6 left the setup screen clear. After entering the worksite, F6 opened the Fieldbook and the Blowtorch appeared and stayed selected in slot 2 after switching Off and On.
+- Scripted checks cover the eleven local launcher paths, direct-load layouts, first-time starter fuel, retaining spent fuel, fallback selection, vehicle deferral, and separating the single-player and multiplayer loadouts.
+- Steam accepted the Unlisted runtime update. [Living World Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434)
+
 ## 0.6.18-alpha · Moonrise District
 
 - Steam Workshop map 3380825756 supplied the original Full and Lite sandbox scenes. Both builds retain the existing city geometry and share four property IDs for the metro entrance, waterfront cafes, and two office buildings.

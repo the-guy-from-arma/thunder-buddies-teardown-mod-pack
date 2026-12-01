@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## Tool selection and map setup
+
+- Demolition Crew 40 and Admin Tools 24 keep the selected tool stable after a loadout change. Allowing an empty Blowtorch for the first time supplies its standard starter fuel.
+- Crew briefing, Fleet, career HUD, and Supervisor controls start after the host enters the worksite. Standalone single-player loadouts belong to Living World.
+- Living World 0.6.19-alpha uses the same one-time tool selection and starter fuel behavior in the single-player Fieldbook.
+
 ## Moonrise District
 
 - Living World 0.6.18-alpha adds the branded Moonrise worksite and four contracts across the Full and Lite layouts.

@@ -1,4 +1,9 @@
 #version 2
+#include "living-world/map-setup-state.lua"
+do
+#include "living-world/tool-inventory.lua"
+end
+local Inventory=ToolInventory
 do
 #include "proximity/chat_core.lua"
 #include "proximity/voice.lua"
@@ -85,23 +90,24 @@ local nextVoiceCheck=0
 local chatKey, controlsPaused
 local confirm=false
 local originalTools={}
+local inventories={}
+local worksiteUnavailable=false
 local toolTimer=0
 local toolPolicy='level.thunderbuddies.admin.tools.'
 local crewToolReady='level.thunderbuddies.crew.tool_policy'
 local function restrictTools(p,registered)
     originalTools[p]=originalTools[p] or {}
-    local fallback=''
+    local inventory=inventories[p] or Inventory.new()
+    inventories[p]=inventory
     for _,id in ipairs(registered) do
-        if originalTools[p][id]==nil then originalTools[p][id]=IsToolEnabled(id,p) end
-        local mode=GetString(toolPolicy..id)
-        local enabled=accepted[p]==true and (mode=='on' or (mode~='off' and id=='sledge' and fleet[p]~=nil))
-        if IsToolEnabled(id,p)~=enabled then SetToolEnabled(id,enabled,p) end
-        if enabled and (fallback=='' or id=='sledge') then fallback=id end
+        if id~='none' then
+            if originalTools[p][id]==nil then originalTools[p][id]=IsToolEnabled(id,p) end
+            local mode=GetString(toolPolicy..id)
+            local enabled=accepted[p]==true and (mode=='on' or (mode~='off' and id=='sledge' and fleet[p]~=nil))
+            Inventory.set(inventory,id,enabled,p,mode=='on')
+        end
     end
-    local current=GetPlayerTool(p)
-    if GetPlayerVehicle(p)==0 and current~=fallback and (current=='' or not IsToolEnabled(current,p)) then
-        SetPlayerTool(fallback,p)
-    end
+    Inventory.select(inventory,registered,p)
 end
 local function valid(h) return h and h~=0 and IsHandleValid(h) end
 local function playerExists(p) for _,id in ipairs(GetAllPlayers()) do if id==p then return true end end return false end
@@ -313,6 +319,8 @@ local function driveMachine(f)
 end
 
 function server.init()
+    worksiteUnavailable=not IsMultiplayer() or IsThunderBuddiesMapSetup()
+    if worksiteUnavailable then return end
     CrewComms.initServer()
     SetBool(crewToolReady,true)
     SetBool(crewVehicleControls,true)
@@ -328,7 +336,7 @@ function server.init()
     DebugPrint('[Thunder Buddies] Demolition Crew initialized')
 end
 function server.acceptRules(p)
-    if playerExists(p) then accepted[p]=true; ClientCall(p,'client.rulesAccepted') end
+    if not worksiteUnavailable and playerExists(p) then accepted[p]=true; ClientCall(p,'client.rulesAccepted') end
 end
 function server.modal(p,open)
     if playerExists(p) and type(open)=='boolean' then SetBool('level.oak.modal.'..p,open) end
@@ -428,6 +436,7 @@ function server.enterMachine(p)
     ClientCall(p,'client.entered')
 end
 function server.tick(dt)
+    if worksiteUnavailable then return end
     tickTime=tickTime+dt; publishTimer=publishTimer+dt
     toolTimer=toolTimer-dt
     local players=GetAllPlayers()
@@ -448,6 +457,7 @@ function server.tick(dt)
         SetBool('level.oak.modal.'..p,false)
         accepted[p]=nil
         originalTools[p]=nil
+        inventories[p]=nil
         crewCredentials[p]=nil
         cooldown[p]=nil
         if fleet[p] then
@@ -473,6 +483,7 @@ function server.tick(dt)
     end
 end
 function server.destroy()
+    if worksiteUnavailable then return end
     ClearKey(crewToolReady)
     ClearKey(crewVehicleControls)
     ClearKey(bundledDozers)
@@ -484,6 +495,12 @@ function server.destroy()
     end
 end
 function client.init()
+    worksiteUnavailable=not IsMultiplayer() or IsThunderBuddiesMapSetup()
+    if worksiteUnavailable then
+        menu=''
+        SetBool(crewUIActive,false)
+        return
+    end
     CrewComms.initClient()
     menu='beta'; selected=1; fleetPage=1; keybindPage=1; noticeTime=0; localAccepted=false; localChat=false; controlsPaused=nil
     SetBool(crewUIActive,true)
@@ -533,6 +550,7 @@ local function checkVoiceReady()
     voicePhase=first
 end
 function client.tick(dt)
+    if worksiteUnavailable then return end
     noticeTime=math.max(0,noticeTime-dt)
     CrewComms.clientTick(dt,menu~='')
     checkVoiceReady()
@@ -567,7 +585,7 @@ function client.tick(dt)
     end
 end
 function client.postUpdate()
-    CrewComms.postUpdate()
+    if not worksiteUnavailable then CrewComms.postUpdate() end
 end
 local amber={.17,.43,.59}; local white={.94,.96,.98}; local muted={.6,.67,.73}
 local function color(c,a) UiColor(c[1],c[2],c[3],a or 1) end
@@ -1281,6 +1299,7 @@ local function fieldbookPanel(w,h,own,near,player)
 end
 
 function client.draw()
+    if worksiteUnavailable then return end
     local player=GetLocalPlayer()
     local chatFocused=chatHasFocus(player)
     local near=shared.crewProperty and shared.crewProperty[tostring(player)]

@@ -5,39 +5,20 @@ local Tools={
 LivingWorld.Tools=Tools
 
 function Tools.new(sledgeOnly)
-    return {sledgeOnly=sledgeOnly,modes={},original={}}
+    return {sledgeOnly=sledgeOnly,modes={},original={},inventory=ToolInventory.new()}
 end
 
 local function available(policy)
     return not policy.sledgeOnly or GetBool(Tools.ironridgeAdapter)
 end
 
-local function selectEnabled(ids)
-    local selected=GetPlayerTool(0)
-    if GetPlayerVehicle(0)~=0 or (selected~="" and IsToolEnabled(selected,0)) then return end
-    if IsToolEnabled("sledge",0) then
-        SetPlayerTool("sledge",0)
-        return
-    end
-    for _,id in ipairs(ids) do
-        if IsToolEnabled(id,0) then
-            SetPlayerTool(id,0)
-            return
-        end
-    end
-    if selected~="" then SetPlayerTool("",0) end
-end
-
 function Tools.apply(policy)
-    if not available(policy) or (not policy.sledgeOnly and next(policy.original)==nil) then return end
+    if not available(policy) or (not policy.sledgeOnly and next(policy.original)==nil and not policy.inventory.pending) then return end
     local ids=ListKeys("game.tool")
-    local selected=GetPlayerTool(0)
-    local selectedBlocked=false
     for _,id in ipairs(ids) do
-        local enabled=IsToolEnabled(id,0)
         local mode=policy.modes[id]
-        if policy.sledgeOnly or mode or policy.original[id]~=nil then
-            if policy.original[id]==nil then policy.original[id]=enabled end
+        if id~="none" and (policy.sledgeOnly or mode or policy.original[id]~=nil) then
+            if policy.original[id]==nil then policy.original[id]=IsToolEnabled(id,0) end
             local wanted
             if mode then wanted=mode=="on"
             elseif policy.sledgeOnly then wanted=id=="sledge"
@@ -45,15 +26,14 @@ function Tools.apply(policy)
                 wanted=policy.original[id]
                 policy.original[id]=nil
             end
-            if enabled~=wanted then SetToolEnabled(id,wanted,0) end
-            if id==selected then selectedBlocked=not wanted end
+            ToolInventory.set(policy.inventory,id,wanted,0,mode=="on")
         end
     end
-    if policy.sledgeOnly or selectedBlocked then selectEnabled(ids) end
+    ToolInventory.select(policy.inventory,ids,0)
 end
 
 function Tools.set(policy,id,mode)
-    if not available(policy) or type(id)~="string" or not id:match("^[%w_-]+$")
+    if not available(policy) or type(id)~="string" or id=="none" or not id:match("^[%w_-]+$")
         or not HasKey("game.tool."..id) then return false end
     if mode~="on" and mode~="off" and mode~="default" then return false end
     if mode=="default" and not policy.modes[id] then return true end
@@ -68,7 +48,7 @@ function Tools.list(policy)
     if not available(policy) then return {updateRequired=true} end
     local rows={}
     for _,id in ipairs(ListKeys("game.tool")) do
-        if id:match("^[%w_-]+$") then
+        if id~="none" and id:match("^[%w_-]+$") then
             local name=GetString("game.tool."..id..".name")
             if name:sub(1,4)=="loc@" then name=GetTranslatedStringByKey(name:sub(5)) end
             rows[#rows+1]={id=id,name=name~="" and name or id,enabled=IsToolEnabled(id,0),mode=policy.modes[id] or "default"}

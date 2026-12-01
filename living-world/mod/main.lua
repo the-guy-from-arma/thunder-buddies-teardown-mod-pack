@@ -5,11 +5,13 @@
 #include "careers/building.lua"
 #include "persistence/slots.lua"
 #include "maps/regions.lua"
+#include "maps/map-setup-state.lua"
 #include "maps/voxel-controls.lua"
 #include "npc/foreman.lua"
 #include "npc/contacts.lua"
 #include "construction/site.lua"
 #include "construction/fleet.lua"
+#include "construction/tool-inventory.lua"
 #include "construction/tools.lua"
 #include "world/settings.lua"
 #include "world/winter.lua"
@@ -224,7 +226,7 @@ local function openCareer(action,index,name)
 end
 
 function server.init()
-    if GetMaxPlayers()~=1 then return end
+    if IsMultiplayer() or IsThunderBuddiesMapSetup() then return end
     region,entry,localEdition=Regions.resolve(GetString("game.levelid"),GetString("game.levelpath"))
     if not region then return end
     shared.region,shared.entry,shared.localEdition=region.name,entry~=nil,localEdition==true

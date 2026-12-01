@@ -1,5 +1,12 @@
 # Multiplayer verification
 
+## Tool selection and setup · Demolition Crew 40 and Admin Tools 24
+
+- Teardown 2.2.0 hosted Moonrise District in a private six-slot lobby in the normal game window. The original settings and spawn selection remained clear. K and F9 did not open Crew or Admin UI there.
+- After choosing Before(Lite) and Metro Station, the Crew briefing opened. Accepting the rules opened Fleet, and closing Fleet showed the career HUD and Supervisor controls. F9 then opened the host tool policy.
+- The host allowed the Blowtorch and Sledgehammer, selected slot 1 and slot 2, and kept the chosen tool equipped. The Blowtorch displayed the lobby's existing 60.0 fuel. Scripted checks covered starter fuel when empty, stable fallback selection, and permissions for late joiners. The live check used the host alone.
+- Steam accepted both Unlisted updates. The 111 Crew files and 32 Admin Tools files in the subscribed payloads matched the publishing files.
+
 ## Moonrise District · Demolition Crew 38
 
 - Teardown 2.2.0 hosted a private six-slot lobby with the original Steam map, Demolition Crew, Excavators MP, Bulldozers, Plows, Admin Tools, and Dynamic Weather. The native **Before(Lite) → Metro Station** route loaded in the normal Teardown window.

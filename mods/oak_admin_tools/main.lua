@@ -1,4 +1,8 @@
 #version 2
+#include "map-setup-state.lua"
+do
+#include "tool-inventory.lua"
+end
 do
 #include "tool-policy.lua"
 end
@@ -11,6 +15,7 @@ do
 end
 -- Global overlay for the Thunder Buddies Demolition Crew game mode.
 local ToolPolicy=AdminToolPolicy
+local worksiteUnavailable=false
 local Vehicles,Browser=AdminVehicles,AdminVehicleBrowser
 local admins, sessions, frozen, dragged, originals = {}, {}, {}, {}, {}
 local surveys, clock, refreshAt, surveyAt = {}, 0, 0, 0
@@ -166,6 +171,8 @@ local function sampleSurvey(s)
     end
 end
 function server.init()
+    worksiteUnavailable=not IsMultiplayer() or IsThunderBuddiesMapSetup()
+    if worksiteUnavailable then return end
     shared.players={}; shared.surveys={}; shared.departed={}
     shared.governmentOrder=nil; shared.orderHistory={}; shared.orderRemaining=0
     shared.helpPings={}
@@ -276,6 +283,7 @@ function server.command(actor,credential,action,target)
     end
 end
 function server.tick(dt)
+    if worksiteUnavailable then return end
     if clock>=toolRefresh then
         ToolPolicy.apply(GetAllPlayers())
         shared.tools=ToolPolicy.list()
@@ -377,6 +385,7 @@ function server.tick(dt)
     end
 end
 function server.destroy()
+    if worksiteUnavailable then return end
     ToolPolicy.finish()
     for p in pairs(originals) do restore(p) end
 end
@@ -476,16 +485,13 @@ local function kickMember()
     kickPending={id=target.id,name=target.name,untilTime=GetTime()+5}
     client.notice('Kick requested for '..target.name..'; checking connection status.')
 end
-local oakStreetSetup=false
 local function worksiteMenuOpen()
-    return oakStreetSetup or GetBool('level.thunderbuddies.crew.ui_active')
+    return worksiteUnavailable or GetBool('level.thunderbuddies.crew.ui_active')
 end
 
 function client.init()
-    local levelPath=GetString('game.levelpath'):lower():gsub('\\','/')
-    local oakStreet=levelPath:find('/3681291029/',1,true)
-        or GetString('game.levelid'):find('steam-3681291029',1,true)
-    oakStreetSetup=oakStreet and levelPath:match('/main%.xml$')~=nil
+    worksiteUnavailable=not IsMultiplayer() or IsThunderBuddiesMapSetup()
+    if worksiteUnavailable then return end
     if HasKey('savegame.mod.padgain') then
         padGain=math.max(.25,math.min(3,GetFloat('savegame.mod.padgain')))
         padDeadzone=math.max(.05,math.min(.4,GetFloat('savegame.mod.paddeadzone')))
@@ -502,6 +508,7 @@ local function padAxis(a,b)
     return n<=padDeadzone and 0 or (v<0 and -1 or 1)*math.min(1,(n-padDeadzone)/(1-padDeadzone))
 end
 function client.tick(dt)
+    if worksiteUnavailable then return end
     local menuOpen=worksiteMenuOpen()
     if token and IsPlayerHost(GetLocalPlayer()) and not menuOpen and GetBool(cameraRequest) then
         ClearKey(cameraRequest)

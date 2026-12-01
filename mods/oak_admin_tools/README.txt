@@ -6,8 +6,8 @@ The host's Site Supervisor strip shows the active view and shortcuts in two line
 It displays the default controller chords when the controller is in use. F7
 lights up during an escort. The F9 panel contains the detailed admin controls.
 Camera controls and incoming five-second assistance requests appear in separate
-cards below the strip as needed. The HUD clears while Oak Street's property setup
-or a Demolition Crew panel is open.
+cards below the strip as needed. The HUD first appears after the map setup
+finishes. It clears while a Demolition Crew panel is open.
 Camera starts above/behind the character, angled down at the town.
 WASD moves relative to the camera. Hold RMB to look; Q/E lower/raise.
 Mouse wheel adjusts speed (2-120 m/s); Shift triples speed, Ctrl uses precise speed.
@@ -68,11 +68,13 @@ Published Unlisted: https://steamcommunity.com/sharedfiles/filedetails/?id=38474
 Enable alongside Crew Online and Machinery MP; do not select it as a game mode.
 Use only one copy (local during offline testing, subscribed Workshop online).
 
-TOOLS & WEAPONS (VERSION 15)
+TOOLS & WEAPONS
 As host, open F9 or LT + Y and choose Tools & weapons. Use Allow, Block, or Default
 next to each tool. The setting takes effect this session, including for players who
 join later. Default restores the game mode's policy. In Demolition Crew, players
-still need to accept the rules. Tool availability uses the session's existing ammo.
+still need to accept the rules. Allowing an empty Blowtorch for the first time
+supplies the game's standard starter fuel. Switching Allow off and on preserves
+the remaining fuel.
 Tool overrides reset when the level ends.
 
 References:

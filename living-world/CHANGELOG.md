@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.19-alpha
+
+- Switching a tool On in the Fieldbook keeps the equipped tool if it is still usable. Disabling it selects an available tool once. The first explicit enable of an empty Blowtorch supplies standard starter fuel.
+- The career HUD, Fieldbook, and tool rules start after map setup. The dedicated single-player runtime waits for the worksite before it initializes.
+
 ## 0.6.18-alpha
 
 - Adds Thunder Buddies Moonrise District with a branded site setup, Full and Lite layouts, four stable property contracts, street-level entry, and starting sky, hotel furnishing, and soundtrack options.
