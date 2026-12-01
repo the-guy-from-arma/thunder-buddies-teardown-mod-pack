@@ -71,7 +71,7 @@ Use only one copy (local during offline testing, subscribed Workshop online).
 TOOLS & WEAPONS
 As host, open F9 or LT + Y and choose Tools & weapons. Use Allow, Block, or Default
 next to each tool. The setting takes effect this session, including for players who
-join later. Default restores the game mode's policy. In Demolition Crew, players
+join later. Default restricts the hotbar to the sledgehammer. In Demolition Crew, players
 still need to accept the rules. Allowing an empty Blowtorch for the first time
 supplies the game's standard starter fuel. Switching Allow off and on preserves
 the remaining fuel.

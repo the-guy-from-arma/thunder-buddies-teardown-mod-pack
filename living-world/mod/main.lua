@@ -249,7 +249,8 @@ function server.init()
     if localEdition then installed=Fleet.resolve() end
     if localEdition and not entry then
         toolPolicy=Tools.new(region.id=="ironridge")
-        if toolPolicy.sledgeOnly then SetBool(Tools.ironridgeManaged,true) end
+        if toolPolicy.requiresAdapter then SetBool(Tools.ironridgeManaged,true) end
+        Tools.apply(toolPolicy)
     end
     sync(true)
 end
@@ -547,7 +548,7 @@ function server.destroy()
     if fieldbook then server.fieldbook(false) end
     if toolPolicy then
         Tools.restore(toolPolicy)
-        if toolPolicy.sledgeOnly then ClearKey(Tools.ironridgeManaged) end
+        if toolPolicy.requiresAdapter then ClearKey(Tools.ironridgeManaged) end
     end
 end
 

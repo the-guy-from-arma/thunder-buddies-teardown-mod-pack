@@ -333,6 +333,8 @@ function server.init()
     for _,s in ipairs(FindShapes('',true)) do RemoveTag(s,'unbreakable') end
     for _,b in ipairs(FindBodies('',true)) do RemoveTag(b,'unbreakable') end
     CrewCareer.init()
+    local registered=ListKeys('game.tool')
+    for _,player in ipairs(GetAllPlayers()) do restrictTools(player,registered) end
     DebugPrint('[Thunder Buddies] Demolition Crew initialized')
 end
 function server.acceptRules(p)

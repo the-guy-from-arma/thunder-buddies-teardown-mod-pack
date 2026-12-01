@@ -576,9 +576,7 @@ local function toolsPage(view)
         text(32,202,"Update the Ironridge map adapter to manage tools here.",18,c.gold,true)
         return
     end
-    local note=tools.sledgeOnly and "Ironridge defaults to the sledgehammer. Overrides last for this run."
-        or "Default follows the map's loadout. Overrides last for this run."
-    text(32,182,note,15,c.muted)
+    text(32,182,"Only the sledgehammer starts enabled. Choose On to add a tool for this run.",15,c.muted)
     local rows=tools.rows
     if #rows==0 then
         text(32,219,"No tools are registered yet.",17,c.muted)

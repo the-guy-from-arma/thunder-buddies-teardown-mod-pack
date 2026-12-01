@@ -10,6 +10,10 @@ server.setTool(1,'host-private','unregistered','off')
 assert(GetString('level.thunderbuddies.admin.tools.gun')=='')
 assert(IsToolEnabled('gun',1))
 
+ToolPolicy.apply(players)
+assert(not IsToolEnabled('gun',1) and GetPlayerTool(1)=='sledge')
+assert(IsToolEnabled('sledge',1) and IsToolEnabled('sledge',2))
+
 server.setTool(1,'host-private','gun','off')
 assert(not IsToolEnabled('gun',1) and GetPlayerTool(1)=='sledge')
 assert(shared.tools[1].id=='gun' and shared.tools[1].mode=='off')
@@ -17,11 +21,12 @@ clock=1
 server.setTool(1,'host-private','gun','on')
 assert(IsToolEnabled('gun',1) and IsToolEnabled('gun',2))
 players[3]=3
+SetToolEnabled('sledge',false,3)
 ToolPolicy.apply(players)
-assert(IsToolEnabled('gun',3))
+assert(IsToolEnabled('gun',3) and IsToolEnabled('sledge',3))
 clock=2
 server.setTool(1,'host-private','gun','default')
-assert(IsToolEnabled('gun',1) and not IsToolEnabled('gun',2) and not IsToolEnabled('gun',3))
+assert(not IsToolEnabled('gun',1) and not IsToolEnabled('gun',2) and not IsToolEnabled('gun',3))
 server.command(2,'guest-private','overview')
 assert(not sessions[2].overview)
 localPlayer=2
@@ -47,6 +52,7 @@ SetPlayerTool('none',1)
 ToolPolicy.apply(players)
 assert(GetPlayerTool(1)=='none' and GetToolAmmo('blowtorch',1)==0)
 ToolPolicy.finish()
+assert(not IsToolEnabled('blowtorch',1))
 print('PASS: host-only tools and camera, tool fallback, late joiners, default restore, and Crew policy handoff')
 
 function Vec(x,y,z) return {x or 0,y or 0,z or 0} end

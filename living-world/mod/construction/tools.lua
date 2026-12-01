@@ -4,28 +4,22 @@ local Tools={
 }
 LivingWorld.Tools=Tools
 
-function Tools.new(sledgeOnly)
-    return {sledgeOnly=sledgeOnly,modes={},original={},inventory=ToolInventory.new()}
+function Tools.new(requiresAdapter)
+    return {requiresAdapter=requiresAdapter,modes={},original={},inventory=ToolInventory.new()}
 end
 
 local function available(policy)
-    return not policy.sledgeOnly or GetBool(Tools.ironridgeAdapter)
+    return not policy.requiresAdapter or GetBool(Tools.ironridgeAdapter)
 end
 
 function Tools.apply(policy)
-    if not available(policy) or (not policy.sledgeOnly and next(policy.original)==nil and not policy.inventory.pending) then return end
+    if not available(policy) then return end
     local ids=ListKeys("game.tool")
     for _,id in ipairs(ids) do
-        local mode=policy.modes[id]
-        if id~="none" and (policy.sledgeOnly or mode or policy.original[id]~=nil) then
+        if id~="none" then
             if policy.original[id]==nil then policy.original[id]=IsToolEnabled(id,0) end
-            local wanted
-            if mode then wanted=mode=="on"
-            elseif policy.sledgeOnly then wanted=id=="sledge"
-            else
-                wanted=policy.original[id]
-                policy.original[id]=nil
-            end
+            local mode=policy.modes[id]
+            local wanted=mode=="on" or (mode==nil and id=="sledge")
             ToolInventory.set(policy.inventory,id,wanted,0,mode=="on")
         end
     end
@@ -37,7 +31,6 @@ function Tools.set(policy,id,mode)
         or not HasKey("game.tool."..id) then return false end
     if mode~="on" and mode~="off" and mode~="default" then return false end
     if mode=="default" and not policy.modes[id] then return true end
-    if policy.original[id]==nil then policy.original[id]=IsToolEnabled(id,0) end
     if mode=="default" then policy.modes[id]=nil
     else policy.modes[id]=mode end
     Tools.apply(policy)
@@ -58,7 +51,7 @@ function Tools.list(policy)
         if a.name==b.name then return a.id<b.id end
         return a.name:lower()<b.name:lower()
     end)
-    return {rows=rows,sledgeOnly=policy.sledgeOnly}
+    return {rows=rows}
 end
 
 function Tools.restore(policy)

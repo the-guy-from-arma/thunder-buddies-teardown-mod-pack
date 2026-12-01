@@ -39,7 +39,7 @@ For Moonrise, install the current runtime and pass `-Map 'Moonrise District'` to
 
 Use **D-pad Up and Down** to highlight a Fieldbook page. Press **A** to open it. Use **Left and Right** to move between the sidebar and the page controls, and press **B** to go back. Press **A** on a text field to open the on-screen keyboard. Choose **Done** to fill the field or press **B** to cancel the edit.
 
-Open **Tools & weapons** to set each registered tool to **On**, **Off**, or **Default**. Changes take effect during play and last until you leave or restart the map. **Default** restores the worksite's normal loadout. If Ironridge asks for an adapter update, run the current installer with `-Map 'Ironridge Correctional Center'` and reopen the map.
+Open **Tools & weapons** to set each registered tool to **On**, **Off**, or **Default**. Living World starts with the sledgehammer. Choose **On** to add a tool to the hotbar during this run. **Default** locks the tool again and keeps the sledgehammer available. If Ironridge asks for an adapter update, run the current installer with `-Map 'Ironridge Correctional Center'` and reopen the map.
 
 The GitHub ZIP includes the shared career mod and the city installer. Replace the career mod once to update the Fieldbook, controls, and contract screens on every supported map. Omit `-Map` to update all editions in one pass when Downtown, Voxel Plaza and Fernway City are installed. Add `-RefreshWorkshop` to rebuild from updated Workshop files. The installer backs up the local editions before replacement and preserves the original creator credits.
 

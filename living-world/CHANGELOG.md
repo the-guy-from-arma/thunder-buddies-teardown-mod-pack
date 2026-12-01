@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.20-alpha
+
+- Start Living World worksites with the sledgehammer. Choose **On** in **Tools & weapons** to add any other item to the hotbar. Default restores the restricted loadout.
+
 ## 0.6.19-alpha
 
 - Switching a tool On in the Fieldbook keeps the equipped tool if it is still usable. Disabling it selects an available tool once. The first explicit enable of an empty Blowtorch supplies standard starter fuel.

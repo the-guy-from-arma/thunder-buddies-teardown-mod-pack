@@ -43,7 +43,7 @@ Walk up to a property, use **Interact**, and sign a partial or full contract. Si
 
 Every new multiplayer lobby starts the crew clock at **Day 1, 07:00**.
 
-In Admin Tools, the host can open **F9 → Tools & weapons** and choose **Allow**, **Block**, or **Default** beside each item. The session-wide policy applies in play, including to late joiners. Default restores the game mode’s policy.
+In **Thunder Buddies Demolition Crew**, the host can open **F9 → Tools & weapons** and choose **Allow**, **Block**, or **Default** beside each item. Only explicitly allowed extras appear in the hotbar. Default restores the Crew sledgehammer policy. The session-wide setting also applies to late joiners. Teardown's **No Game Mode** sandbox restores the stock tools every frame.
 
 ## Dynamic Weather
 

@@ -25,29 +25,21 @@ end
 
 function ToolPolicy.apply(players)
     if GetBool(crewReady) then return end
-    local overrides=ListKeys(prefix:sub(1,-2))
+    local registered=ListKeys('game.tool')
     for _,player in ipairs(players) do
-        local snapshot=originals[player]
-        if not snapshot and #overrides>0 then
-            snapshot={}
-            originals[player]=snapshot
-        end
-        if snapshot then
-            local inventory=inventories[player] or Inventory.new()
-            inventories[player]=inventory
-            for id,enabled in pairs(snapshot) do
-                if not HasKey(modeKey(id)) then
-                    Inventory.set(inventory,id,enabled,player,false)
-                    snapshot[id]=nil
-                end
-            end
-            for _,id in ipairs(overrides) do
+        local snapshot=originals[player] or {}
+        originals[player]=snapshot
+        local inventory=inventories[player] or Inventory.new()
+        inventories[player]=inventory
+        for _,id in ipairs(registered) do
+            if id~='none' then
                 if snapshot[id]==nil then snapshot[id]=IsToolEnabled(id,player) end
-                local enabled=GetString(modeKey(id))=='on'
-                Inventory.set(inventory,id,enabled,player,enabled)
+                local mode=GetString(modeKey(id))
+                local enabled=mode=='on' or (mode=='' and id=='sledge')
+                Inventory.set(inventory,id,enabled,player,mode=='on')
             end
-            if inventory.pending then Inventory.select(inventory,ListKeys('game.tool'),player) end
         end
+        Inventory.select(inventory,registered,player)
     end
 end
 
@@ -67,7 +59,13 @@ end
 
 function ToolPolicy.finish()
     ClearKey(prefix:sub(1,-2))
-    ToolPolicy.apply(GetAllPlayers())
+    if not GetBool(crewReady) then
+        for _,player in ipairs(GetAllPlayers()) do
+            for id,enabled in pairs(originals[player] or {}) do
+                if HasKey('game.tool.'..id) then SetToolEnabled(id,enabled,player) end
+            end
+        end
+    end
     originals={}
     inventories={}
 end

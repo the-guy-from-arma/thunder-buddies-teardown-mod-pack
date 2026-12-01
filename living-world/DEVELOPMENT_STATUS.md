@@ -1,3 +1,8 @@
+## 0.6.20-alpha · Opt-in loadout
+
+- On the installed Acacia Apartments map in Teardown 2.2.0, the hotbar started with only the sledgehammer. Turning on the Blowtorch added slot 2 and supplied 20 fuel. Returning it to Default removed it and equipped the sledgehammer.
+- The Lua test covered starting loadouts, one-tool overrides, late tool registration, restoring the restriction, and preserving ammo across all eleven map adapters and their tested variants.
+
 ## 0.6.19-alpha · Tool selection and map setup
 
 - On Teardown 2.2.0, Grandma's House & Property One displayed its site options during the aerial flyover without the career HUD or Fieldbook. F6 left the setup screen clear. After entering the worksite, F6 opened the Fieldbook and the Blowtorch appeared and stayed selected in slot 2 after switching Off and On.

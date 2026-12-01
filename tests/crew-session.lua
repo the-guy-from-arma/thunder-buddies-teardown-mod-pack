@@ -64,6 +64,25 @@ assert(GetPlayerTool(1)=='none' and GetToolAmmo('blowtorch',1)==0)
 ClearKey('level.thunderbuddies.admin.tools')
 restrictTools(1,ListKeys('game.tool'))
 
+-- A newly loaded multiplayer worksite locks the native inventory immediately.
+local initCareer,initComms=CrewCareer.init,CrewComms.initServer
+CrewCareer.init=function() end
+CrewComms.initServer=function() end
+function GetMaxPlayers() return 6 end
+function FindShapes() return {} end
+function FindBodies() return {} end
+function DebugPrint() end
+local previousAcceptance,previousFleet=accepted,fleet
+accepted,fleet={},{}
+SetToolEnabled('gun',true,1)
+SetToolEnabled('sledge',true,1)
+SetPlayerTool('gun',1)
+server.init()
+assert(not IsToolEnabled('gun',1) and not IsToolEnabled('sledge',1))
+assert(GetPlayerTool(1)=='none')
+accepted,fleet=previousAcceptance,previousFleet
+CrewCareer.init,CrewComms.initServer=initCareer,initComms
+
 for _,id in ipairs({'3681291029','2498343049','3380825756'}) do
     SetString('game.levelid','steam-'..id)
     SetString('game.levelpath','D:/SteamLibrary/steamapps/workshop/content/1167630/'..id..'/main.xml')

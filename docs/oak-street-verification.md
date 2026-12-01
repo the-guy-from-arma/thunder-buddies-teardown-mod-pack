@@ -1,5 +1,12 @@
 # Multiplayer verification
 
+## Opt-in loadout · Demolition Crew 41 and Admin Tools 25
+
+- Hosted Frustrum in a private six-slot session using the normal game window in Teardown 2.2.0. After accepting the Crew rules and requesting a PC-350-B, the host's hotbar contained only the sledgehammer. Trying slot 3 left the sledgehammer selected.
+- The host selected **Allow** for the Blowtorch in **F9 → Tools & weapons**. The Blowtorch became selectable in slot 2 and was the only extra item. Selecting **Default** removed it and switched back to the sledgehammer.
+- The same map with **No Game Mode** exposed the stock weapons. Teardown's built-in sandbox script grants all registered tools each tick in that mode. The restricted lobby setup uses **Thunder Buddies Demolition Crew**.
+- Scripted checks covered restrictions at startup and on late joins. The live session used the host alone. Steam accepted both Unlisted updates, and all 111 Crew files and 32 Admin Tools files in the subscribed copies matched the upload files.
+
 ## Tool selection and setup · Demolition Crew 40 and Admin Tools 24
 
 - Teardown 2.2.0 hosted Moonrise District in a private six-slot lobby in the normal game window. The original settings and spawn selection remained clear. K and F9 did not open Crew or Admin UI there.

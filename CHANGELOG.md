@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## Opt-in tool loadouts
+
+- Living World 0.6.20-alpha starts with the sledgehammer. Enable each extra tool individually.
+- Demolition Crew 41 applies its tool restrictions at worksite startup. The sledgehammer still unlocks by default after rules acceptance and machine assignment. Other tools require the host's **Allow** setting.
+- Admin Tools 25 uses the sledgehammer as its default when it controls the inventory. Teardown's **No Game Mode** sandbox restores the stock tools every frame. Select **Thunder Buddies Demolition Crew** for the multiplayer loadout.
+
 ## Tool selection and map setup
 
 - Demolition Crew 40 and Admin Tools 24 keep the selected tool stable after a loadout change. Allowing an empty Blowtorch for the first time supplies its standard starter fuel.
