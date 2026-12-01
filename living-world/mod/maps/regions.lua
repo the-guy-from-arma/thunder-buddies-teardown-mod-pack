@@ -142,6 +142,17 @@ Regions.register("downtown", {
     end
 })
 
+Regions.register("moonrise", {
+    name="Moonrise District",
+    localFolder="thunder_buddies_moonrise_district",
+    hint="Visit the metro entrance, the waterfront cafes, or either office building.",
+    buildingLabels={"Metro entrance","Waterfront cafes","West office building","East office building"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_moonrise_district")
+            and (path:match("/beforelite%.xml$") or path:match("/before%.xml$"))~=nil
+    end
+})
+
 Regions.register("voxelplaza", {
     name="Voxel Plaza",
     localFolder="thunder_buddies_voxel_plaza",

@@ -17,6 +17,13 @@ local oakProperties={
     {27,2,29,-68,-39}, {28,63,88,-83,-52}, {0,-82,-24,-91,-40},
 }
 
+local moonriseProperties={
+    {1,-46,-32,-46,-18,"Metro entrance",top=28},
+    {2,87,118,10,58,"Waterfront cafes",top=45},
+    {3,79,114,-101,-54,"West office building"},
+    {4,79,114,-159,-104,"East office building"},
+}
+
 local districts={
     {name="Oak Street", workshop="3681291029", scene="2025.xml", prefix="o", minimum=10, bottom=-3, top=21, standing=3, properties=oakProperties},
     {name="Acacia Apartments", workshop="2498343049", scene="map.xml", prefix="a", minimum=1, bottom=1, top=110, standing=3, properties={
@@ -28,6 +35,10 @@ local districts={
         {1,5,73,15,38,"Furnished apartment block"},
         {2,74,100,-64,7,"Secondary apartment block"},
     }},
+    {name="Moonrise District", workshop="3380825756", scene="before.xml", liteScene="beforelite.xml",
+        localFolder="thunder_buddies_moonrise_district", prefix="m", minimum=4, bottom=14, top=83,
+        standing=16.4, breakableOnly=true, properties=moonriseProperties,
+        labels={"Metro entrance","Waterfront cafes","West office building","East office building"}},
 }
 
 local world,lots,byShape,ordered
@@ -59,9 +70,21 @@ end
 local function districtFor(path,id)
     local scene=path:match("([^/:]+)$")
     for _,district in ipairs(districts) do
-        if scene==district.scene and (id=="steam-"..district.workshop or path:find(district.workshop,1,true)
-            or (district.prefix=="o" and HasKey("mods.available.steam-"..district.workshop))) then
+        local localMatch=district.localFolder
+            and (id=="local-"..district.localFolder:gsub("_","-") or path:find("/"..district.localFolder.."/",1,true))
+        if (scene==district.scene or (district.liteScene and scene==district.liteScene))
+            and (localMatch or id=="steam-"..district.workshop or path:find(district.workshop,1,true)
+                or (district.prefix=="o" and HasKey("mods.available.steam-"..district.workshop))) then
             return district
+        end
+    end
+end
+
+local function clearMoonriseRatingPrompts()
+    local prefix="Thank you for downloading the map!"
+    for _,shape in ipairs(FindShapes("",true)) do
+        if GetDescription(shape):sub(1,#prefix)==prefix then
+            SetDescription(shape,"")
         end
     end
 end
@@ -74,11 +97,13 @@ local function surveyedLots(district)
         local id=string.format("%s%010x",district.prefix,number)
         label=label or (number==0 and "Gas station" or number.." Oak St.")
         local lot={id=id,label=label,total=0,parts={}}
+        local top=box.top or district.top
         QueryRequire("physical")
-        for _,shape in ipairs(QueryAabbShapes(Vec(x0,district.bottom,z0),Vec(x1,district.top,z1))) do
+        for _,shape in ipairs(QueryAabbShapes(Vec(x0,district.bottom,z0),Vec(x1,top,z1))) do
             local a,b=GetShapeBounds(shape)
             local inside=a[1]>=x0 and b[1]<=x1 and a[3]>=z0 and b[3]<=z1
-            if inside and b[2]>district.standing and a[2]<district.top-1 and not IsBodyDynamic(GetShapeBody(shape)) then
+            if inside and b[2]>district.standing and a[2]<top-1 and not IsBodyDynamic(GetShapeBody(shape))
+                and (not district.breakableOnly or not HasTag(shape,"unbreakable")) then
                 local voxels=GetShapeVoxelCount(shape)
                 if voxels>0 then
                     lot.total=lot.total+voxels
@@ -87,7 +112,7 @@ local function surveyedLots(district)
             end
         end
         if #lot.parts>=8 and lot.total>=1000 then
-            lot.point=Vec((x0+x1)*.5,5,(z0+z1)*.5)
+            lot.point=Vec((x0+x1)*.5,math.max(5,district.bottom),(z0+z1)*.5)
             result[id]=lot
             count=count+1
         end
@@ -127,7 +152,8 @@ function CrewCareer.init()
     local path=GetString("game.levelpath"):lower():gsub("\\","/")
     local id=GetString("game.levelid"):lower()
     local district=districtFor(path,id)
-    lots=Buildings.index()
+    if district and district.properties==moonriseProperties then clearMoonriseRatingPrompts() end
+    lots=Buildings.index(district and district.labels)
     if district and not next(lots) then lots=surveyedLots(district) end
     if not next(lots) then return end
     region=district and district.name or "Demolition district"

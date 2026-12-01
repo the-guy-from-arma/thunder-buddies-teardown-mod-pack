@@ -10,6 +10,7 @@ Every map ZIP includes the editable Living World runtime, the installer, and a q
 
 | Living World edition | Worksite | Editable ZIP | Workshop dependency |
 | --- | --- | --- | --- |
+| **Moonrise District** | Four coastal-city worksites, with Full and Lite layouts | [Source ZIP](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/archive/refs/heads/main.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3380825756) |
 | **Crosswind Expressway** | Highway service roads, a cable-stayed crossing, and four roadside jobs | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.17-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2450686704) |
 | **Riverside Quarter** | Furnished apartment blocks and six walk-up work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Riverside-Quarter-0.6.17-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2883159175) |
 | **Ironridge Correctional Center** | Maximum-security complex with intake, a vehicle bay, and four demolition work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.17-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3047993521) |
@@ -34,6 +35,8 @@ Every map ZIP includes the editable Living World runtime, the installer, and a q
 4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Pass the names of your chosen maps to `-Map`.
 5. Press **F6** or click the right stick (**R3**) on an Xbox controller to open the Contractor Fieldbook, then choose or create a career. Open **Fleet** to dispatch excavators, bulldozers, and plows. Face a local and press **E** or your bound **Interact** action. The conversation adds them to **People** and records the work lead.
 
+For Moonrise, install the current runtime and pass `-Map 'Moonrise District'` to the city installer. Use the street-level entrance to quote work at the metro, the waterfront cafes, and two office buildings. Both sandbox layouts use the same property IDs, and Lite is selected by default.
+
 Use **D-pad Up and Down** to highlight a Fieldbook page. Press **A** to open it. Use **Left and Right** to move between the sidebar and the page controls, and press **B** to go back. Press **A** on a text field to open the on-screen keyboard. Choose **Done** to fill the field or press **B** to cancel the edit.
 
 Open **Tools & weapons** to set each registered tool to **On**, **Off**, or **Default**. Changes take effect during play and last until you leave or restart the map. **Default** restores the worksite's normal loadout. If Ironridge asks for an adapter update, run the current installer with `-Map 'Ironridge Correctional Center'` and reopen the map.
@@ -56,6 +59,7 @@ Each map loads in its own session and uses the shared career saves. The merged C
 | Crosswind Expressway | `crosswind_expressway.xml` | 4 |
 | Riverside Quarter | `riverside_quarter.xml` | 6 |
 | Ironridge Correctional Center | `level.xml` | 4 |
+| Moonrise District | `BeforeLite.xml`, `Before.xml` | 4 |
 
 Find the new editions under `thunder_buddies_acacia_apartments` and `thunder_buddies_soviet_yard`. Grandma's House is under `thunder_buddies_living_houses`. On its setup screen, turn off **Property One** to play with Grandma's House alone.
 
@@ -73,6 +77,7 @@ The city editions open with a live aerial view and a compact site setup panel in
 | Crosswind Expressway | Original sunset or clear daylight. Two extra groups of drivable vehicles are off by default. Quote work at one roadside canopy or three bus shelters. |
 | Riverside Quarter | Original lighting or clear daylight. Quote work at six apartment buildings with their original interiors. |
 | Ironridge Correctional Center | Closed for work by default. The **Prison activity** setting can load NPCs in the yard, the wings, or both. Patrol and parked vehicles start off. Facility lights start on. |
+| Moonrise District | Full or Lite layout, four starting sky choices, Lotus Hotel furnishings, and optional map audio. It opens on a city still so the gameplay scene loads once. |
 
 Ironridge starts with the sledgehammer and dispatched machinery. Use **Fieldbook → Fleet** to bring equipment to the prison, or **Tools & weapons** to change the loadout for the current run. The sandbox Spawn and Creative menus are disabled in this edition.
 

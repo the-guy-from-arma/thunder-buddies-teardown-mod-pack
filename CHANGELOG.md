@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## Moonrise District
+
+- Living World 0.6.18-alpha adds the branded Moonrise worksite and four contracts across the Full and Lite layouts.
+- Demolition Crew recognizes both of the original Workshop sandbox scenes and gives them a shared four-property crew ledger.
+- Demolition Crew 39 and the Living World map adapter remove the Steam rating banner from the Metro welcome props in both sandbox layouts.
+
 ## v62
 
 - Demolition Crew 37 uses separate boom and stick speeds on the PC-450 and PC-375. Released controls hold joint position, and the PC-375 drives both bucket hinges.

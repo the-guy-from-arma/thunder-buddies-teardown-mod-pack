@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)] [string] $WorkshopRoot,
     [string] $ModRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'),
-    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter','Ironridge Correctional Center')] [string[]] $Map,
+    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter','Ironridge Correctional Center','Moonrise District')] [string[]] $Map,
     [switch] $RefreshWorkshop
 )
 
@@ -26,6 +26,8 @@ $optional = @(
        Description='Thunder Buddies Studios Living World. Quote apartment demolition in a riverside neighborhood of furnished blocks, tree-lined streets, and an island crossing.' }
     @{ Id='3047993521'; Key='ironridge'; Folder='thunder_buddies_ironridge'; Name='Ironridge Correctional Center'; Credit='PrismDL'; Scene='level.xml'; Preview='previews/preview.jpg'; StaticPreview=$true
        Description='Thunder Buddies Studios Living World. Decommission a maximum-security complex, from intake offices and the vehicle bay to two enclosed cell wings.' }
+    @{ Id='3380825756'; Key='moonrise'; Folder='thunder_buddies_moonrise_district'; Name='Moonrise District'; Credit='-Sky_True_Vision_UA-'; Scene='BeforeLite.xml'; Preview='menu/sunny.png'; StaticPreview=$true
+       Description='Thunder Buddies Studios Living World. Take demolition contracts around an intact coastal city with furnished apartments, office towers, a metro station, and waterfront cafes.' }
 )
 $cities += @($optional | Where-Object {
     $_.Name -in $Map -or (Test-Path -LiteralPath (Join-Path $workshop.FullName "$($_.Id)/info.txt"))
@@ -263,6 +265,17 @@ foreach ($city in $cities) {
             Install-LivingWorldIronridgeTools $xml $stage $launcherRoot
             Save-Scene $xml $scene
             Write-Host 'Ironridge Correctional Center has four structural contracts.'
+        }
+        '3380825756' {
+            foreach ($variant in 'BeforeLite.xml','Before.xml') {
+                $variantPath = Join-Path $stage $variant
+                $xml = Get-Scene $variantPath
+                Add-LivingWorldMoonriseSites $xml
+                Set-LivingWorldMoonriseEntry $xml
+                Save-Scene $xml $variantPath
+            }
+            Repair-LivingWorldMoonriseAudio $stage
+            Write-Host 'Moonrise District has four construction sites in both sandbox layouts.'
         }
     }
     $options = Join-Path $stage 'options.lua'

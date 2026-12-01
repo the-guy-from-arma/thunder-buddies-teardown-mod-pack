@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.18-alpha
+
+- Adds Thunder Buddies Moonrise District with a branded site setup, Full and Lite layouts, four stable property contracts, street-level entry, and starting sky, hotel furnishing, and soundtrack options.
+- Uses built-in sound fallbacks where the original city package lacks a referenced audio file. Removes the legacy debris cleanup callback from the Living World edition.
+- Removes the Steam rating banner from the Metro welcome props in both sandbox layouts.
+
 ## 0.6.17-alpha
 
 - Added **Tools & weapons** to the single-player Fieldbook. Set individual tools to **On**, **Off**, or **Default** during play, using a mouse or the Xbox D-pad and A.

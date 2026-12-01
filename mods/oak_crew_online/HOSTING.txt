@@ -9,11 +9,12 @@ Admin Tools: https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543
 Optional Oak Street [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029
 Optional Acacia Apartments: https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049
 Optional Soviet Yard [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3714829395
+Optional Volia City - Moonrise District [MP]: https://steamcommunity.com/sharedfiles/filedetails/?id=3380825756
 Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id=3847658254
 
 1. Subscribe to Crew, Excavators MP, Plows, and optionally Admin Tools. Use downloaded Workshop copies unchanged.
 2. Multiplayer > Create > Custom Game. For a vanilla town choose Built-In > Frustrum.
-   For career contracts, choose modern Oak Street [MP], Acacia Apartments, or Soviet Yard [MP].
+   For career contracts, choose modern Oak Street [MP], Acacia Apartments, Soviet Yard [MP], or Volia City - Moonrise District [MP].
 3. Enable Demolition Crew and the subscribed equipment packs under Global mods.
    Crew includes the Compact and Armored Dozers in Dispatch. Admin Tools 23 can also
    place them through Game Master. The standalone pack is available for other modes.
@@ -23,6 +24,8 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
 5. Starting Game Mode: Thunder Buddies Demolition Crew > Play.
 6. On Oak Street and Acacia, complete the original map's settings and start the worksite.
    Soviet Yard [MP] and Frustrum load directly. Accept the crew rules and choose your machine.
+   On Moonrise, choose Before(Lite) or Before(Sandbox), then Metro Station.
+   Both routes have four career sites. Lite is the recommended first launch.
 7. J opens the declaration. On foot, press K or hold LT and tap D-pad Down to open Crew Fieldbook.
    Use D-pad Up/Down on the sidebar, Right to move into the page, A to select, and B to go back.
    Fleet requests search for clear level ground within 22 m. Keybinds lists the equipment controls.
@@ -35,7 +38,7 @@ Optional Dynamic Weather: https://steamcommunity.com/sharedfiles/filedetails/?id
 9. Share the current lobby invite code with a second Teardown player to verify joining, delivery, and independent controls.
 
 CREW CAREER (DEMOLITION CREW 31)
-1. Load the modern Oak Street [MP] layout, Acacia Apartments, or Soviet Yard [MP] and accept the crew rules.
+1. Load a supported career layout and accept the crew rules.
 2. In the Crew Fieldbook, select Work log to see the property ledger, assignees, and team wallet.
 3. Walk to the chosen building and use the displayed Interact control. Sign a partial
    (40% clearance) or full (90% clearance) demolition work order before starting.

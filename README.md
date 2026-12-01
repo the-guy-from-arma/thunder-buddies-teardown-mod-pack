@@ -8,9 +8,11 @@ Multiplayer demolition roleplay, with property work orders, Equipment Dispatch, 
 
 1. Subscribe to Demolition Crew and the vehicle packs you want in Dispatch. Admin Tools adds optional moderation. For Oak Street, subscribe to the multiplayer map. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Excavators MP](https://steamcommunity.com/sharedfiles/filedetails/?id=3847424022) · [Bulldozers](https://steamcommunity.com/sharedfiles/filedetails/?id=3847671166) · [Plows](https://steamcommunity.com/sharedfiles/filedetails/?id=3847670477) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Oak Street [MP] by Salad Fries](https://steamcommunity.com/sharedfiles/filedetails/?id=3681291029)
 2. Host via **Multiplayer → Create → Custom Game**. Under **Subscribed**, choose **Oak Street [MP]**, **Acacia Apartments**, or **Soviet Yard [MP]** for a crew career. Built-in **Frustrum** is freeform. Enable Demolition Crew and your vehicle packs in **Global mods**. The Compact and Armored Dozers come with Demolition Crew and can also be placed with Admin Tools 23. [Acacia Apartments](https://steamcommunity.com/sharedfiles/filedetails/?id=2498343049) · [Soviet Yard [MP]](https://steamcommunity.com/sharedfiles/filedetails/?id=3714829395)
-3. Select **Thunder Buddies Demolition Crew** as the starting mode and hit **Play**. On Oak Street and Acacia, complete the map's setup screen and start the worksite. If the crew briefing opens over site setup, continue through the rules and close Equipment Dispatch to reach the map controls. The briefing opens again when the worksite loads.
+3. Select **Thunder Buddies Demolition Crew** as the starting mode and hit **Play**. On Oak Street, Acacia, and Moonrise, complete map setup. If the crew briefing opens over site setup, continue through the rules and close Equipment Dispatch to reach the map controls. The briefing opens again when the worksite loads.
 4. Read the early beta notice and accept the site rules. Press **K** or **LT + D-pad Down** to open Equipment Dispatch. Open **Excavators**, **Bulldozers**, or **Plows**, pick a machine, and click **Request**. Choose **Enter cab** to drive it. Fleet capacity matches **Number of Players** in the lobby setup. Each worker can hold one assigned machine.
 5. Open **Keybinds** in Dispatch for equipment controls. **Z / X** or **D-pad Left / Right** opens and closes excavator buckets and claw jaws. On the PC-350-B, hold **R3** and use **D-pad Left / Right** to rotate the claw. **C / V** rotates it on keyboard. **LMB / RMB** or **RB / LB** raise and lower a blade. **Z / X** or **D-pad Left / Right** angles either plow.
+
+For Moonrise multiplayer, choose the original Workshop map under **Subscribed**, then **Before(Lite) → Metro Station**. **Before(Sandbox)** gives the same four Crew work orders. [Volia City – Moonrise District on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3380825756)
 
 For winter roleplay, turn **Winter** on in Oak Street's map options before pressing **START**. The pack supplies the equipment and controls. Oak Street supplies the weather and ground snow.
 
@@ -20,10 +22,11 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. Each of the ten standalone maps has an editable ZIP and uses the same career saves, work orders, and equipment dispatch. The Unlisted Workshop item supplies the shared runtime. Install the map adapters using the Windows pack. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Living-World-0.6.17-alpha.zip)
+Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. The maps share career saves, work orders, and equipment dispatch. The Unlisted Workshop item supplies the career runtime. The 0.6.17 Windows ZIP covers the previous ten maps. Use the current installer for Moonrise District. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Living-World-0.6.17-alpha.zip)
 
 | New map | Work you can take | Download |
 | --- | --- | --- |
+| **Moonrise District** | Quote work at the metro entrance, waterfront cafes, and two office buildings. | [Build from the official map with the Living World installer](living-world/README.md#install-and-play) |
 | **Ironridge Correctional Center** | Take work orders at intake, the vehicle bay, and two cell wings. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.17-alpha.zip) |
 | **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.17-alpha.zip) |
 | **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Riverside-Quarter-0.6.17-alpha.zip) |
@@ -63,7 +66,7 @@ For proximity voice, run Thunder Buddies Comms 0.5.24 or newer on each PC that w
 | Project | Where to find it |
 | --- | --- |
 | Demolition Crew, Equipment Dispatch, keybinds, and co-op work orders | [mods/oak_crew_online](mods/oak_crew_online) |
-| Single-player career, seven launchers, and their installers | [living-world](living-world) |
+| Single-player career, city launchers, and their installers | [living-world](living-world) |
 | Compact Dozer and Armored Dozer | [Thunder Buddies Bulldozers](mods/thunder_buddies_bulldozers) |
 | Municipal Plow and Pickup Plow | [Thunder Buddies Plows](mods/thunder_buddies_plows) |
 | Admin Tools, Game Master camera, player roster, help pings and government orders | [mods/oak_admin_tools](mods/oak_admin_tools) |

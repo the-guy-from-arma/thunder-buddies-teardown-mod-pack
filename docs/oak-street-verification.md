@@ -1,5 +1,17 @@
 # Multiplayer verification
 
+## Moonrise District · Demolition Crew 38
+
+- Teardown 2.2.0 hosted a private six-slot lobby with the original Steam map, Demolition Crew, Excavators MP, Bulldozers, Plows, Admin Tools, and Dynamic Weather. The native **Before(Lite) → Metro Station** route loaded in the normal Teardown window.
+- The Fieldbook showed Moonrise District on Day 1, a $500 crew wallet, all four property entries, and three fleet categories. Opening the Metro entrance work order away from its signing area showed the on-site requirement.
+- Script tests check Full and Lite map detection, exclusion of story layouts, the four site surveys, and the work-order save format. The host test covered Lite and stopped before contract completion. Remote guest sync still needs a live test.
+- Steam accepted the Unlisted update and delivered all 109 files with matching hashes. The original map logs missing sound files and a legacy debris-cleanup script error during multiplayer load. The host reached the worksite and opened the Fieldbook.
+
+## Moonrise Metro banner · Demolition Crew 39
+
+- In a new private lobby, the Metro Station spawn in **Before(Lite)** showed the normal career HUD without the Steam rating banner seen at the same viewpoint in Crew 38. Steam delivered 109 matching payload files. The session used one standard Teardown window.
+- Scripted checks cover banner removal in both crew sandbox layouts, preservation of other descriptions, and exclusion of story and unrelated maps. The single-player installer removed exactly three descriptions from each layout and preserved the voxel elements. The multiplayer retest used the host only.
+
 ## Oak Street canopy collapse · Mass Based Collateral
 
 The mod installed and appeared in the general Mod Manager. Its downloaded metadata lacks the multiplayer declaration, and the item was absent from the private Oak Street lobby's mod picker. [Steam Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=2962034085) · [Teardown multiplayer modding guide](https://teardowngame.com/modding-mp/)

@@ -1,3 +1,10 @@
+## 0.6.18-alpha · Moonrise District
+
+- Steam Workshop map 3380825756 supplied the original Full and Lite sandbox scenes. Both builds retain the existing city geometry and share four property IDs for the metro entrance, waterfront cafes, and two office buildings.
+- Teardown 2.2.0 opened the branded launcher and both sandbox layouts. The Lite Work log reported four properties and loaded the existing test career balance. The Full retest spawned on the street and showed one map-return control in Pause.
+- Runtime, setup, save round-trip, and existing tool tests passed, including simulated Xbox input. Live testing used mouse and keyboard. No demolition or payout was performed against the existing test career.
+- Both installed sandbox scenes were checked after removing the three rating-banner descriptions from each. Steam accepted the Unlisted Living World runtime update. The map adapter is supplied through the installer. [Living World Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434)
+
 ## 0.6.17-alpha · Single-player tool controls
 
 - The Lua checks exercise tool availability and restoration across all ten local map editions, including the normal loadout, Ironridge's sledgehammer default, and tools registered after loading.

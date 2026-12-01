@@ -15,6 +15,79 @@ function Add-LivingWorldBuilding($Root, $Id, $Number) {
     }
 }
 
+function Add-LivingWorldMoonriseSites($Xml) {
+    $sites = @(
+        @{ Group='metro stat'; Number=1; Metro=$true },
+        @{ Group='cafes'; Number=2 },
+        @{ Group='office1'; Number=3 },
+        @{ Group='office2'; Number=4 }
+    )
+    foreach ($site in $sites) {
+        $groups = $Xml.SelectNodes("/scene/group[@name='$($site.Group)']")
+        if ($groups.Count -ne 1) { throw "Moonrise site $($site.Group) was not found uniquely." }
+        $shapes = $groups[0].SelectNodes('./voxbox[not(@collide="false") and not(@prop="true") and not(contains(concat(" ",normalize-space(@tags)," ")," unbreakable "))]')
+        if ($site.Metro) {
+            $shapes = @($shapes | Where-Object {
+                $_.GetAttribute('object') -in 'Concrete','window-glass','shape_5' -and
+                [double](($_.GetAttribute('pos') -split ' ')[1]) -ge 0
+            })
+        }
+        if ($shapes.Count -lt 8) { throw "Moonrise site $($site.Group) has too few structural parts." }
+        $id = 'm{0:x10}' -f $site.Number
+        foreach ($shape in $shapes) {
+            Add-ContractTag $shape 'lw_building' $id
+            Add-ContractTag $shape 'lw_building_number' $site.Number
+        }
+    }
+}
+
+function Set-LivingWorldMoonriseEntry($Xml) {
+    # The original cleanup script uses the camera from the server script context.
+    foreach ($legacy in @($Xml.SelectNodes('/scene/script[@file="debriscleanup.lua" or @file="MOD/scripts/back_to_menu.lua"]'))) {
+        [void]$legacy.ParentNode.RemoveChild($legacy)
+    }
+    foreach ($sign in $Xml.SelectNodes('//*[@desc and starts-with(@desc,"Thank you for downloading the map!")]')) {
+        $sign.RemoveAttribute('desc')
+    }
+    foreach ($oldSpawn in @($Xml.SelectNodes('//spawnpoint[@name="Game Spawnpoint"]'))) {
+        [void]$oldSpawn.ParentNode.RemoveChild($oldSpawn)
+    }
+    $spawn = $Xml.CreateElement('spawnpoint')
+    $spawn.SetAttribute('name','Moonrise worksite')
+    $spawn.SetAttribute('pos','-27.5 16.2 -29.4')
+    $spawn.SetAttribute('rot','0 90 0')
+    [void]$Xml.DocumentElement.PrependChild($spawn)
+}
+
+function Repair-LivingWorldMoonriseAudio($Folder) {
+    $scripts = @{
+        'Asounds/light-switch.lua' = @{ 'MOD/snd/click.ogg' = 'clickup.ogg' }
+        'a_font1.lua' = @{ 'MOD/main/snd/fan.ogg' = 'light/machine_vent0.ogg' }
+        'forcefield2.lua' = @{ 'MOD/main/snd/fan.ogg' = 'light/machine_vent0.ogg' }
+        'scripts/elevator.lua' = @{
+            'MOD/elevator/hydraulic-loop-stuck.ogg' = 'vehicle/hydraulic-loop.ogg'
+            'MOD/elevator/elevator_stop.ogg' = 'elevator-chime.ogg'
+            'MOD/elevator/elevator_start.ogg' = 'clickup.ogg'
+            'MOD/elevator/spark-0.ogg' = 'spark0.ogg'
+        }
+        'prefab/vehicles/tanuki.xml' = @{ 'MOD/snd/vehicles/tanuki/tanuki' = 'pickup' }
+    }
+    foreach ($script in Get-ChildItem -LiteralPath (Join-Path $Folder 'AR SIGN') -Filter '*.lua' -File) {
+        $scripts["AR SIGN/$($script.Name)"] = @{ 'MOD/snd/electric1-drive.ogg' = 'vehicle/electric1-drive.ogg' }
+    }
+    foreach ($entry in $scripts.GetEnumerator()) {
+        $path = Join-Path $Folder $entry.Key
+        $source = [IO.File]::ReadAllText($path)
+        $fixed = $source
+        foreach ($replacement in $entry.Value.GetEnumerator()) {
+            if (!(Test-Path -LiteralPath (Join-Path $Folder $replacement.Key.Substring(4)))) {
+                $fixed = $fixed.Replace($replacement.Key,$replacement.Value)
+            }
+        }
+        if ($fixed -ne $source) { [IO.File]::WriteAllText($path,$fixed) }
+    }
+}
+
 function Add-LivingWorldOakStreetBuildings($Xml) {
     $addresses=@(15,16,17,18,20,22,24,25,26,27,28)
     foreach ($address in ($addresses + 0)) {
