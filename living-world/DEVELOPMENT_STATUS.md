@@ -1,3 +1,9 @@
+## Moonrise District launcher
+
+- In Teardown 2.2.0, the local Moonrise edition opened with **Worksite** and **Sky & sound** in the lower-right setup panel. The setup scene uses only the branded launcher script and has no map music source.
+- Switched tabs with the mouse, picked Snow, and entered the Lite worksite with furnishings on and music off. The city showed falling snow and the Living World career HUD. The game log recorded `BeforeLite.xml` with `rooms_lotus` and `A_SNOW`, and omitted `AB_SOUND`.
+- All nine Lua suites passed. The launcher test covers Full and Lite with each starting sky and with and without the optional layers. The installer distributes the launcher with the local map edition.
+
 ## 0.6.20-alpha · Opt-in loadout
 
 - On the installed Acacia Apartments map in Teardown 2.2.0, the hotbar started with only the sledgehammer. Turning on the Blowtorch added slot 2 and supplied 20 fuel. Returning it to Default removed it and equipped the sledgehammer.

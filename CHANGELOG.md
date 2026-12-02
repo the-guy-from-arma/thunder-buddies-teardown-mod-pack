@@ -1,5 +1,10 @@
 # Thunder Buddies Teardown release history
 
+## Moonrise District launcher
+
+- The single-player Living World edition opens quietly with **Worksite** and **Sky & sound** tabs in the lower right. Choose the city detail, hotel furnishings, or one of six skies. Worksite music is off by default.
+- Verified the installed Lite layout in Teardown with Snow selected and the soundtrack layer off. The launcher tests also cover Full and the remaining options.
+
 ## Optional Chinook
 
 - Documented the Workshop subscription, multiplayer setup, and keyboard flight controls for Wake's CH-47 on Oak Street.

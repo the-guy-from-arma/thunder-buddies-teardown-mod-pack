@@ -35,7 +35,7 @@ Every map ZIP includes the editable Living World runtime, the installer, and a q
 4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Pass the names of your chosen maps to `-Map`.
 5. Press **F6** or click the right stick (**R3**) on an Xbox controller to open the Contractor Fieldbook, then choose or create a career. Open **Fleet** to dispatch excavators, bulldozers, and plows. Face a local and press **E** or your bound **Interact** action. The conversation adds them to **People** and records the work lead.
 
-For Moonrise, install the current runtime and pass `-Map 'Moonrise District'` to the city installer. Use the street-level entrance to quote work at the metro, the waterfront cafes, and two office buildings. Both sandbox layouts use the same property IDs, and Lite is selected by default.
+For Moonrise, pass `-Map 'Moonrise District'` to the city installer. In **Mod Manager → Local files**, play **Thunder Buddies: Living World - Moonrise District**. Its silent launch screen has **Worksite** and **Sky & sound** tabs at the lower right. Both sandbox layouts use the same four property IDs, and Lite is selected by default.
 
 Use **D-pad Up and Down** to highlight a Fieldbook page. Press **A** to open it. Use **Left and Right** to move between the sidebar and the page controls, and press **B** to go back. Press **A** on a text field to open the on-screen keyboard. Choose **Done** to fill the field or press **B** to cancel the edit.
 
@@ -77,7 +77,7 @@ The city editions open with a live aerial view and a compact site setup panel in
 | Crosswind Expressway | Original sunset or clear daylight. Two extra groups of drivable vehicles are off by default. Quote work at one roadside canopy or three bus shelters. |
 | Riverside Quarter | Original lighting or clear daylight. Quote work at six apartment buildings with their original interiors. |
 | Ironridge Correctional Center | Closed for work by default. The **Prison activity** setting can load NPCs in the yard, the wings, or both. Patrol and parked vehicles start off. Facility lights start on. |
-| Moonrise District | Full or Lite layout, four starting sky choices, Lotus Hotel furnishings, and optional map audio. It opens on a city still so the gameplay scene loads once. |
+| Moonrise District | Full or Lite layout, Lotus Hotel furnishings, six sky presets, and worksite music off by default. The quiet setup screen uses a city still so the gameplay scene loads once. |
 
 Ironridge starts with the sledgehammer and dispatched machinery. Use **Fieldbook → Fleet** to bring equipment to the prison, or **Tools & weapons** to change the loadout for the current run. The sandbox Spawn and Creative menus are disabled in this edition.
 

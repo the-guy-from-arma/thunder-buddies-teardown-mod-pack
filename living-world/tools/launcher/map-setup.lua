@@ -154,16 +154,21 @@ MapSetup.maps={
         name="Moonrise District",
         description="A coastal city with office towers, waterfront cafes, and a metro concourse.",
         layers="Building1 Capella_Towers FAKE Lotus_hotel SOMY_Tower cafes office4 office_1 office_2 office_3 scene no_ride",
-        pages={{name="Site setup",options={
-            option("City detail","Both layouts share the same four work orders.",{
-                {"Lite","BeforeLite.xml"},{"Full","Before.xml"},
-            }),
-            option("Starting light","Choose the city's starting sky.",{
-                {"Sunny","A_Sunny"},{"Sunrise","A_Sunrise"},{"Sunset","A_Sunset"},{"Night","A_Night"},
-            }),
-            toggle("Lotus Hotel furnishings","Include the original decorated hotel rooms.","rooms_lotus",""),
-            option("Map music","Leave the original soundtrack off at the worksite.",{{"Off",""},{"On","AB_SOUND"}}),
-        }}},
+        pages={
+            {name="Worksite",options={
+                option("City detail","Both layouts share the same four work orders.",{
+                    {"Lite","BeforeLite.xml"},{"Full","Before.xml"},
+                }),
+                toggle("Lotus Hotel furnishings","Include the decorated hotel rooms.","rooms_lotus",""),
+            }},
+            {name="Sky & sound",options={
+                option("Starting sky","Set the weather and light when you arrive.",{
+                    {"Sunny","A_Sunny"},{"Sunrise","A_Sunrise"},{"Sunset","A_Sunset"},
+                    {"Night","A_Night"},{"Dark sunset","A_sunset_DARK"},{"Snow","A_SNOW"},
+                }),
+                option("Worksite music","Enable the original soundtrack in the city.",{{"Off",""},{"On","AB_SOUND"}}),
+            }},
+        },
     },
 }
 

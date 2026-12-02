@@ -1,5 +1,9 @@
 # Changelog
 
+## Moonrise District launcher
+
+- The single-player edition opens the quiet Thunder Buddies setup with **Worksite** and **Sky & sound** tabs in the lower-right corner. Both layouts offer Dark sunset and Snow alongside the four existing sky presets. Worksite music stays off until enabled.
+
 ## 0.6.20-alpha
 
 - Start Living World worksites with the sledgehammer. Choose **On** in **Tools & weapons** to add any other item to the hotbar. Default restores the restricted loadout.
