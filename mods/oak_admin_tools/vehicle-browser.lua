@@ -25,10 +25,13 @@ end
 function Browser.isOpen() return browserOpen end
 function Browser.isPlacing() return placementOpen end
 
+function Browser.open()
+    Browser.cancel()
+    browserOpen=true
+end
+
 function Browser.toggle()
-    browserOpen=not browserOpen
-    placementOpen=false
-    point=nil
+    if browserOpen then Browser.cancel() else Browser.open() end
 end
 
 local function filtered()
@@ -230,7 +233,8 @@ function Browser.draw(width,height,heading,pad,undo)
         UiPush(); UiTranslate(x+876,y+246); UiWordWrap(220)
         label(0,0,item.name,26,paper,nil,true)
         UiPop()
-        label(x+876,y+314,item.pack and "Crew fleet" or "Teardown stock",15,mint)
+        label(x+876,y+314,item.category=="Helicopters" and "Workshop aircraft"
+            or (item.pack and "Crew fleet" or "Teardown stock"),15,mint)
         label(x+876,y+344,("Approx. %.1f × %.1f m"):format(item.width,item.length),15,mist)
         if unavailable then
             UiPush(); UiTranslate(x+876,y+392); UiWordWrap(220)

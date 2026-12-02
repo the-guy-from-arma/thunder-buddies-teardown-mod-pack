@@ -18,13 +18,13 @@ For winter roleplay, turn **Winter** on in Oak Street's map options before press
 
 ### Optional Chinook
 
-Subscribe to Wake's **CH-47 Cargo Helicopter (Multiplayer)** and enable it under **Subscribed → Global** when hosting. In **No Game Mode**, open **Esc → Spawn → Helicopters** and choose **CH-47 Cargo (MP, Unbreakable)** or **Crashable**. Place it on clear ground with room for both rotors. [CH-47 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
+Subscribe to Wake's **CH-47 Cargo Helicopter (Multiplayer)** and enable it under **Subscribed → Global** when hosting. In Demolition Crew with Admin Tools 26, open **Esc → Spawn vehicles → Helicopters**. In **No Game Mode**, use **Esc → Spawn → Helicopters**. Choose the unbreakable or crashable CH-47 and place it on clear ground with room for both rotors. [CH-47 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
 
 Enter the pilot seat and wait for **Ready**. Hold **Space** to climb, **Ctrl** to descend, **W/S** to move, and **A/D** to turn. **G** toggles the cargo ramp and **H** toggles altitude hold.
 
 ### Optional Black Hawk and realistic helicopters
 
-- **UH-60 Black Hawk** works with the multiplayer mod selector. Enable it under **Select Mods → Subscribed → Global**. In a **No Game Mode** sandbox, use **Esc → Spawn → UH-60 Black Hawk → Helicopters** and pick Black or Olive Drab. The stock aircraft is armed. In the pilot seat, **F** toggles the engines, **Space / Ctrl** climb and descend, and **W/A/S/D** move the helicopter. **H** toggles the controls overlay. [UH-60 Black Hawk on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3817694163)
+- **UH-60 Black Hawk** works with the multiplayer mod selector. Enable it under **Select Mods → Subscribed → Global**. In Demolition Crew, the host can use **Esc → Spawn vehicles → Helicopters** with Admin Tools 26. In a **No Game Mode** sandbox, use the native **Esc → Spawn** browser. Pick Black or Olive Drab. The stock aircraft is armed. In the pilot seat, **F** toggles the engines, **Space / Ctrl** climb and descend, and **W/A/S/D** move the helicopter. **H** toggles the controls overlay. [UH-60 Black Hawk on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3817694163)
 - **Spawnable Realistic Helicopters!** appears in the single-player Spawn browser. Open **Esc → Spawn → Spawnable Realistic Helicopters! → U.S. Military → MH-60**. Use Interact on the cockpit's **liftoff** and **take_control** controls, then aim at a destination and press **X**. The stock add-on is absent from the multiplayer mod selector. [Spawnable Realistic Helicopters! on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2834119768)
 
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
@@ -46,7 +46,7 @@ Decommission a prison complex at **Ironridge Correctional Center**, take roadsid
 
 Use the existing Unlisted Workshop listings for multiplayer. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
 
-The host can open **F8 → P** to browse 19 stock Teardown vehicles and up to 11 machines from the enabled fleet packs. Choose **Aim placement**, hover over clear ground, rotate with the wheel, and click the spot when the outline turns green. On Xbox, use **LT + right-stick click** to enter Game Master, then tap **View** (the two overlapping squares) to open or close the browser. Find the shortcut in the aerial **Camera controls** overlay and **F9 → Controller settings**. **Remove last** is available when the latest vehicle is unoccupied. [Placement controls](mods/oak_admin_tools/README.txt)
+With Admin Tools 26 enabled, the host can pause on foot and select **Spawn vehicles** to browse stock Teardown vehicles, Crew equipment, and supported Workshop helicopters. **F8 → P** also opens the browser. Choose **Aim placement**, hover over clear ground, rotate with the wheel, and click when the outline turns green. On Xbox, use **LT + right-stick click** to enter Game Master, then tap **View** (the two overlapping squares) to toggle the browser. **Remove last** is available when the latest vehicle is unoccupied. [Placement controls](mods/oak_admin_tools/README.txt)
 
 In Crew 31, open the Fieldbook on foot with **K** or **LT + D-pad Down**. Use **D-pad Up/Down** to highlight Work log, Fleet, or Live crew board. Press **A** to open the selected page, **Right** to move into it, and **B** to go back. The **Survey camera** button appears only for the host when Admin Tools is enabled.
 

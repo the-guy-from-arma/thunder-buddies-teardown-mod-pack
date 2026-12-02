@@ -204,10 +204,16 @@ function server.command(actor,credential,action,target)
     local auth=sessions[actor]
     if not permitted(actor) or not auth or credential~=auth.token then return end
     if clock<auth.next and action~='releaseEscort' and action~='close' then return end
-    local allowed={god=true,fly=true,freeze=true,drag=true,bring=true,gotoPlayer=true,grant=true,revoke=true,survey=true,clear=true,native=true,close=true,open=true,rise=true,releaseEscort=true,overview=true}
+    local allowed={god=true,fly=true,freeze=true,drag=true,bring=true,gotoPlayer=true,grant=true,revoke=true,survey=true,clear=true,native=true,close=true,open=true,rise=true,releaseEscort=true,overview=true,browseVehicles=true}
     if type(action)~='string' or not allowed[action] then return end
     auth.next=clock+.2
-    if action=='overview' then
+    if action=='overview' or action=='browseVehicles' then
+        local browse=action=='browseVehicles'
+        if browse and auth.overview then
+            auth.modal=false
+            ClientCall(actor,'client.overview',true,true)
+            return
+        end
         if not auth.overview and GetPlayerVehicle(actor)~=0 then tell(actor,'Exit your machine before entering Game Master camera.'); return end
         auth.modal=false
         save(actor)
@@ -225,7 +231,7 @@ function server.command(actor,credential,action,target)
             auth.overviewTool=nil
             if tool and tool~='' and IsToolEnabled(tool,actor) then SetPlayerTool(tool,actor) end
         end
-        ClientCall(actor,'client.overview',auth.overview)
+        ClientCall(actor,'client.overview',auth.overview,browse)
         return
     end
     if action=='close' then auth.modal=false; stopDrag(actor); return end
@@ -409,12 +415,19 @@ local function resetCamera()
     camera=Transform(VecAdd(eye.pos,offset),QuatEuler(cameraPitch,cameraYaw,0))
     cameraVelocity=Vec()
 end
-function client.overview(value)
+function client.overview(value,browse)
+    local wasOverview=overview
     overview=value; uiOpen=false; cameraChat=false
     Browser.cancel()
     if overview then
-        resetCamera()
-        padDescend=NewCameraDescentInput()
+        if not wasOverview then
+            resetCamera()
+            padDescend=NewCameraDescentInput()
+        end
+        if browse then
+            Browser.open()
+            SetPaused(false)
+        end
     else
         camera=nil; cameraVelocity=nil; orbitPoint=nil; padDescend=nil
     end
@@ -510,6 +523,11 @@ end
 function client.tick(dt)
     if worksiteUnavailable then return end
     local menuOpen=worksiteMenuOpen()
+    if token and IsPlayerHost(GetLocalPlayer()) and not menuOpen
+        and PauseMenuButton('Spawn vehicles','bottom_bar',GetPlayerVehicle()~=0) then
+        send('browseVehicles')
+        return
+    end
     if token and IsPlayerHost(GetLocalPlayer()) and not menuOpen and GetBool(cameraRequest) then
         ClearKey(cameraRequest)
         if not overview then send('overview') end

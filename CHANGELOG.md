@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## Admin Tools 26 · Spawn vehicles
+
+- Added **Spawn vehicles** to the Demolition Crew host's pause menu. It opens the Game Master browser for stock vehicles and enabled Crew machinery after worksite setup.
+- Added a **Helicopters** category for the two UH-60 Black Hawk and two CH-47 Chinook variants. Each aircraft pack appears when its Workshop mod is enabled in the lobby.
+- Published the Admin Tools update as Unlisted. [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543)
+
 ## Optional Black Hawk and realistic helicopters
 
 - Installed the original Workshop subscriptions and documented the Spawn paths and keyboard controls.

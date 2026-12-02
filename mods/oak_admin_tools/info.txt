@@ -1,7 +1,7 @@
 name = Thunder Buddies - Admin Tools
 author = Thunder Buddies Studios
-description = Host controls for a demolition session. F8 opens Game Master. Press P in the camera to browse and place stock Teardown vehicles and enabled crew equipment. On Xbox, LT + right-stick click opens the camera. Tap View (the two overlapping squares) to toggle the vehicle browser. F9 opens Site Supervisor for work orders, moderation, surveys, and tool controls. F7 releases an escort.
-version = 25
+description = Host controls for a demolition session. Pause and select Spawn vehicles to browse stock Teardown vehicles, enabled crew equipment, and supported Workshop helicopters. F8 opens Game Master. Press P or Xbox View in the camera to toggle the vehicle browser. F9 opens Site Supervisor for work orders, moderation, surveys, and tool controls. F7 releases an escort.
+version = 26
 tags = Gameplay
 preview = admin-preview.png
 

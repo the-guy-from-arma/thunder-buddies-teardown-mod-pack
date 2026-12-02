@@ -177,6 +177,48 @@ client.tick(.016)
 assert(not escortActive and not dragged[1],'F7 releases an active escort')
 print('PASS: host startup restores F8 camera, F9 panel, and F7 escort release')
 
+local pauseRequested,pauseButton,pauseDisabled=false,false,false
+function PauseMenuButton(label,location,disabled)
+    assert(label=='Spawn vehicles' and location=='bottom_bar')
+    pauseButton,pauseDisabled=true,disabled
+    return pauseRequested and not disabled and GetBool('game.paused')
+end
+function SetPaused(value) SetBool('game.paused',value) end
+
+pressed={}
+clock=clock+1
+SetBool('game.paused',true)
+pauseRequested=true
+localPlayer=2
+client.tick(.016)
+server.command(2,sessions[1].token,'browseVehicles')
+assert(not pauseButton and not Browser.isOpen() and not overview and not sessions[2],
+    'guests cannot see the pause action or invoke the vehicle browser')
+localPlayer=1
+SetBool('level.thunderbuddies.crew.ui_active',true)
+client.tick(.016)
+assert(not pauseButton and not Browser.isOpen(),'the Crew panel owns the input')
+SetBool('level.thunderbuddies.crew.ui_active',false)
+vehicles[1]=24
+client.tick(.016)
+assert(pauseButton and pauseDisabled and not overview,'the pause action is disabled while seated')
+vehicles[1]=0
+clock=clock+1
+client.tick(.016)
+assert(overview and sessions[1].overview and Browser.isOpen() and not GetBool('game.paused'),
+    'the host pause action unpauses and opens the aerial vehicle browser directly')
+local originalCamera=camera
+SetBool('game.paused',true)
+clock=clock+1
+client.tick(.016)
+assert(camera==originalCamera and Browser.isOpen() and not GetBool('game.paused'),
+    'the pause action keeps the current camera and leaves the browser open')
+clock=clock+1
+pauseRequested=false
+server.command(1,sessions[1].token,'overview')
+assert(not overview and not Browser.isOpen(),'the normal exit clears the browser')
+print('PASS: host-only pause shortcut, overlay and vehicle gates, browser opening and exit')
+
 function VecSub(a,b) return Vec(a[1]-b[1],a[2]-b[2],a[3]-b[3]) end
 function GetPlayerTransform() return Transform(Vec(100,0,100),QuatEuler()) end
 local ground,obstacles,solidObstruction=true,{},false
@@ -193,7 +235,9 @@ function Spawn(path)
     assert(path=='BUILT-IN/prefab/vehicle/land/pickup_red.xml'
         or path=='steam-3847424022:realistic/Spawnable/rotateclaw.xml'
         or path=='steam-3847418870:vehicles/compact-dozer.xml'
-        or path=='steam-3847671166:vehicles/armored-dozer.xml')
+        or path=='steam-3847671166:vehicles/armored-dozer.xml'
+        or path=='steam-3817694163:prefab/uh60_black.xml'
+        or path=='steam-3758994531:prefab/ch47_cargo_crash.xml')
     return {99,100,101}
 end
 function IsHandleValid(handle) return handle>0 and not removed[handle] end
@@ -256,3 +300,14 @@ SetBool('mods.available.steam-3847671166.present',true)
 tryPlace(1,credential,'armored')
 assert(spawned==4 and prefab=='steam-3847671166:vehicles/armored-dozer.xml')
 print('PASS: Game Master uses the bundled dozer when needed and supports the standalone pack')
+
+tryPlace(1,credential,'uh60-black')
+tryPlace(1,credential,'ch47-crash')
+assert(spawned==4,'unmounted aircraft packs cannot spawn')
+SetBool('mods.available.steam-3817694163.present',true)
+SetBool('mods.available.steam-3758994531.present',true)
+tryPlace(1,credential,'uh60-black')
+assert(spawned==5 and prefab=='steam-3817694163:prefab/uh60_black.xml')
+tryPlace(1,credential,'ch47-crash')
+assert(spawned==6 and prefab=='steam-3758994531:prefab/ch47_cargo_crash.xml')
+print('PASS: Game Master uses only the mounted Black Hawk and Chinook Workshop prefabs')

@@ -1,5 +1,12 @@
 # Multiplayer verification
 
+## Host vehicle spawning · Admin Tools 26
+
+- Hosted a private six-slot Oak Street [MP] lobby in Teardown 2.2.0 with **Thunder Buddies Demolition Crew** as the starting mode. After the map settings and Crew briefing, **Spawn vehicles** appeared between **Active mods** and **Weather** in the host's pause menu. Clicking it opened the Game Master vehicle browser and unpaused the game.
+- Placed a stock Red Sedan on the road, confirmed the count rose to 1, removed it with **Remove last**, and returned to the player with **F8**.
+- All four aircraft variants appeared with the CH-47 and UH-60 Workshop mods enabled. The aircraft tiles loaded without thumbnails. The placement guide rejected the Black Hawk at the tested roadside spots. Aircraft placement and flight through the new browser still need an open-area check.
+- Scripted checks covered host-only access, the setup and occupied-vehicle gates, vehicle placement, and both aircraft packs' mounted prefab paths. The live session used the host alone. Steam accepted the Unlisted update and all 32 subscribed payload files matched the upload files.
+
 ## Optional CH-47 Chinook
 
 - Teardown 2.2.0 loaded Wake's Workshop mod alongside the Thunder Buddies global mods in a private Oak Street [MP] lobby. With **No Game Mode** active, **Spawn → Helicopters** listed both CH-47 variants. The unbreakable model spawned, detected the host in the pilot seat, and reached **Ready** at 100% rotor speed.
