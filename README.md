@@ -22,6 +22,11 @@ Subscribe to Wake's **CH-47 Cargo Helicopter (Multiplayer)** and enable it under
 
 Enter the pilot seat and wait for **Ready**. Hold **Space** to climb, **Ctrl** to descend, **W/S** to move, and **A/D** to turn. **G** toggles the cargo ramp and **H** toggles altitude hold.
 
+### Optional Black Hawk and realistic helicopters
+
+- **UH-60 Black Hawk** works with the multiplayer mod selector. Enable it under **Select Mods → Subscribed → Global**. In a **No Game Mode** sandbox, use **Esc → Spawn → UH-60 Black Hawk → Helicopters** and pick Black or Olive Drab. The stock aircraft is armed. In the pilot seat, **F** toggles the engines, **Space / Ctrl** climb and descend, and **W/A/S/D** move the helicopter. **H** toggles the controls overlay. [UH-60 Black Hawk on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3817694163)
+- **Spawnable Realistic Helicopters!** appears in the single-player Spawn browser. Open **Esc → Spawn → Spawnable Realistic Helicopters! → U.S. Military → MH-60**. Use Interact on the cockpit's **liftoff** and **take_control** controls, then aim at a destination and press **X**. The stock add-on is absent from the multiplayer mod selector. [Spawnable Realistic Helicopters! on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2834119768)
+
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
 The early beta briefing shows the equipment and features included in the current lobby. Use its Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)

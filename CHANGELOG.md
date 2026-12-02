@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## Optional Black Hawk and realistic helicopters
+
+- Installed the original Workshop subscriptions and documented the Spawn paths and keyboard controls.
+- Teardown 2.2.0 spawned the Black UH-60 in a private Oak Street multiplayer sandbox with the host only. The Global mods selector and Spawn browser both showed the Black Hawk. The older realistic helicopter pack was absent from those multiplayer controls.
+- The older pack's MH-60 spawned in the built-in Basic single-player sandbox. Takeoff, landing, guest synchronization, and controller flight were not verified.
+
 ## Moonrise District launcher
 
 - The single-player Living World edition opens quietly with **Worksite** and **Sky & sound** tabs in the lower right. Choose the city detail, hotel furnishings, or one of six skies. Worksite music is off by default.
