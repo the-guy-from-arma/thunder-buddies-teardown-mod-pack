@@ -3,7 +3,7 @@
 ## Optional CH-47 Chinook
 
 - Teardown 2.2.0 loaded Wake's Workshop mod alongside the Thunder Buddies global mods in a private Oak Street [MP] lobby. With **No Game Mode** active, **Spawn → Helicopters** listed both CH-47 variants. The unbreakable model spawned, detected the host in the pilot seat, and reached **Ready** at 100% rotor speed.
-- The game displayed the CH-47's keyboard controls alongside Teardown's generic vehicle hints. [CH-47 Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
+- The host lifted off and climbed above the rooftops. The Chinook HUD went from 7 m to 32 m with altitude hold on. Takeoff was observed in **No Game Mode** with the Crew mod loaded. Landing, passenger sync, Xbox flight controls, and flight with the Crew mode active still need a live check. [CH-47 Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
 
 ## Opt-in loadout · Demolition Crew 41 and Admin Tools 25
 
