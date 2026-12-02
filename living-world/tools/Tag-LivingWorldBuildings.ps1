@@ -78,14 +78,6 @@ function Add-LivingWorldSosnowoSites($Xml, $Folder) {
     Add-LivingWorldVillageContract $Xml '/scene/vox[@file="MOD/stationroof.vox"]' 'p' 13
 }
 
-function Add-LivingWorldSiberianSites($Xml) {
-    Add-LivingWorldVillageContract $Xml '/scene/group[@name="izba 1"]/vox[@object="dom"]' 'b' 1
-    Add-LivingWorldVillageContract $Xml '/scene/group[@name="magaz"]/vox[@object="magaz"]' 'b' 2
-    Add-LivingWorldVillageContract $Xml '/scene/group[@name="garaj"]/vox[@object="garaj"]' 'b' 3
-    Add-LivingWorldVillageContract $Xml '/scene/group[@name="instance=MOD/banya.xml"]/vox[@object="banea"]' 'b' 4
-    Add-LivingWorldVillageContract $Xml '/scene/vox[@file="MOD/main/shkola.vox" and starts-with(@object,"shkola ")]' 'b' 5
-}
-
 function Add-LivingWorldMoonriseSites($Xml) {
     $sites = @(
         @{ Group='metro stat'; Number=1; Metro=$true },

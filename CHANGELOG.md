@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## Living World 0.6.23-alpha
+
+- Removed Siberian Village from the current installer and map list. Existing career saves with Siberian Village orders continue to load.
+
 ## AC130 Airstrike and Living World villages
 
 - Added the local **Thunder Buddies AC130 Airstrike** edition with studio branding in Mod Manager, the tool hotbar, and in-game options. The copy is independent of the Steam subscription. [Setup and credits](mods/thunder_buddies_ac130_airstrike/README.md)

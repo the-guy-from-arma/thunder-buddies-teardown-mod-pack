@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.23-alpha
+
+- Retired Siberian Village from the map installer. Sokol Village and Sosnowo Village remain available. Careers with older Siberian work orders still load.
+
 ## 0.6.22-alpha
 
 - Added Thunder Buddies editions of Sokol Village, Sosnowo Village, and Siberian Village to the single-player installer. The three separate worksites offer 29 walk-up work orders, studio-branded startup screens, Fieldbook access, and the native Spawn browser.

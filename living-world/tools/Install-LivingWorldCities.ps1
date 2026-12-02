@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)] [string] $WorkshopRoot,
     [string] $ModRoot = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Teardown/mods'),
-    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter','Ironridge Correctional Center','Moonrise District','Sokol Village','Sosnowo Village','Siberian Village')] [string[]] $Map,
+    [ValidateSet('Voxel Plaza','Downtown','Fernway City','Oak Street','Semi-Realistic Destructible Houses','Acacia Apartments','The Soviet Yard','Crosswind Expressway','Riverside Quarter','Ironridge Correctional Center','Moonrise District','Sokol Village','Sosnowo Village')] [string[]] $Map,
     [switch] $RefreshWorkshop
 )
 
@@ -32,8 +32,6 @@ $optional = @(
        Description='Thunder Buddies Studios Living World. Take work orders on a rural main street with nine homes, a gas station and a salvage yard. Includes seasonal layouts.' }
     @{ Id='3430923231'; Key='sosnowo'; Folder='thunder_buddies_sosnowo_village'; Name='Sosnowo Village'; Credit='Flaczek (Bronnek)'; Scene='sosnowo.xml'; EntryIsScene=$true; StaticPreview=$true
        Description='Thunder Buddies Studios Living World. Work the houses and roadside sites in a forest village with a river, a sawmill and a fire station.' }
-    @{ Id='3487437237'; Key='siberian'; Folder='thunder_buddies_siberian_village'; Name='Siberian Village'; Credit='DimonB18'; Scene='siberian.xml'; EntryIsScene=$true; StaticPreview=$true
-       Description='Thunder Buddies Studios Living World. Visit a snowy 1970s settlement and take jobs at a cottage, shop, garage, bathhouse or village school.' }
 )
 $cities += @($optional | Where-Object {
     $_.Name -in $Map -or (Test-Path -LiteralPath (Join-Path $workshop.FullName "$($_.Id)/info.txt"))
@@ -302,17 +300,6 @@ foreach ($city in $cities) {
             Add-LivingWorldClearDay $xml
             Save-Scene $xml $scene
             Write-Host 'Sosnowo Village has thirteen work orders.'
-        }
-        '3487437237' {
-            $xml = Get-Scene $scene
-            Convert-LivingWorldMainAssetPaths $xml $stage
-            Add-LivingWorldSiberianSites $xml
-            Add-LivingWorldClearDay $xml
-            $day = $xml.SelectSingleNode('/scene/environment[@layer="lw_clear_day"]')
-            $day.SetAttribute('snowamount','0.5')
-            $day.SetAttribute('snowonground','true')
-            Save-Scene $xml $scene
-            Write-Host 'Siberian Village has five work orders.'
         }
     }
     $options = Join-Path $stage 'options.lua'

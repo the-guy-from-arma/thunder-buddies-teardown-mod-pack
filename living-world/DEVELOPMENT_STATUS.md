@@ -1,3 +1,8 @@
+## 0.6.23-alpha · Village list
+
+- Checked Teardown 2.2.0 Mod Manager after removing the local Siberian Village folder. Sokol Village and Sosnowo Village still appeared under Local files.
+- The Lua runtime, launcher, and building checks passed, including a save round-trip with an older Siberian work order.
+
 ## 0.6.22-alpha · Village editions
 
 - The installer built the three local editions from Steam Workshop downloads. SHA-256 hashes matched for all 1,630 copied voxel assets. The stock layouts and buildings were preserved.

@@ -191,15 +191,6 @@ MapSetup.maps={
                 {{"Map default",""},{"Clear daylight","lw_clear_day"}}),
         }}},
     },
-    siberian={
-        name="Siberian Village",
-        description="A snowbound 1970s village with a school, bathhouse, and furnished small-town shops.",
-        scene="siberian.xml",
-        pages={{name="Site setup",options={
-            option("Worksite lighting","Keep the original winter night or start in daylight.",
-                {{"Winter night",""},{"Winter daylight","lw_clear_day"}}),
-        }}},
-    },
 }
 
 function MapSetup.destination(map,selection)

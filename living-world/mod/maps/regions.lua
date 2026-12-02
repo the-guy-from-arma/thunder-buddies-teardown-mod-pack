@@ -176,16 +176,6 @@ Regions.register("sosnowo", {
     end
 })
 
-Regions.register("siberian", {
-    name="Siberian Village",
-    localFolder="thunder_buddies_siberian_village",
-    hint="Quote work at the cottage, village shop, garage, bathhouse, or school.",
-    buildingLabels={"Cottage","Village shop","Garage","Bathhouse","Village school"},
-    matches=function(id,path)
-        return isLocal(id,path,"thunder_buddies_siberian_village") and path:match("/siberian%.xml$")~=nil
-    end
-})
-
 Regions.register("voxelplaza", {
     name="Voxel Plaza",
     localFolder="thunder_buddies_voxel_plaza",
