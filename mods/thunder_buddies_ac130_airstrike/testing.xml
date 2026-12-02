@@ -1,0 +1,25 @@
+<scene version="2.0.1" shadowVolume="200 20 200">
+	<group name="Script">
+		<script file="main.lua"/>
+		<script file="sandbox.lua"/>
+	</group>
+	<group name="Scene">
+		<group name="Ground" pos="-0.00001 0.0 -0.0">
+			<voxbox name="Unbrakable ground" pos="-100.0 0.0 -100.0" rot="0.0 0.0 0.0" texture="1" size="2000 1 2000" color=".5 .5 .5"/>
+			<body dynamic="true">
+				<voxbox pos="-1.6 1.7 -0.7" size="30 30 5"/>
+			</body>
+			<body dynamic="true">
+				<voxbox pos="-3.1 1.7 -10.5" size="60 60 5"/>
+			</body>
+		</group>
+	</group>
+	<environment name="Environment" template="sunset" snowonground="false"/>
+	<spawnpoint name="Player spawn" pos="0.0 0.0 3.3" rot="0.0 180.0 0.0"/>
+	<boundary name="Boundary" pos="0.0 -6.1 0.0" rot="0.0 0.0 0.0">
+		<vertex pos="-100.0 -99.9"/>
+		<vertex pos="100.0 -100.0"/>
+		<vertex pos="100.0 100.0"/>
+		<vertex pos="-100.0 99.9"/>
+	</boundary>
+</scene>

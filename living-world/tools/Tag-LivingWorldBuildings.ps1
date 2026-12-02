@@ -15,6 +15,77 @@ function Add-LivingWorldBuilding($Root, $Id, $Number) {
     }
 }
 
+function Add-LivingWorldVillageContract($Root, $Selector, $Prefix, $Number) {
+    $shapes = @($Root.SelectNodes($Selector) | Where-Object {
+        $_.GetAttribute('collide') -ne 'false' -and $_.GetAttribute('tags') -notmatch '(?:^|\s)unbreakable(?:=\S+)?(?:\s|$)'
+    })
+    if (!$shapes.Count) { throw "No breakable geometry found for $Prefix worksite $Number." }
+    $id = '{0}{1:x10}' -f $Prefix, $Number
+    foreach ($shape in $shapes) {
+        Add-ContractTag $shape 'lw_building' $id
+        Add-ContractTag $shape 'lw_building_number' $Number
+    }
+}
+
+function Add-LivingWorldSokolSites($Xml) {
+    foreach ($number in 1..9) {
+        $house = $Xml.SelectSingleNode("/scene/group[@name='Buidlings']/group[@name='House$number']")
+        if (!$house) { throw "Sokol House$number was not found." }
+        Add-LivingWorldVillageContract $house './group[starts-with(@name,"House")]//vox[not(ancestor::vehicle) and not(@prop="true")] | ./group[starts-with(@name,"House")]//voxbox[not(ancestor::vehicle) and not(@prop="true")]' 'k' $number
+    }
+    Add-LivingWorldVillageContract $Xml '/scene/group[@name="Gas Station"]//voxbox[contains(@brush,"/station2.vox") and (@object="walle" or starts-with(@object,"roof"))]' 'k' 10
+    Add-LivingWorldVillageContract $Xml '/scene/group[@name="Junkyard"]/vox[contains(@file,"/shed.vox")]' 'k' 11
+}
+
+function Convert-LivingWorldMainAssetPaths($Xml, $Folder) {
+    # The replacement launcher occupies main.xml. Keep the gameplay scene's old asset root.
+    foreach ($asset in $Xml.SelectNodes('//@*[starts-with(.,"LEVEL/")]')) {
+        $path = 'main/' + $asset.Value.Substring(6)
+        if (!(Test-Path -LiteralPath (Join-Path $Folder $path) -PathType Leaf)) {
+            throw "The original level asset $path is missing."
+        }
+        $asset.Value = "MOD/$path"
+    }
+}
+
+function Add-LivingWorldSosnowoSites($Xml, $Folder) {
+    $houses = @(
+        @{ File='prefabs/red_house.xml'; Position='4.8 -2.6 -51.5' }
+        @{ File='prefabs/red_house.xml'; Position='4.8 -2.6 -30.7' }
+        @{ File='prefabs/red_house.xml'; Position='4.8 -2.6 -10.3' }
+        @{ File='prefabs/red_house.xml'; Position='9.4 -2.6 -15.1' }
+        @{ File='prefabs/red_house.xml'; Position='9.4 -2.6 -35.90003' }
+        @{ File='prefabs/red_house.xml'; Position='9.4 -2.6 5.30003' }
+        @{ File='vox/Log_House_prefab.xml'; Position='-10.0 0.6 30.4' }
+    )
+    for ($i = 0; $i -lt $houses.Count; $i++) {
+        $house = $houses[$i]
+        $number = $i + 1
+        $file = "lw-sosnowo-house-$number.xml"
+        $placement = $Xml.SelectNodes("/scene/group[@name='BUDYNKI']/instance[@pos='$($house.Position)' and (@file='MOD/$($house.File)' or @file='MOD/$file')]")
+        if ($placement.Count -ne 1) { throw "Sosnowo house $number was not found uniquely." }
+        $prefab = Get-Scene (Join-Path $Folder $house.File)
+        $selector = if ($number -eq 7) { '//body[@name="Log House"]/group[@name="Walls"]//voxbox' }
+            else { '//vox[@file="MOD/models/complete_hause.vox"]' }
+        Add-LivingWorldVillageContract $prefab $selector 'p' $number
+        Save-Scene $prefab (Join-Path $Folder $file)
+        $placement[0].SetAttribute('file', "MOD/$file")
+    }
+    $files = @('house1.vox','house11.vox','house3.vox','house12.vox','house4.vox')
+    for ($i = 0; $i -lt $files.Count; $i++) {
+        Add-LivingWorldVillageContract $Xml "/scene/vox[@file='MOD/vox/$($files[$i])']" 'p' ($i + 8)
+    }
+    Add-LivingWorldVillageContract $Xml '/scene/vox[@file="MOD/stationroof.vox"]' 'p' 13
+}
+
+function Add-LivingWorldSiberianSites($Xml) {
+    Add-LivingWorldVillageContract $Xml '/scene/group[@name="izba 1"]/vox[@object="dom"]' 'b' 1
+    Add-LivingWorldVillageContract $Xml '/scene/group[@name="magaz"]/vox[@object="magaz"]' 'b' 2
+    Add-LivingWorldVillageContract $Xml '/scene/group[@name="garaj"]/vox[@object="garaj"]' 'b' 3
+    Add-LivingWorldVillageContract $Xml '/scene/group[@name="instance=MOD/banya.xml"]/vox[@object="banea"]' 'b' 4
+    Add-LivingWorldVillageContract $Xml '/scene/vox[@file="MOD/main/shkola.vox" and starts-with(@object,"shkola ")]' 'b' 5
+}
+
 function Add-LivingWorldMoonriseSites($Xml) {
     $sites = @(
         @{ Group='metro stat'; Number=1; Metro=$true },

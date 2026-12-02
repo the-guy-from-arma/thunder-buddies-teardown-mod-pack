@@ -71,7 +71,7 @@ local function decode(raw)
     if version>=5 and parts[17]~="" then
         local count=0
         for entry in (parts[17]..";"):gmatch("([^;]*);") do
-            local id,scope,stage,fee,position=entry:match("^([adfhimosuvy][0-9a-f]+),([12]),([123]),(%d+)(.*)$")
+            local id,scope,stage,fee,position=entry:match("^([abdfhikmopsuvy][0-9a-f]+),([12]),([123]),(%d+)(.*)$")
             fee=tonumber(fee)
             count=count+1
             if not id or #id~=11 or state.buildings[id] or not fee or fee<1 or fee>99999 or count>128 then return end

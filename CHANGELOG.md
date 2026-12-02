@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## AC130 Airstrike and Living World villages
+
+- Added the local **Thunder Buddies AC130 Airstrike** edition with studio branding in Mod Manager, the tool hotbar, and in-game options. The copy is independent of the Steam subscription. [Setup and credits](mods/thunder_buddies_ac130_airstrike/README.md)
+- Verified in Teardown 2.2.0 single-player that the local radio appears in the hotbar, opens the overhead gun camera, and switches from 25 mm to 40 mm with the keyboard.
+- Updated the pack's Living World installer to 0.6.22-alpha. **Sokol Village**, **Sosnowo Village**, and **Siberian Village** are standalone single-player worksites with 29 total work orders. The Sokol adapter also updates the debris cleanup callback. [Map setup and downloads](living-world/README.md#map-downloads)
+
 ## Living World 0.6.21-alpha and Admin Tools 27 · Pause menu
 
 - Restored **Pause → Spawn** on single-player Living World worksites, with access to Teardown's native vehicle and Workshop catalog.

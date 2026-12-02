@@ -10,7 +10,10 @@ Every map ZIP includes the editable Living World runtime, the installer, and a q
 
 | Living World edition | Worksite | Editable ZIP | Workshop dependency |
 | --- | --- | --- | --- |
-| **Moonrise District** | Four coastal-city worksites, with Full and Lite layouts | [Source ZIP](https://github.com/the-guy-from-arma/Thunder-Buddies-Living-World/archive/refs/heads/main.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3380825756) |
+| **Moonrise District** | Four coastal-city worksites, with Full and Lite layouts | [Source ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/archive/refs/heads/main.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3380825756) |
+| **Sokol Village** | Nine homes, a gas station, and a salvage yard in three seasonal layouts | [Source ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/archive/refs/heads/main.zip) | [Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=2678285559) |
+| **Sosnowo Village** | Forest settlement with houses, a sawmill, and a fire station | [Source ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/archive/refs/heads/main.zip) | [Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=3430923231) |
+| **Siberian Village** | Snowy 1970s settlement with a school, bathhouse, shop, and garage | [Source ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/archive/refs/heads/main.zip) | [Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=3487437237) |
 | **Crosswind Expressway** | Highway service roads, a cable-stayed crossing, and four roadside jobs | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.17-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2450686704) |
 | **Riverside Quarter** | Furnished apartment blocks and six walk-up work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Riverside-Quarter-0.6.17-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=2883159175) |
 | **Ironridge Correctional Center** | Maximum-security complex with intake, a vehicle bay, and four demolition work orders | [Download ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.17-alpha.zip) | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3047993521) |
@@ -39,6 +42,8 @@ After entering the worksite, open **Pause → Spawn** for stock vehicles and com
 
 For Moonrise, pass `-Map 'Moonrise District'` to the city installer. In **Mod Manager → Local files**, play **Thunder Buddies: Living World - Moonrise District**. Its silent launch screen has **Worksite** and **Sky & sound** tabs at the lower right. Both sandbox layouts use the same four property IDs, and Lite is selected by default.
 
+To build the villages, use `-Map 'Sokol Village','Sosnowo Village','Siberian Village'` with the same installer. Each local edition includes its map assets after installation and can be played after removing the source download from Steam.
+
 Use **D-pad Up and Down** to highlight a Fieldbook page. Press **A** to open it. Use **Left and Right** to move between the sidebar and the page controls, and press **B** to go back. Press **A** on a text field to open the on-screen keyboard. Choose **Done** to fill the field or press **B** to cancel the edit.
 
 Open **Tools & weapons** to set each registered tool to **On**, **Off**, or **Default**. Living World starts with the sledgehammer. Choose **On** to add a tool to the hotbar during this run. **Default** locks the tool again and keeps the sledgehammer available. If Ironridge asks for an adapter update, run the current installer with `-Map 'Ironridge Correctional Center'` and reopen the map.
@@ -62,6 +67,9 @@ Each map loads in its own session and uses the shared career saves. The merged C
 | Riverside Quarter | `riverside_quarter.xml` | 6 |
 | Ironridge Correctional Center | `level.xml` | 4 |
 | Moonrise District | `BeforeLite.xml`, `Before.xml` | 4 |
+| Sokol Village | `map/sandbox.xml`, `map/christmas.xml`, `map/halloween.xml` | 11 |
+| Sosnowo Village | `sosnowo.xml` | 13 |
+| Siberian Village | `siberian.xml` | 5 |
 
 Find the new editions under `thunder_buddies_acacia_apartments` and `thunder_buddies_soviet_yard`. Grandma's House is under `thunder_buddies_living_houses`. On its setup screen, turn off **Property One** to play with Grandma's House alone.
 
@@ -80,6 +88,9 @@ The city editions open with a live aerial view and a compact site setup panel in
 | Riverside Quarter | Original lighting or clear daylight. Quote work at six apartment buildings with their original interiors. |
 | Ironridge Correctional Center | Closed for work by default. The **Prison activity** setting can load NPCs in the yard, the wings, or both. Patrol and parked vehicles start off. Facility lights start on. |
 | Moonrise District | Full or Lite layout, Lotus Hotel furnishings, six sky presets, and worksite music off by default. The quiet setup screen uses a city still so the gameplay scene loads once. |
+| Sokol Village | Standard, Winter, Halloween, and the original Hunted sandbox. The three seasonal layouts share career work orders. Ragdolls are off by default. |
+| Sosnowo Village | Original lighting or clear daylight. |
+| Siberian Village | Winter night or winter daylight. |
 
 Ironridge starts with the sledgehammer and dispatched machinery. Use **Fieldbook → Fleet** to bring equipment to the prison, or **Tools & weapons** to change the loadout for the current run. The sandbox Spawn and Creative menus are disabled in this edition.
 

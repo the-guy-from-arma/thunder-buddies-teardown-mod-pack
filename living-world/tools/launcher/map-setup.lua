@@ -170,6 +170,36 @@ MapSetup.maps={
             }},
         },
     },
+    sokol={
+        name="Sokol Village",
+        description="Nine homes, a service station, and a salvage yard along a rural main street.",
+        layers="byounds",
+        pages={{name="Site setup",options={
+            option("Village layout","The three seasonal layouts share work orders. Hunted is a separate sandbox mode.",{
+                {"Standard","map/sandbox.xml"},{"Winter","map/christmas.xml"},{"Halloween","map/halloween.xml"},{"Hunted","map/hunted.xml"},
+            }),
+            option("Ragdolls","Include the figures placed around the village.",
+                {{"Off","noragdolls"},{"On","ragdolls"}}),
+        }}},
+    },
+    sosnowo={
+        name="Sosnowo Village",
+        description="Houses line both sides of a forest river near a sawmill and a fire station.",
+        scene="sosnowo.xml",
+        pages={{name="Site setup",options={
+            option("Worksite lighting","Choose the original lighting or clear daylight.",
+                {{"Map default",""},{"Clear daylight","lw_clear_day"}}),
+        }}},
+    },
+    siberian={
+        name="Siberian Village",
+        description="A snowbound 1970s village with a school, bathhouse, and furnished small-town shops.",
+        scene="siberian.xml",
+        pages={{name="Site setup",options={
+            option("Worksite lighting","Keep the original winter night or start in daylight.",
+                {{"Winter night",""},{"Winter daylight","lw_clear_day"}}),
+        }}},
+    },
 }
 
 function MapSetup.destination(map,selection)

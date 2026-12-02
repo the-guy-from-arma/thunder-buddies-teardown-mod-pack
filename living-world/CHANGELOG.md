@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.22-alpha
+
+- Added Thunder Buddies editions of Sokol Village, Sosnowo Village, and Siberian Village to the single-player installer. The three separate worksites offer 29 walk-up work orders, studio-branded startup screens, Fieldbook access, and the native Spawn browser.
+- Preserved the voxel assets and source layouts. Sokol keeps Standard, Winter, Halloween, and the separate Hunted sandbox. Sosnowo and Siberian Village offer map lighting and daytime setup choices.
+- Updated Sokol's original debris-cleanup callback for Teardown's server script context. Career saves keep the same Sokol property IDs across the seasonal layouts.
+
 ## 0.6.21-alpha
 
 - Restores Teardown's native **Spawn** button after entering a single-player Living World worksite. The browser shows built-in vehicles and compatible Workshop spawnables, including single-player helicopter packs.

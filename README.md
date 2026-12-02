@@ -22,11 +22,14 @@ The early beta briefing shows the equipment and features included in the current
 
 ## Living World single-player
 
-Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. The maps share career saves, work orders, and equipment dispatch. The Unlisted Workshop item supplies the career runtime. The 0.6.17 Windows ZIP covers the previous ten maps. Use the current installer for Moonrise District. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Living-World-0.6.17-alpha.zip)
+Decommission a prison complex at **Ironridge Correctional Center**, take roadside contracts on **Crosswind Expressway**, or quote apartment demolition in **Riverside Quarter**. The maps share career saves, work orders, and equipment dispatch. Use the current GitHub source and installer for Moonrise District and the three village editions. The older 0.6.17 Windows ZIP covers the previous ten maps. [Living World on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [All maps and installation guide](living-world/README.md#map-downloads) · [Combined Windows ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Living-World-0.6.17-alpha.zip)
 
 | New map | Work you can take | Download |
 | --- | --- | --- |
 | **Moonrise District** | Quote work at the metro entrance, waterfront cafes, and two office buildings. | [Build from the official map with the Living World installer](living-world/README.md#install-and-play) |
+| **Sokol Village** | Eleven work orders across homes, the gas station, and the salvage yard. | [Village setup](living-world/README.md#install-and-play) |
+| **Sosnowo Village** | Thirteen work orders in a riverside forest village. | [Village setup](living-world/README.md#install-and-play) |
+| **Siberian Village** | Five work orders in a snowy settlement with a school, shop, and bathhouse. | [Village setup](living-world/README.md#install-and-play) |
 | **Ironridge Correctional Center** | Take work orders at intake, the vehicle bay, and two cell wings. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Ironridge-Correctional-Center-0.6.17-alpha.zip) |
 | **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.17-alpha.zip) |
 | **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Riverside-Quarter-0.6.17-alpha.zip) |
@@ -37,10 +40,13 @@ With Wake's **CH-47 Cargo Helicopter (Multiplayer)** installed and enabled, open
 
 Enter the pilot seat and wait for **Ready**. Hold **Space** to climb, **Ctrl** to descend, **W/S** to move, and **A/D** to turn. **G** toggles the cargo ramp and **H** toggles altitude hold.
 
-### Optional Black Hawk and realistic helicopters
+### Optional realistic helicopters
 
-- **UH-60 Black Hawk** is listed in Teardown's native **Esc → Spawn** browser when the add-on is installed. Pick Black or Olive Drab. The stock aircraft is armed. In the pilot seat, **F** toggles the engines, **Space / Ctrl** climb and descend, and **W/A/S/D** move the helicopter. **H** toggles the controls overlay. [UH-60 Black Hawk on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3817694163)
 - **Spawnable Realistic Helicopters!** appears in the single-player Spawn browser. Open **Esc → Spawn → Spawnable Realistic Helicopters! → U.S. Military → MH-60**. Use Interact on the cockpit's **liftoff** and **take_control** controls, then aim at a destination and press **X**. [Spawnable Realistic Helicopters! on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2834119768)
+
+### Optional AC130 Airstrike
+
+Enable **Thunder Buddies AC130 Airstrike** under **Mod Manager → Local files**. In a single-player sandbox, equip **TB AC130 Airstrike** from the hotbar. In Living World, turn it on from **F6 → Tools & weapons** after entering the worksite. [Download source and setup instructions](mods/thunder_buddies_ac130_airstrike)
 
 ## Multiplayer Crew Fieldbook
 
@@ -82,6 +88,7 @@ For proximity voice, run Thunder Buddies Comms 0.5.24 or newer on each PC that w
 | Municipal Plow and Pickup Plow | [Thunder Buddies Plows](mods/thunder_buddies_plows) |
 | Admin Tools, Game Master camera, player roster, help pings and government orders | [mods/oak_admin_tools](mods/oak_admin_tools) |
 | Dynamic Weather and host controls | [mods/thunder_buddies_weather](mods/thunder_buddies_weather) |
+| Single-player AC130 Airstrike local edition | [mods/thunder_buddies_ac130_airstrike](mods/thunder_buddies_ac130_airstrike) |
 | Thunder Buddies Studios logo and Excavators MP covers | [branding](branding) |
 | Excavators MP | [Workshop dependency and original author credits](DEPENDENCIES.md) |
 | Garage and single-player construction prototypes | [Original contract scripts and integration notes](prototypes) |

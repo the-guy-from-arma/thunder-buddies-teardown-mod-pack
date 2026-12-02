@@ -153,6 +153,39 @@ Regions.register("moonrise", {
     end
 })
 
+Regions.register("sokol", {
+    name="Sokol Village",
+    localFolder="thunder_buddies_sokol_village",
+    hint="Walk up to one of the nine houses, the gas station, or the salvage yard shed.",
+    buildingLabels={"House 1","House 2","House 3","House 4","House 5","House 6",
+        "House 7","House 8","House 9","Gas station shell","Salvage yard shed"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_sokol_village")
+            and (path:match("/sandbox%.xml$") or path:match("/christmas%.xml$") or path:match("/halloween%.xml$"))~=nil
+    end
+})
+
+Regions.register("sosnowo", {
+    name="Sosnowo Village",
+    localFolder="thunder_buddies_sosnowo_village",
+    hint="Approach one of the village houses or the roadside station canopy.",
+    buildingLabels={"Red house 1","Red house 2","Red house 3","Red house 4","Red house 5","Red house 6",
+        "Log house","West house 1","West house 2","West house 3","West house 4","West house 5","Roadside station canopy"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_sosnowo_village") and path:match("/sosnowo%.xml$")~=nil
+    end
+})
+
+Regions.register("siberian", {
+    name="Siberian Village",
+    localFolder="thunder_buddies_siberian_village",
+    hint="Quote work at the cottage, village shop, garage, bathhouse, or school.",
+    buildingLabels={"Cottage","Village shop","Garage","Bathhouse","Village school"},
+    matches=function(id,path)
+        return isLocal(id,path,"thunder_buddies_siberian_village") and path:match("/siberian%.xml$")~=nil
+    end
+})
+
 Regions.register("voxelplaza", {
     name="Voxel Plaza",
     localFolder="thunder_buddies_voxel_plaza",

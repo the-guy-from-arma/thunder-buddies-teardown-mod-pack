@@ -1,0 +1,6 @@
+name = Thunder Buddies AC130 Airstrike
+author = Thunder Buddies Studios
+description = Operate the gun camera of an orbiting AC130 in Teardown single-player. Equip the Airstrike radio to open the camera and choose among eight shell types.
+tags = Tool, Gameplay
+version = 2
+preview = preview.png

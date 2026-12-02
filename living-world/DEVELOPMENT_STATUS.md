@@ -1,3 +1,9 @@
+## 0.6.22-alpha · Village editions
+
+- The installer built the three local editions from Steam Workshop downloads. SHA-256 hashes matched for all 1,630 copied voxel assets. The stock layouts and buildings were preserved.
+- The Lua checks cover all launcher choices, work order indexing and save reload for the three village adapters, and native Spawn access in their career scenes.
+- The first Sokol launch showed a legacy debris script error. The adapter now changes its callback to the supported server context.
+
 ## 0.6.21-alpha · Single-player Spawn
 
 - Reproduced the missing **Spawn** button in the single-player Moonrise District Lite worksite with Teardown 2.2.0 carrying over the Demolition Crew game-mode selection.
