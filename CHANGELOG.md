@@ -1,5 +1,9 @@
 # Thunder Buddies Teardown release history
 
+## Optional Chinook
+
+- Documented the Workshop subscription, multiplayer setup, and keyboard flight controls for Wake's CH-47 on Oak Street.
+
 ## Opt-in tool loadouts
 
 - Living World 0.6.20-alpha starts with the sledgehammer. Enable each extra tool individually.

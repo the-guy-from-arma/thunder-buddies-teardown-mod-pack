@@ -16,6 +16,12 @@ For Moonrise multiplayer, choose the original Workshop map under **Subscribed**,
 
 For winter roleplay, turn **Winter** on in Oak Street's map options before pressing **START**. The pack supplies the equipment and controls. Oak Street supplies the weather and ground snow.
 
+### Optional Chinook
+
+Subscribe to Wake's **CH-47 Cargo Helicopter (Multiplayer)** and enable it under **Subscribed → Global** when hosting. In **No Game Mode**, open **Esc → Spawn → Helicopters** and choose **CH-47 Cargo (MP, Unbreakable)** or **Crashable**. Place it on clear ground with room for both rotors. [CH-47 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
+
+Enter the pilot seat and wait for **Ready**. Hold **Space** to climb, **Ctrl** to descend, **W/S** to move, and **A/D** to turn. **G** toggles the cargo ramp and **H** toggles altitude hold.
+
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
 The early beta briefing shows the equipment and features included in the current lobby. Use its Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)
