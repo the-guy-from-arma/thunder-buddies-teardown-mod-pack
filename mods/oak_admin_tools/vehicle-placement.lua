@@ -9,7 +9,7 @@ local crewControls="level.thunderbuddies.crew.vehicle_controls"
 local bundledDozers="level.thunderbuddies.crew.bundled_dozers"
 local handoff="level.thunderbuddies.admin.vehicles."
 
-Vehicles.categories={"All vehicles","Cars","Utility","Commercial","Heavy plant","Crew fleet","Helicopters"}
+Vehicles.categories={"All vehicles","Cars","Utility","Commercial","Heavy plant","Crew fleet"}
 Vehicles.limit=12
 
 local builtIn={
@@ -47,13 +47,6 @@ local fleet={
     {"d155a","Komatsu D155A","steam-3691177619","Bulldozer/Bulldozer",11,"komatsu-d155a",5.5,10.5},
 }
 
-local helicopters={
-    {"uh60-black","UH-60 Black Hawk (Black)","steam-3817694163","uh60_black",18,20},
-    {"uh60-olive","UH-60 Black Hawk (Olive)","steam-3817694163","uh60_olive",18,20},
-    {"ch47-cargo","CH-47 (Unbreakable)","steam-3758994531","ch47_cargo",20,33},
-    {"ch47-crash","CH-47 (Crashable)","steam-3758994531","ch47_cargo_crash",20,33},
-}
-
 Vehicles.catalog={}
 local byId={}
 local function add(item)
@@ -70,10 +63,6 @@ for _,v in ipairs(fleet) do
         crewPrefab=v[3]==dozers and path or nil,
         crewKind=v[5],image="MOD/vehicles/"..v[6]..".jpg",width=v[7],length=v[8]})
 end
-for _,v in ipairs(helicopters) do
-    add({id=v[1],name=v[2],category="Helicopters",pack=v[3],path=v[3]..":prefab/"..v[4]..".xml",
-        image=v[3]..":preview.jpg",width=v[5],length=v[6]})
-end
 
 local function prefabFor(item)
     if not item.pack or HasKey("mods.available."..item.pack) then return item.path end
@@ -87,7 +76,6 @@ end
 function Vehicles.availability(item)
     local prefab=prefabFor(item)
     if not prefab then
-        if item.category=="Helicopters" then return "Enable this aircraft's Workshop mod in the lobby." end
         if item.id=="d155a" then return "Teardown lists Trainman's Bulldozer Pack under Maps." end
         return "Enable the vehicle pack in the lobby."
     end

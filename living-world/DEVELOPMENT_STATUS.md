@@ -1,3 +1,10 @@
+## 0.6.21-alpha · Single-player Spawn
+
+- Reproduced the missing **Spawn** button in the single-player Moonrise District Lite worksite with Teardown 2.2.0 carrying over the Demolition Crew game-mode selection.
+- The installed update restored **Pause → Spawn** on the same worksite. With mouse and keyboard, the UH-60 Black Hawk, CH-47 and Spawnable Realistic Helicopters packs appeared. The Black Hawk was placed on the map. Flight was outside this check.
+- The scripted runtime check covers the Moonrise and Ironridge worksites, the setup screen, an original Workshop map and multiplayer. The existing tests cover supported map and scene resolution, the Fieldbook and the opt-in tool controls.
+- Steam accepted the Unlisted update. [Living World Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434)
+
 ## Moonrise District launcher
 
 - In Teardown 2.2.0, the local Moonrise edition opened with **Worksite** and **Sky & sound** in the lower-right setup panel. The setup scene uses only the branded launcher script and has no map music source.

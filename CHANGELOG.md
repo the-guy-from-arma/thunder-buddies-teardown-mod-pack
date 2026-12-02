@@ -1,5 +1,11 @@
 # Thunder Buddies Teardown release history
 
+## Living World 0.6.21-alpha and Admin Tools 27 · Pause menu
+
+- Restored **Pause → Spawn** on single-player Living World worksites, with access to Teardown's native vehicle and Workshop catalog.
+- Removed the added **Spawn vehicles** pause shortcut and aircraft category from Demolition Crew multiplayer. The host's existing Game Master browser still opens with **F8 → P** or **LT + R3 → View**.
+- Published both updates as Unlisted. [Living World](https://steamcommunity.com/sharedfiles/filedetails/?id=3848442434) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543)
+
 ## Admin Tools 26 · Spawn vehicles
 
 - Added **Spawn vehicles** to the Demolition Crew host's pause menu. It opens the Game Master browser for stock vehicles and enabled Crew machinery after worksite setup.

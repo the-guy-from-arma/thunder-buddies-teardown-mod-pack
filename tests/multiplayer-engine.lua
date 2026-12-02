@@ -44,7 +44,6 @@ function IsMultiplayer() return true end
 function LastInputDevice() return device end
 function InputPressed(key) return pressed[key] or false end
 function InputDown(key) return held[key] or false end
-function PauseMenuButton() return false end
 function IsHandleValid(handle) return handle>0 end
 function IsToolEnabled(id,player)
     return inventory[player] and inventory[player][id]==true or false

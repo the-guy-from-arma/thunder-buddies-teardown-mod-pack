@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.21-alpha
+
+- Restores Teardown's native **Spawn** button after entering a single-player Living World worksite. The browser shows built-in vehicles and compatible Workshop spawnables, including single-player helicopter packs.
+
 ## Moonrise District launcher
 
 - The single-player edition opens the quiet Thunder Buddies setup with **Worksite** and **Sky & sound** tabs in the lower-right corner. Both layouts offer Dark sunset and Snow alongside the four existing sky presets. Worksite music stays off until enabled.

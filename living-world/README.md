@@ -35,6 +35,8 @@ Every map ZIP includes the editable Living World runtime, the installer, and a q
 4. Open **Play → Mod Manager → Local files**. Enable **Thunder Buddies Living World**. Select a **Thunder Buddies: Living World** map edition, then choose **Play → No Game Mode → Start**. Pass the names of your chosen maps to `-Map`.
 5. Press **F6** or click the right stick (**R3**) on an Xbox controller to open the Contractor Fieldbook, then choose or create a career. Open **Fleet** to dispatch excavators, bulldozers, and plows. Face a local and press **E** or your bound **Interact** action. The conversation adds them to **People** and records the work lead.
 
+After entering the worksite, open **Pause → Spawn** for stock vehicles and compatible Workshop objects and aircraft. **Fieldbook → Fleet** is where you request career machinery.
+
 For Moonrise, pass `-Map 'Moonrise District'` to the city installer. In **Mod Manager → Local files**, play **Thunder Buddies: Living World - Moonrise District**. Its silent launch screen has **Worksite** and **Sky & sound** tabs at the lower right. Both sandbox layouts use the same four property IDs, and Lite is selected by default.
 
 Use **D-pad Up and Down** to highlight a Fieldbook page. Press **A** to open it. Use **Left and Right** to move between the sidebar and the page controls, and press **B** to go back. Press **A** on a text field to open the on-screen keyboard. Choose **Done** to fill the field or press **B** to cancel the edit.

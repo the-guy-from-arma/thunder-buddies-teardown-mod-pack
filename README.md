@@ -16,17 +16,6 @@ For Moonrise multiplayer, choose the original Workshop map under **Subscribed**,
 
 For winter roleplay, turn **Winter** on in Oak Street's map options before pressing **START**. The pack supplies the equipment and controls. Oak Street supplies the weather and ground snow.
 
-### Optional Chinook
-
-Subscribe to Wake's **CH-47 Cargo Helicopter (Multiplayer)** and enable it under **Subscribed → Global** when hosting. In Demolition Crew with Admin Tools 26, open **Esc → Spawn vehicles → Helicopters**. In **No Game Mode**, use **Esc → Spawn → Helicopters**. Choose the unbreakable or crashable CH-47 and place it on clear ground with room for both rotors. [CH-47 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
-
-Enter the pilot seat and wait for **Ready**. Hold **Space** to climb, **Ctrl** to descend, **W/S** to move, and **A/D** to turn. **G** toggles the cargo ramp and **H** toggles altitude hold.
-
-### Optional Black Hawk and realistic helicopters
-
-- **UH-60 Black Hawk** works with the multiplayer mod selector. Enable it under **Select Mods → Subscribed → Global**. In Demolition Crew, the host can use **Esc → Spawn vehicles → Helicopters** with Admin Tools 26. In a **No Game Mode** sandbox, use the native **Esc → Spawn** browser. Pick Black or Olive Drab. The stock aircraft is armed. In the pilot seat, **F** toggles the engines, **Space / Ctrl** climb and descend, and **W/A/S/D** move the helicopter. **H** toggles the controls overlay. [UH-60 Black Hawk on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3817694163)
-- **Spawnable Realistic Helicopters!** appears in the single-player Spawn browser. Open **Esc → Spawn → Spawnable Realistic Helicopters! → U.S. Military → MH-60**. Use Interact on the cockpit's **liftoff** and **take_control** controls, then aim at a destination and press **X**. The stock add-on is absent from the multiplayer mod selector. [Spawnable Realistic Helicopters! on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2834119768)
-
 See [host setup and controls](mods/oak_crew_online/HOSTING.txt) and [Admin Tools controls](mods/oak_admin_tools/README.txt).
 
 The early beta briefing shows the equipment and features included in the current lobby. Use its Discord invite for progress updates and reproducible bug reports. Reopen it from **Equipment Dispatch → Beta notice**. [Thunder Buddies Discord](https://discord.gg/9Nq8yCPYhr)
@@ -42,11 +31,22 @@ Decommission a prison complex at **Ironridge Correctional Center**, take roadsid
 | **Crosswind Expressway** | Remove a service canopy or one of three bus shelters. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Crosswind-Expressway-0.6.17-alpha.zip) |
 | **Riverside Quarter** | Quote work at six furnished apartment blocks. | [Editable ZIP](https://github.com/the-guy-from-arma/thunder-buddies-teardown-mod-pack/releases/download/living-world-v0.6.17-alpha/Thunder-Buddies-Riverside-Quarter-0.6.17-alpha.zip) |
 
+### Optional Chinook
+
+With Wake's **CH-47 Cargo Helicopter (Multiplayer)** installed and enabled, open **Esc → Spawn → Helicopters** on a Living World single-player worksite. Choose the unbreakable or crashable CH-47 and place it on clear ground with room for both rotors. [CH-47 on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3758994531)
+
+Enter the pilot seat and wait for **Ready**. Hold **Space** to climb, **Ctrl** to descend, **W/S** to move, and **A/D** to turn. **G** toggles the cargo ramp and **H** toggles altitude hold.
+
+### Optional Black Hawk and realistic helicopters
+
+- **UH-60 Black Hawk** is listed in Teardown's native **Esc → Spawn** browser when the add-on is installed. Pick Black or Olive Drab. The stock aircraft is armed. In the pilot seat, **F** toggles the engines, **Space / Ctrl** climb and descend, and **W/A/S/D** move the helicopter. **H** toggles the controls overlay. [UH-60 Black Hawk on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3817694163)
+- **Spawnable Realistic Helicopters!** appears in the single-player Spawn browser. Open **Esc → Spawn → Spawnable Realistic Helicopters! → U.S. Military → MH-60**. Use Interact on the cockpit's **liftoff** and **take_control** controls, then aim at a destination and press **X**. [Spawnable Realistic Helicopters! on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2834119768)
+
 ## Multiplayer Crew Fieldbook
 
 Use the existing Unlisted Workshop listings for multiplayer. [Demolition Crew](https://steamcommunity.com/sharedfiles/filedetails/?id=3847418870) · [Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=3847478543) · [Verification record](docs/oak-street-verification.md)
 
-With Admin Tools 26 enabled, the host can pause on foot and select **Spawn vehicles** to browse stock Teardown vehicles, Crew equipment, and supported Workshop helicopters. **F8 → P** also opens the browser. Choose **Aim placement**, hover over clear ground, rotate with the wheel, and click when the outline turns green. On Xbox, use **LT + right-stick click** to enter Game Master, then tap **View** (the two overlapping squares) to toggle the browser. **Remove last** is available when the latest vehicle is unoccupied. [Placement controls](mods/oak_admin_tools/README.txt)
+The multiplayer host can open the Game Master vehicle browser with **F8 → P**. Choose **Aim placement**, hover over clear ground, rotate with the wheel, and click when the outline turns green. On Xbox, use **LT + right-stick click** to enter Game Master, then tap **View** (the two overlapping squares) to toggle the browser. **Remove last** is available when the latest vehicle is unoccupied. [Placement controls](mods/oak_admin_tools/README.txt)
 
 In Crew 31, open the Fieldbook on foot with **K** or **LT + D-pad Down**. Use **D-pad Up/Down** to highlight Work log, Fleet, or Live crew board. Press **A** to open the selected page, **Right** to move into it, and **B** to go back. The **Survey camera** button appears only for the host when Admin Tools is enabled.
 

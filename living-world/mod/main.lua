@@ -513,6 +513,8 @@ function server.tick(dt)
         surveySites()
     end
     if localEdition then
+        -- A retained global game mode can turn off the native Spawn browser.
+        if not GetBool("level.spawn") then SetBool("level.spawn",true,true) end
         if not lots then
             lots=Buildings.index(region.buildingLabels,districtOrigins)
             for _ in pairs(lots) do lotCount=lotCount+1 end

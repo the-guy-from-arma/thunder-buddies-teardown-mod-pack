@@ -16,9 +16,7 @@ The character stays at the entry position while the camera travels independently
 Camera movement pauses during admin UI, supported chat, and the native pause menu.
 
 GAME MASTER VEHICLES
-As host, pause on foot and select Spawn vehicles to open Game Master and browse
-directly. You can also enter F8 Game Master and press P. Select a category or
-search by name.
+Enter F8 Game Master, then press P to browse. Select a category or search by name.
 Choose a vehicle and press Aim placement. Hover over clear, level ground.
 The footprint turns green when there is room. Rotate with the wheel and click
 the spot to place the vehicle. Hold RMB to look around. P reopens the
@@ -36,9 +34,6 @@ vehicles work with Admin Tools alone. Crew fleet entries need their Workshop
 packs. With Demolition Crew 36 running, the Compact and Armored Dozers can
 also load from Crew. Excavators and the D155A use the active Crew mode for blade
 and joint controls. The D155A requires Trainman's original pack to be mounted.
-The Helicopters category includes the UH-60 Black Hawk and CH-47 Chinook when
-their multiplayer Workshop items are enabled in the lobby. Leave space for the
-rotors before placing them.
 Stock photos are generated category references. See vehicles/PHOTO-CREDITS.txt.
 Host is admin automatically and god mode starts enabled. Camera temporarily
 overrides flight, god mode, movement, and interaction. F8 restores the values

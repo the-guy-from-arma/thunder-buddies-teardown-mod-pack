@@ -1,5 +1,11 @@
 # Multiplayer verification
 
+## Admin Tools 27 · Single-player Spawn rollout
+
+- In a fresh private Frustrum lobby with Demolition Crew active in Teardown 2.2.0, the host's pause bar showed **Active mods** and **Weather**. The added **Spawn vehicles** shortcut was gone. **F8 → P** still opened the stock and Crew vehicle browser.
+- Steam accepted the Unlisted Admin Tools update. All 32 files in the subscribed payload matched the publishing source.
+- In single-player Moonrise District Lite, the native **Pause → Spawn** menu opened and placed the UH-60 Black Hawk. Both **Living World 0.6.21-alpha** and the retained game-mode selection were active for this check. [Single-player verification](../living-world/DEVELOPMENT_STATUS.md)
+
 ## Host vehicle spawning · Admin Tools 26
 
 - Hosted a private six-slot Oak Street [MP] lobby in Teardown 2.2.0 with **Thunder Buddies Demolition Crew** as the starting mode. After the map settings and Crew briefing, **Spawn vehicles** appeared between **Active mods** and **Weather** in the host's pause menu. Clicking it opened the Game Master vehicle browser and unpaused the game.
